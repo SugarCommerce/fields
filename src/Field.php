@@ -73,9 +73,11 @@ final class Field {
 		'autocomplete',
 
 		// Conditional display. `depends` is the older spelling of `show_when`
-		// and both are read, so both are valid.
+		// and both are read, so both are valid. `keep_when_hidden` is read
+		// by a field set as it saves.
 		'show_when',
 		'depends',
+		'keep_when_hidden',
 
 		// Handled outside the type: search endpoints, row actions, badges,
 		// storage and REST exposure.

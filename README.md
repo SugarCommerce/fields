@@ -104,6 +104,11 @@ or a `suffix`, a password can offer a reveal, and a `maxlength` shows a count. A
 `region` follows the country beside it, starts again when the country changes,
 and with `'searchable' => true` has a search box over its list.
 
+A field hidden by its `show_when` is not stored, so a stale value does not
+linger behind a switch that is off. `'keep_when_hidden' => true` keeps what it
+holds instead -- the keys under a "Use this service" toggle survive switching
+it off for a while -- and nothing posted for it changes it while it is hidden.
+
 A password is never shown back, so its box saved empty keeps what is stored.
 Beside a box with something stored there is a Remove button: it marks the
 field, the mark is submitted with the form as `{prefix}[__clear][{key}]`

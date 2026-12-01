@@ -222,6 +222,13 @@ trait Saving {
 			$conditions = Conditions::from( $field->get( 'show_when', $field->get( 'depends', [] ) ) );
 
 			if ( ! $conditions->is_empty() && ! $conditions->are_met( $input ) ) {
+				// Hidden by a switch that is off, and asked to keep what it
+				// holds: the keys under a "Use this" toggle are not thrown
+				// away by switching it off for a while.
+				if ( (bool) $field->get( 'keep_when_hidden' ) ) {
+					continue;
+				}
+
 				$entries[] = [ $field, false, null ];
 
 				continue;

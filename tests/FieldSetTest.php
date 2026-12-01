@@ -482,6 +482,30 @@ final class FieldSetTest extends TestCase {
 	}
 
 	/**
+	 * A field asked to keep its value while hidden keeps it: switching
+	 * off the toggle it sits under does not throw its key away.
+	 */
+	public function test_a_hidden_field_can_keep_its_value(): void {
+		[ $set, $context ] = $this->option_set(
+			[
+				'enabled' => [ 'type' => 'checkbox' ],
+				'key'     => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ], 'keep_when_hidden' => true ],
+				'detail'  => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ] ],
+			]
+		);
+
+		$set->save( [ 'enabled' => '1', 'key' => 'k-1', 'detail' => 'd' ] );
+		$set->save( [ 'enabled' => '0' ] );
+
+		$this->assertSame( 'k-1', $context->values()['key'], 'Kept while switched off.' );
+		$this->assertArrayNotHasKey( 'detail', $context->values(), 'Without the option, dropped as before.' );
+
+		// Nothing posted for it can change it while it is hidden.
+		$set->save( [ 'enabled' => '0', 'key' => 'forged' ] );
+		$this->assertSame( 'k-1', $context->values()['key'] );
+	}
+
+	/**
 	 * A layout field stores nothing.
 	 */
 	public function test_layout_fields_are_never_stored(): void {
