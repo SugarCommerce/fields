@@ -173,6 +173,48 @@ Strauss build, `Runtime::hook( 'preset_options' )`), with
 installed; a region is a select where the country has subdivisions on file and
 a text input where it does not.
 
+## Showing a field only sometimes
+
+`show_when` (or its older spelling `depends`) shows a field only while other
+fields hold what it says. Every condition in it must hold. Write it short, as
+field => value (a list of values means "one of"), or long, as
+`field`/`operator`/`value`; the operators are `=`, `!=`, `>`, `>=`, `<`, `<=`,
+`in`, `not_in`, `contains`, `not_contains`, `empty` and `not_empty`.
+
+```php
+'show_when' => [ 'enabled' => 1 ],                                      // equals
+'show_when' => [ 'mode' => [ 'a', 'b' ] ],                              // one of
+'show_when' => [ [ 'field' => 'count', 'operator' => '>', 'value' => 3 ] ],
+'show_when' => [ 'field' => 'note', 'operator' => 'not_empty' ],       // one, unwrapped
+```
+
+For "this or that", give `any` a list of groups. The field is shown when every
+condition of at least one group holds; each group is written in any of the
+shapes above, `any` included, and an `any` can sit beside other conditions,
+which must hold too.
+
+```php
+// Turnstile or hCaptcha, or reCAPTCHA unless it is v3.
+'show_when' => [
+	'any' => [
+		[ 'provider' => [ 'turnstile', 'hcaptcha' ] ],
+		[ 'provider' => 'recaptcha', [ 'field' => 'recaptcha_version', 'operator' => '!=', 'value' => 'v3' ] ],
+	],
+],
+```
+
+That is the case it is for: a field that keeps its value while it is out of
+play (`keep_when_hidden`) still holds it, so `recaptcha_version != v3` beside
+`provider in [...]` would hide the field from Turnstile whenever v3 was left
+behind. `any` is read as groups only when it holds a list of lists; a field
+called `any` compared the short way (`[ 'any' => 1 ]`) is still that field.
+An empty group is left out, and an `any` with none left is dropped.
+
+The script, saving, the block editor's sidebar and a repeater row's `summary`
+read conditions the same way, from `Conditions::from()`: `to_array()` is the
+one list they all get -- `{field, operator, value}`, or `{any: [[...], [...]]}`
+as one entry -- and `fields()` names every field read, groups included.
+
 ## Posts, terms, users, quick edit and bulk edit
 
 The same field array goes on any of WordPress's own editing screens. Each

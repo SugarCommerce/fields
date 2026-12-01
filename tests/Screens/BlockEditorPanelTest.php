@@ -312,6 +312,32 @@ final class BlockEditorPanelTest extends TestCase {
 	}
 
 	/**
+	 * A field named only inside an `any` group still ties the two together:
+	 * `b` names `cover`, which the sidebar cannot draw, so `b` stays in the
+	 * metabox, and takes `a`, which it also names, with it. Read without
+	 * its groups, `b` would name nothing and both would move.
+	 */
+	public function test_a_condition_inside_an_any_group_is_followed(): void {
+		$panel = $this->metabox(
+			[
+				'a'     => [ 'type' => 'checkbox' ],
+				'cover' => [ 'type' => 'image' ],
+				'b'     => [
+					'type'      => 'text',
+					'show_when' => [
+						'any' => [
+							[ 'a' => 1 ],
+							[ 'cover' => [ 'operator' => 'not_empty' ] ],
+						],
+					],
+				],
+			]
+		)->get_panel();
+
+		$this->assertSame( [], $panel->keys() );
+	}
+
+	/**
 	 * REST leaves a post's meta out unless its type supports custom fields,
 	 * so on such a type every field stays in the metabox.
 	 */

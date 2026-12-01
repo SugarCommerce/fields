@@ -296,14 +296,14 @@ final class BlockEditorPanel {
 	}
 
 	/**
-	 * The fields a field's conditions name.
+	 * The fields a field's conditions name, in any of its groups too.
 	 *
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return string[]
 	 */
 	private function named( array $config ): array {
-		return array_values( array_unique( array_column( $this->conditions( $config ), 'field' ) ) );
+		return Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] )->fields();
 	}
 
 	/**
@@ -311,7 +311,7 @@ final class BlockEditorPanel {
 	 *
 	 * @param array<string, mixed> $config Field configuration.
 	 *
-	 * @return array<int, array{field: string, operator: string, value: mixed}>
+	 * @return array<int, array<string, mixed>> Each a condition, or an `any` of groups of them.
 	 */
 	private function conditions( array $config ): array {
 		return Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] )->to_array();

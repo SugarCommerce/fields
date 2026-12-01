@@ -6,6 +6,7 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+	allHold,
 	holds,
 	isNumeric,
 	looseEquals,
@@ -108,5 +109,45 @@ describe( 'shown', () => {
 	test( 'a field with no conditions is always shown', () => {
 		expect( shown( {}, {} ) ).toBe( true );
 		expect( shown( { conditions: [] }, {} ) ).toBe( true );
+	} );
+} );
+
+describe( 'an any group', () => {
+	const field = {
+		conditions: [
+			{
+				any: [
+					[ { field: 'service', operator: '=', value: 'turnstile' } ],
+					[
+						{ field: 'service', operator: '=', value: 'recaptcha' },
+						{ field: 'version', operator: '!=', value: 'v3' },
+					],
+				],
+			},
+		],
+	};
+
+	test( 'holds when one group holds whole', () => {
+		expect( shown( field, { service: 'turnstile', version: 'v3' } ) ).toBe(
+			true
+		);
+		expect(
+			shown( field, { service: 'recaptcha', version: 'v2_checkbox' } )
+		).toBe( true );
+		expect( shown( field, { service: 'recaptcha', version: 'v3' } ) ).toBe(
+			false
+		);
+		expect( shown( field, { service: 'off' } ) ).toBe( false );
+	} );
+
+	test( 'nests, and sits beside other conditions', () => {
+		const conditions = [
+			{ field: 'on', operator: '=', value: true },
+			{ any: [ [ { any: [ [ { field: 'a', value: 1 } ] ] } ] ] },
+		];
+
+		expect( allHold( conditions, { on: 1, a: '1' } ) ).toBe( true );
+		expect( allHold( conditions, { on: 0, a: '1' } ) ).toBe( false );
+		expect( allHold( conditions, { on: 1, a: '2' } ) ).toBe( false );
 	} );
 } );

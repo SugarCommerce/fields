@@ -153,4 +153,138 @@ final class ConditionsTest extends TestCase {
 		$this->assertTrue( $conditions->are_met( [] ) );
 	}
 
+	/**
+	 * The case `any` exists for: a field shown for Turnstile or hCaptcha, or
+	 * for reCAPTCHA unless it is v3 -- where the version keeps its value
+	 * while another service is chosen, so a plain `!= v3` beside the rest
+	 * would hide the field from Turnstile whenever the version left behind
+	 * is v3.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function colours(): array {
+		return [
+			'any' => [
+				[ 'service' => [ 'turnstile', 'hcaptcha' ] ],
+				[
+					'service' => 'recaptcha',
+					[ 'field' => 'version', 'operator' => '!=', 'value' => 'v3' ],
+				],
+			],
+		];
+	}
+
+	/**
+	 * Groups are alternatives, the conditions within one all hold.
+	 */
+	public function test_any_holds_when_one_group_holds_whole(): void {
+		$conditions = Conditions::from( self::colours() );
+
+		$this->assertTrue( $conditions->are_met( [ 'service' => 'turnstile', 'version' => 'v3' ] ), 'The version left behind does not hide it.' );
+		$this->assertTrue( $conditions->are_met( [ 'service' => 'hcaptcha' ] ) );
+		$this->assertTrue( $conditions->are_met( [ 'service' => 'recaptcha', 'version' => 'v2_checkbox' ] ) );
+		$this->assertFalse( $conditions->are_met( [ 'service' => 'recaptcha', 'version' => 'v3' ] ) );
+		$this->assertFalse( $conditions->are_met( [ 'service' => 'off', 'version' => 'v2_checkbox' ] ) );
+		$this->assertFalse( $conditions->are_met( [] ) );
+	}
+
+	/**
+	 * Normalized, a group is one entry of the list, and each of its groups a
+	 * list in the same shape: the script gets a JSON array, as always.
+	 */
+	public function test_any_is_one_entry_of_the_list(): void {
+		$conditions = Conditions::from( self::colours() )->to_array();
+
+		$this->assertSame(
+			[
+				[
+					'any' => [
+						[ [ 'field' => 'service', 'operator' => 'in', 'value' => [ 'turnstile', 'hcaptcha' ] ] ],
+						[
+							[ 'field' => 'service', 'operator' => '=', 'value' => 'recaptcha' ],
+							[ 'field' => 'version', 'operator' => '!=', 'value' => 'v3' ],
+						],
+					],
+				],
+			],
+			$conditions
+		);
+		$this->assertStringStartsWith( '[{"any":[[{', (string) wp_json_encode( $conditions ) );
+	}
+
+	/**
+	 * What to_array() gives is read back as the same conditions -- the block
+	 * editor's panel and the settings page normalise twice.
+	 */
+	public function test_any_reads_back_from_its_own_output(): void {
+		$once  = Conditions::from( [ 'enabled' => 1 ] + self::colours() )->to_array();
+		$twice = Conditions::from( $once )->to_array();
+
+		$this->assertSame( $once, $twice );
+	}
+
+	/**
+	 * An `any` sits beside other conditions -- in a short map or in a long
+	 * list -- and they all have to hold as well.
+	 */
+	public function test_any_is_and_with_the_rest(): void {
+		foreach ( [ [ 'enabled' => 1 ] + self::colours(), [ [ 'field' => 'enabled', 'value' => 1 ], self::colours() ] ] as $config ) {
+			$conditions = Conditions::from( $config );
+
+			$this->assertTrue( $conditions->are_met( [ 'enabled' => '1', 'service' => 'hcaptcha' ] ) );
+			$this->assertFalse( $conditions->are_met( [ 'enabled' => '0', 'service' => 'hcaptcha' ] ) );
+			$this->assertFalse( $conditions->are_met( [ 'enabled' => '1', 'service' => 'recaptcha', 'version' => 'v3' ] ) );
+		}
+	}
+
+	/**
+	 * A group is any accepted shape, an `any` of its own included.
+	 */
+	public function test_groups_take_every_shape_and_nest(): void {
+		$conditions = Conditions::from(
+			[
+				'any' => [
+					[ 'field' => 'a', 'operator' => '>', 'value' => 5 ],
+					[ [ 'field' => 'b', 'operator' => 'not_empty' ] ],
+					[ 'any' => [ [ 'c' => 1 ], [ 'd' => 1 ] ] ],
+				],
+			]
+		);
+
+		$this->assertTrue( $conditions->are_met( [ 'a' => '6' ] ) );
+		$this->assertTrue( $conditions->are_met( [ 'b' => 'x' ] ) );
+		$this->assertTrue( $conditions->are_met( [ 'd' => '1' ] ) );
+		$this->assertFalse( $conditions->are_met( [ 'a' => '5', 'c' => '0' ] ) );
+		$this->assertSame( [ 'a', 'b', 'c', 'd' ], $conditions->fields() );
+	}
+
+	/**
+	 * A group with nothing in it is left out, and an `any` with nothing
+	 * left is dropped like an empty show_when.
+	 */
+	public function test_empty_groups_are_left_out(): void {
+		$this->assertTrue( Conditions::from( [ 'any' => [ [], [ 'field' => '' ] ] ] )->is_empty() );
+		$this->assertSame(
+			[ [ 'any' => [ [ [ 'field' => 'a', 'operator' => '=', 'value' => 1 ] ] ] ] ],
+			Conditions::from( [ 'any' => [ [], [ 'a' => 1 ] ] ] )->to_array()
+		);
+	}
+
+	/**
+	 * `any` is a group only when it holds a list of lists: an existing field
+	 * called "any", compared the short way, is still that field.
+	 */
+	public function test_a_field_named_any_is_still_a_field(): void {
+		$this->assertSame( [ [ 'field' => 'any', 'operator' => '=', 'value' => 1 ] ], Conditions::from( [ 'any' => 1 ] )->to_array() );
+		$this->assertSame( 'in', Conditions::from( [ 'any' => [ 'a', 'b' ] ] )->to_array()[0]['operator'] );
+		$this->assertSame( [ 'any' ], Conditions::from( [ 'any' => [ 'a', 'b' ] ] )->fields() );
+	}
+
+	/**
+	 * fields() names every field read, in groups too, once each.
+	 */
+	public function test_fields_names_every_field_once(): void {
+		$this->assertSame( [ 'enabled', 'service', 'version' ], Conditions::from( [ 'enabled' => 1, 'service' => 'x' ] + self::colours() )->fields() );
+		$this->assertSame( [], Conditions::from( [] )->fields() );
+	}
 }

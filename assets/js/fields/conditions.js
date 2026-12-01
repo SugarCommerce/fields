@@ -1,6 +1,10 @@
 /**
  * Conditional logic: a field shown only while the fields its
  * `data-conditions` names hold what they say.
+ *
+ * The list is PHP's Conditions::to_array(): every entry must hold, and an
+ * entry `{ any: [ [...], [...] ] }` holds when every condition of one of
+ * its groups does.
  */
 
 import { bound, ours } from '../lib/dom';
@@ -64,11 +68,8 @@ const Conditions = {
 			return;
 		}
 
-		const met = conditions.every( function ( condition ) {
-			return Conditions.matches(
-				condition,
-				Conditions.valueOf( field, condition.field )
-			);
+		const met = Conditions.met( conditions, function ( key ) {
+			return Conditions.valueOf( field, key );
 		} );
 
 		// On a settings, term or user screen a field is one cell of a
@@ -113,6 +114,31 @@ const Conditions = {
 						!! input.closest( '.field-kit__region' ) ) ||
 					!! standing;
 			} );
+	},
+
+	/**
+	 * Whether a list of conditions holds: every entry, where an entry
+	 * with `any` holds when one of its groups holds as a whole.
+	 *
+	 * @param {Array}    conditions The list, as PHP normalised it.
+	 * @param {Function} read       Field key to its current value.
+	 * @return {boolean} Whether it holds.
+	 */
+	met( conditions, read ) {
+		return ( Array.isArray( conditions ) ? conditions : [] ).every(
+			function ( condition ) {
+				if ( condition && Array.isArray( condition.any ) ) {
+					return condition.any.some( function ( group ) {
+						return (
+							Array.isArray( group ) &&
+							Conditions.met( group, read )
+						);
+					} );
+				}
+
+				return Conditions.matches( condition, read( condition.field ) );
+			}
+		);
 	},
 
 	/**

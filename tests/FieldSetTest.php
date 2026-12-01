@@ -482,6 +482,36 @@ final class FieldSetTest extends TestCase {
 	}
 
 	/**
+	 * Saving reads an `any` the way the script does: a field shown by one
+	 * group is stored, and one no group shows is removed.
+	 */
+	public function test_a_field_hidden_by_every_any_group_is_not_stored(): void {
+		$when = [
+			'any' => [
+				[ 'service' => 'turnstile' ],
+				[ 'service' => 'recaptcha', [ 'field' => 'version', 'operator' => '!=', 'value' => 'v3' ] ],
+			],
+		];
+
+		[ $set, $context ] = $this->option_set(
+			[
+				'service' => [ 'type' => 'text' ],
+				'version' => [ 'type' => 'text' ],
+				'theme'   => [ 'type' => 'text', 'show_when' => $when ],
+			]
+		);
+
+		$set->save( [ 'service' => 'turnstile', 'version' => 'v3', 'theme' => 'dark' ] );
+		$this->assertSame( 'dark', $context->values()['theme'], 'Shown by the first group.' );
+
+		$set->save( [ 'service' => 'recaptcha', 'version' => 'v2', 'theme' => 'light' ] );
+		$this->assertSame( 'light', $context->values()['theme'], 'Shown by the second.' );
+
+		$set->save( [ 'service' => 'recaptcha', 'version' => 'v3', 'theme' => 'dark' ] );
+		$this->assertArrayNotHasKey( 'theme', $context->values(), 'Shown by neither.' );
+	}
+
+	/**
 	 * A field asked to keep its value while hidden keeps it: switching
 	 * off the toggle it sits under does not throw its key away.
 	 */

@@ -21,6 +21,13 @@ namespace SugarCommerce\Fields;
  * spelling and emits one normalized list, which is also what the script
  * expects — the script previously received whatever the config happened to
  * be, and died on `conditions.forEach is not a function` when that was a map.
+ *
+ * Every entry of the list must hold. An entry may instead be a group of
+ * alternatives, `[ 'any' => [ [ ...conditions... ], [ ...conditions... ] ] ]`:
+ * it holds when every condition of at least one of its groups does. That is
+ * how a field says "Turnstile or hCaptcha, or reCAPTCHA but not v3" -- a
+ * plain list cannot, when one of the fields it reads keeps a value while it
+ * is out of play.
  */
 final readonly class Conditions {
 
@@ -45,16 +52,23 @@ final readonly class Conditions {
 	];
 
 	/**
-	 * Normalized conditions.
+	 * The key a group of alternatives is written under.
 	 *
-	 * @var array<int, array{field: string, operator: string, value: mixed}>
+	 * @var string
+	 */
+	public const string ANY = 'any';
+
+	/**
+	 * Normalized conditions: each a condition, or a group of alternatives.
+	 *
+	 * @var array<int, array<string, mixed>>
 	 */
 	private array $conditions;
 
 	/**
 	 * Construct from already-normalized conditions.
 	 *
-	 * @param array<int, array{field: string, operator: string, value: mixed}> $conditions Conditions.
+	 * @param array<int, array<string, mixed>> $conditions Conditions.
 	 */
 	private function __construct( array $conditions ) {
 		$this->conditions = $conditions;
@@ -68,6 +82,14 @@ final readonly class Conditions {
 	 *   [ 'other_field' => [ 'a', 'b' ] ]                       short map, "in"
 	 *   [ [ 'field' => 'x', 'operator' => '>', 'value' => 3 ] ] long list
 	 *   [ 'field' => 'x', 'operator' => '>', 'value' => 3 ]     single long
+	 *   [ 'any' => [ [ 'a' => 1 ], [ 'b' => 2, 'c' => 3 ] ] ]   a or (b and c)
+	 *
+	 * Each group under `any` is itself any of these shapes, `any` included,
+	 * and an `any` sits beside other conditions -- in a short map, or as an
+	 * entry of a long list -- which must hold as well. A group that comes to
+	 * nothing is left out, and an `any` left with no groups is dropped, as an
+	 * empty show_when is. `any` is read as a group only when it holds a list
+	 * of lists; `[ 'any' => 1 ]` is still a field named "any".
 	 *
 	 * @param mixed $config Raw config value.
 	 *
@@ -86,6 +108,18 @@ final readonly class Conditions {
 		$conditions = [];
 
 		foreach ( $config as $key => $entry ) {
+			// A group of alternatives: under `any` in a map, or an entry
+			// of a list that is one.
+			if ( self::ANY === $key && self::is_group_list( $entry ) ) {
+				$conditions[] = self::group( $entry );
+				continue;
+			}
+
+			if ( is_int( $key ) && is_array( $entry ) && ! isset( $entry['field'] ) && self::is_group_list( $entry[ self::ANY ] ?? null ) ) {
+				$conditions[] = self::group( $entry[ self::ANY ] );
+				continue;
+			}
+
 			if ( is_array( $entry ) && isset( $entry['field'] ) ) {
 				$conditions[] = self::normalize(
 					(string) $entry['field'],
@@ -102,6 +136,48 @@ final readonly class Conditions {
 		}
 
 		return new self( array_values( array_filter( $conditions ) ) );
+	}
+
+	/**
+	 * Whether a value is a list of groups: a non-empty list of arrays.
+	 *
+	 * @param mixed $value The value under `any`.
+	 *
+	 * @return bool
+	 */
+	private static function is_group_list( mixed $value ): bool {
+		if ( ! is_array( $value ) || [] === $value || ! array_is_list( $value ) ) {
+			return false;
+		}
+
+		foreach ( $value as $group ) {
+			if ( ! is_array( $group ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Normalize a group of alternatives.
+	 *
+	 * @param array<int, array<mixed>> $groups Each group, in any accepted shape.
+	 *
+	 * @return array{any: array<int, array<int, array<string, mixed>>>}|null Null when no group has a condition.
+	 */
+	private static function group( array $groups ): ?array {
+		$any = [];
+
+		foreach ( $groups as $group ) {
+			$normalized = self::from( $group )->conditions;
+
+			if ( [] !== $normalized ) {
+				$any[] = $normalized;
+			}
+		}
+
+		return [] === $any ? null : [ self::ANY => $any ];
 	}
 
 	/**
@@ -147,12 +223,49 @@ final readonly class Conditions {
 	 * The normalized conditions, always a list.
 	 *
 	 * A list rather than a map matters: this is JSON-encoded for the script,
-	 * and a map encodes as a JSON object, which has no `forEach`.
+	 * and a map encodes as a JSON object, which has no `forEach`. Each entry
+	 * is `{field, operator, value}`, or `{any: [[...], [...]]}` -- a list of
+	 * groups, each a list in this same shape. Read back by from(), it is
+	 * the same conditions.
 	 *
-	 * @return array<int, array{field: string, operator: string, value: mixed}>
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function to_array(): array {
 		return $this->conditions;
+	}
+
+	/**
+	 * Every field the conditions read, groups included, each once.
+	 *
+	 * @return string[]
+	 */
+	public function fields(): array {
+		return array_values( array_unique( self::named( $this->conditions ) ) );
+	}
+
+	/**
+	 * The fields a list of entries reads.
+	 *
+	 * @param array<int, array<string, mixed>> $entries Normalized entries.
+	 *
+	 * @return string[]
+	 */
+	private static function named( array $entries ): array {
+		$names = [];
+
+		foreach ( $entries as $entry ) {
+			if ( isset( $entry[ self::ANY ] ) ) {
+				foreach ( $entry[ self::ANY ] as $group ) {
+					$names = array_merge( $names, self::named( $group ) );
+				}
+
+				continue;
+			}
+
+			$names[] = (string) $entry['field'];
+		}
+
+		return $names;
 	}
 
 	/**
@@ -166,8 +279,38 @@ final readonly class Conditions {
 	 * @return bool
 	 */
 	public function are_met( array $values ): bool {
-		foreach ( $this->conditions as $condition ) {
-			if ( ! $this->is_met( $condition, $values[ $condition['field'] ] ?? null ) ) {
+		return self::all_met( $this->conditions, $values );
+	}
+
+	/**
+	 * Whether every entry of a list holds: a condition, or a group of
+	 * alternatives with at least one group that holds.
+	 *
+	 * @param array<int, array<string, mixed>> $entries Normalized entries.
+	 * @param array<string, mixed>             $values  Current values keyed by field.
+	 *
+	 * @return bool
+	 */
+	private static function all_met( array $entries, array $values ): bool {
+		foreach ( $entries as $entry ) {
+			if ( isset( $entry[ self::ANY ] ) ) {
+				$one = false;
+
+				foreach ( $entry[ self::ANY ] as $group ) {
+					if ( self::all_met( $group, $values ) ) {
+						$one = true;
+						break;
+					}
+				}
+
+				if ( ! $one ) {
+					return false;
+				}
+
+				continue;
+			}
+
+			if ( ! self::is_met( $entry, $values[ $entry['field'] ] ?? null ) ) {
 				return false;
 			}
 		}
@@ -188,7 +331,7 @@ final readonly class Conditions {
 	 *
 	 * @return bool
 	 */
-	private function is_met( array $condition, mixed $current ): bool {
+	private static function is_met( array $condition, mixed $current ): bool {
 		$expected = $condition['value'];
 
 		return match ( $condition['operator'] ) {

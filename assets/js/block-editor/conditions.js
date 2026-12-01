@@ -107,6 +107,27 @@ export function holds( condition, current ) {
 }
 
 /**
+ * Whether a list of conditions holds: every entry, where an entry with
+ * `any` holds when one of its groups holds as a whole -- PHP's
+ * Conditions::are_met().
+ *
+ * @param {Array}  conditions The list, as PHP normalised it.
+ * @param {Object} meta       The post's meta, as the editor holds it.
+ * @return {boolean} Whether it holds.
+ */
+export function allHold( conditions, meta ) {
+	return ( Array.isArray( conditions ) ? conditions : [] ).every(
+		( condition ) =>
+			condition && Array.isArray( condition.any )
+				? condition.any.some(
+						( group ) =>
+							Array.isArray( group ) && allHold( group, meta )
+					)
+				: holds( condition, meta[ condition.field ] )
+	);
+}
+
+/**
  * Whether a field is shown, given the post's meta.
  *
  * @param {Object} field The field, as PHP described it.
@@ -114,7 +135,5 @@ export function holds( condition, current ) {
  * @return {boolean} Whether every one of its conditions holds.
  */
 export function shown( field, meta ) {
-	return ( field.conditions || [] ).every( ( condition ) =>
-		holds( condition, meta[ condition.field ] )
-	);
+	return allHold( field.conditions || [], meta );
 }

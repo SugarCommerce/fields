@@ -440,13 +440,10 @@ const Repeater = {
 
 		return parts
 			.map( function ( part ) {
-				const met = ( part.when || [] ).every( function ( condition ) {
-					const field = find( condition.field );
+				const met = Conditions.met( part.when || [], function ( key ) {
+					const field = find( key );
 
-					return Conditions.matches(
-						condition,
-						field ? Conditions.read( field ) : null
-					);
+					return field ? Conditions.read( field ) : null;
 				} );
 
 				if ( ! met ) {

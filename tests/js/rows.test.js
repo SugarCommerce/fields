@@ -189,6 +189,42 @@ describe( 'a closed row’s summary', () => {
 		expect( said() ).toBe( 'Free · one-off' );
 	} );
 
+	test( 'reads a part’s `when` with its any groups', () => {
+		prices( { recurring: '1', trial: '7' } );
+
+		const wrap = document.querySelector( '.field-kit__repeater' );
+
+		wrap.dataset.rowSummary = JSON.stringify( [
+			{
+				text: [ 'Either' ],
+				when: [
+					{
+						any: [
+							[
+								{
+									field: 'recurring',
+									operator: '=',
+									value: '0',
+								},
+							],
+							[ { field: 'trial', operator: '>', value: 5 } ],
+						],
+					},
+				],
+			},
+		] );
+		modules.Repeater.init( document );
+
+		const trial = document.querySelector( '[name="prices[0][trial]"]' );
+
+		trial.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		expect( said() ).toBe( 'Either' );
+
+		trial.value = '3';
+		trial.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		expect( said() ).toBe( '' );
+	} );
+
 	test( 'follows the fields as they are changed', () => {
 		prices( {} );
 
