@@ -108,6 +108,43 @@ final class FieldSetTest extends TestCase {
 	}
 
 	/**
+	 * Nothing ticked is a choice where something is ticked by default:
+	 * deleted, it came back as the default, and unticking every box never
+	 * saved. With an empty default, nothing is stored, as before.
+	 */
+	public function test_ticking_none_is_a_choice_where_some_are_ticked_by_default(): void {
+		$options = [
+			'a' => 'A',
+			'b' => 'B',
+		];
+
+		[ $set, $context ] = $this->option_set(
+			[
+				'alerts' => [
+					'type'    => 'checkbox_group',
+					'options' => $options,
+					'default' => [ 'a' ],
+				],
+				'roles'  => [
+					'type'    => 'checkbox_group',
+					'options' => $options,
+					'default' => [],
+				],
+			]
+		);
+
+		$set->save(
+			[
+				'alerts' => [],
+				'roles'  => [],
+			]
+		);
+
+		$this->assertSame( [], $context->values()['alerts'] ?? 'gone' );
+		$this->assertArrayNotHasKey( 'roles', $context->values() );
+	}
+
+	/**
 	 * A `select2` field is a searchable select, not a plain one.
 	 *
 	 * It was an alias for `select`, so every field written as `select2` — the

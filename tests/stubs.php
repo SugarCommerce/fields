@@ -828,3 +828,13 @@ if ( ! function_exists( 'get_template_part' ) ) {
 		return true;
 	}
 }
+
+/**
+ * Core's wp_parse_url() (wp-includes/http.php): parse_url(), which on
+ * PHP 8.3 needs none of core's old workarounds.
+ */
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) {
+		return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- The stub of the function that wraps it.
+	}
+}

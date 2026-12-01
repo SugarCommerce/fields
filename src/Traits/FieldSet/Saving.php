@@ -144,7 +144,7 @@ trait Saving {
 				continue;
 			}
 
-			if ( $this->is_empty( $value ) ) {
+			if ( $this->is_empty( $value ) && ! $this->chooses_none( $field, $value ) ) {
 				$this->context->delete( $object_id, $field );
 
 				continue;
@@ -326,6 +326,24 @@ trait Saving {
 			__( '%s is required.', 'sugarcommerce' ),
 			Rules::name( $field )
 		);
+	}
+
+	/**
+	 * Whether an empty list is a choice: nothing ticked, where the field
+	 * ticks something by default.
+	 *
+	 * Deleting it would bring the default back on the next read, so
+	 * unticking every box would never save -- the same mistake as treating
+	 * an unchecked checkbox's 0 as empty. Where the default is empty too,
+	 * deleting and storing it read the same, and it is deleted as before.
+	 *
+	 * @param Field $field The field.
+	 * @param mixed $value Sanitized value.
+	 *
+	 * @return bool
+	 */
+	private function chooses_none( Field $field, mixed $value ): bool {
+		return [] === $value && [] !== array_filter( (array) $field->get( 'default' ), static fn( $item ): bool => null !== $item && '' !== $item );
 	}
 
 	/**

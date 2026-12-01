@@ -259,8 +259,8 @@ final class Rules {
 			return false;
 		}
 
-		$scheme = strtolower( (string) parse_url( $text, PHP_URL_SCHEME ) );
-		$host   = (string) parse_url( $text, PHP_URL_HOST );
+		$scheme = strtolower( (string) wp_parse_url( $text, PHP_URL_SCHEME ) );
+		$host   = (string) wp_parse_url( $text, PHP_URL_HOST );
 
 		return in_array( $scheme, [ 'http', 'https' ], true ) && '' !== $host;
 	}
