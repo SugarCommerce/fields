@@ -73,8 +73,15 @@ final class Renderer {
 		$type = $field->type();
 
 		if ( ! $type->stores_value() && ! $field->has( 'label' ) ) {
-			// Layout types with nothing to label render bare.
-			return $type->render( $field, $this->control_attributes( $field, $error ) );
+			// Layout types with nothing to label render bare -- unless they
+			// show only sometimes: the wrapper is what carries the
+			// condition, and without it a message for one choice showed
+			// for every choice.
+			$bare = $type->render( $field, $this->control_attributes( $field, $error ) );
+
+			return Conditions::from( $field->get( 'show_when', $field->get( 'depends', [] ) ) )->is_empty()
+				? $bare
+				: $this->wrapper( $field, $bare );
 		}
 
 		$attributes = $this->control_attributes( $field, $error );
