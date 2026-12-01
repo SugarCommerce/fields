@@ -15,6 +15,7 @@ namespace SugarCommerce\Fields\Types;
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
+use SugarCommerce\Fields\Value;
 
 /**
  * An ordered set of images, chosen from the media library.
@@ -351,7 +352,9 @@ final class GalleryType extends AbstractMediaType {
 	 * stored as, or the comma-separated string the hidden input posts.
 	 *
 	 * Each id once, in the order first seen: the frame adds to the grid and
-	 * the same picture twice is a mistake rather than a layout.
+	 * the same picture twice is a mistake rather than a layout. That is how
+	 * {@see Value::ids()} reads every list of ids, through core's
+	 * wp_parse_id_list(), so this is that.
 	 *
 	 * @param mixed $value The value.
 	 *
@@ -359,9 +362,7 @@ final class GalleryType extends AbstractMediaType {
 	 * @since 1.0.0
 	 */
 	public static function ids( mixed $value ): array {
-		$value = is_array( $value ) ? $value : explode( ',', (string) $value );
-
-		return array_values( array_unique( array_filter( array_map( 'absint', array_filter( $value, 'is_scalar' ) ) ) ) );
+		return Value::ids( $value );
 	}
 
 	/**

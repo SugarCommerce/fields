@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Fields;
 
+use SugarCommerce\Text\Booleans;
+
 /**
  * What a stored value means.
  *
@@ -37,17 +39,21 @@ final class Value {
 	/**
 	 * Whether a checkbox or toggle is on.
 	 *
-	 * FILTER_VALIDATE_BOOLEAN rather than a cast, so the string "0" and the
-	 * string "false" are both off. A plain (bool) cast reads "0" as false but
+	 * On only for a clear yes: true, 1, or "1", "true", "yes", "y", "on" or
+	 * "t" in any case. Anything else is off -- "0", "false", an empty box,
+	 * and also "banana" or 2. A plain (bool) cast reads "0" as false but
 	 * "false" as true, which is the wrong way round for anything that has
 	 * been through a form, an import or a filter.
+	 *
+	 * The rule is sugarcommerce/text's Booleans::truthy(), read from there so
+	 * a setting, a form value and a "Yes" on screen cannot disagree.
 	 *
 	 * @param mixed $value Stored value.
 	 *
 	 * @return bool
 	 */
 	public static function is_on( mixed $value ): bool {
-		return (bool) filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+		return Booleans::truthy( $value );
 	}
 
 	/**
@@ -89,21 +95,26 @@ final class Value {
 	/**
 	 * A list of object ids.
 	 *
-	 * Empty entries are dropped: a relational field stores nothing rather
+	 * Read by core's wp_parse_id_list(): a list, or the ids in a string
+	 * between commas or spaces, each a positive integer, each once. Empty
+	 * entries are dropped as well: a relational field stores nothing rather
 	 * than 0 for "not selected", but a value written by hand may not have.
+	 * The gallery's ids() is this, so every field reads a list of ids the
+	 * same way.
 	 *
 	 * @param mixed $value Stored value.
 	 *
 	 * @return int[]
 	 */
 	public static function ids( mixed $value ): array {
-		if ( '' === $value || null === $value ) {
+		// Only a list or a scalar can hold ids. Core drops a nested array or
+		// object inside a list itself, but given one as the whole value --
+		// or null -- it would hand it to preg_split().
+		if ( ! is_array( $value ) && ! is_scalar( $value ) ) {
 			return [];
 		}
 
-		$value = is_array( $value ) ? $value : explode( ',', (string) $value );
-
-		return array_values( array_filter( array_map( 'absint', $value ) ) );
+		return array_values( array_filter( wp_parse_id_list( $value ) ) );
 	}
 
 	/**

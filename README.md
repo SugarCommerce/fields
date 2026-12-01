@@ -142,6 +142,20 @@ $set->save( $_POST['my_plugin'] ?? [] );
 echo $set->render();
 ```
 
+Reading a stored value back, `Value` answers the questions every template
+asks, the same way wherever the value was stored. `Value::is_on()` is true
+only for a clear yes -- true, 1, or `"1"`, `"true"`, `"yes"`, `"y"`, `"on"` or
+`"t"` in any case -- and false for anything else, `"false"`, `"0"` and
+`"banana"` included: the rule of sugarcommerce/text's `Booleans::truthy()`,
+which it calls. `Value::ids()` (and `GalleryType::ids()`, which is it) reads a
+list or a string of ids with core's `wp_parse_id_list()` -- commas or spaces
+between, each a positive id, each once -- and drops a zero.
+
+```php
+Value::is_on( get_option( 'my_plugin_beta' ) );    // "on" from a checkbox is true, "banana" false
+Value::ids( '12, 15 15' );                          // [ 12, 15 ]
+```
+
 Rules are `email`, `url`, `numeric`, `integer`, `slug` and `alphanumeric`; a
 callable returns `true`, a message or a `WP_Error`; on `tags` and `list` the
 rule applies to each item; `validate()` checks without storing. Presets are

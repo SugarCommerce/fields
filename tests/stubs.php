@@ -838,3 +838,98 @@ if ( ! function_exists( 'wp_parse_url' ) ) {
 		return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- The stub of the function that wraps it.
 	}
 }
+
+/*
+ * Core's list parsers, as WordPress 7.2 has them (wp-includes/functions.php):
+ * commas or spaces between, non-scalar entries dropped, each id once. Keys
+ * are kept, as core keeps them.
+ */
+if ( ! function_exists( 'wp_parse_list' ) ) {
+	function wp_parse_list( $input_list ): array {
+		if ( is_int( $input_list ) ) {
+			$input_list = array( (string) $input_list );
+		} elseif ( ! is_array( $input_list ) ) {
+			$parsed_list = preg_split( '/[\s,]+/', $input_list, -1, PREG_SPLIT_NO_EMPTY );
+			return is_array( $parsed_list ) ? $parsed_list : array();
+		}
+
+		return array_filter( $input_list, 'is_scalar' );
+	}
+}
+
+if ( ! function_exists( 'wp_parse_id_list' ) ) {
+	function wp_parse_id_list( $input_list ): array {
+		return array_unique( array_map( 'absint', wp_parse_list( $input_list ) ) );
+	}
+}
+
+/*
+ * Core's admin notice, giving the markup WordPress 7.2 gives: its tag
+ * processor adds the id and any attributes in name order ahead of the class,
+ * and the classes in the order asked for. Checked against core's own output.
+ * Both filters run, as core runs them.
+ */
+if ( ! function_exists( 'wp_get_admin_notice' ) ) {
+	function wp_get_admin_notice( $message, $args = array() ) {
+		$args = array_merge(
+			array(
+				'type'               => '',
+				'dismissible'        => false,
+				'id'                 => '',
+				'additional_classes' => array(),
+				'attributes'         => array(),
+				'paragraph_wrap'     => true,
+			),
+			(array) $args
+		);
+		$args = apply_filters( 'wp_admin_notice_args', $args, $message );
+
+		$classes    = array( 'notice' );
+		$attributes = array();
+
+		if ( is_string( $args['id'] ) && '' !== trim( $args['id'] ) ) {
+			$attributes['id'] = trim( $args['id'] );
+		}
+
+		if ( is_string( $args['type'] ) && '' !== trim( $args['type'] ) ) {
+			$classes[] = 'notice-' . trim( $args['type'] );
+		}
+
+		if ( true === $args['dismissible'] ) {
+			$classes[] = 'is-dismissible';
+		}
+
+		if ( is_array( $args['additional_classes'] ) ) {
+			foreach ( $args['additional_classes'] as $class_name ) {
+				$classes[] = $class_name;
+			}
+		}
+
+		if ( is_array( $args['attributes'] ) ) {
+			foreach ( $args['attributes'] as $name => $value ) {
+				if ( is_int( $name ) ) {
+					$attributes[ $value ] = true;
+				} elseif ( true === $value ) {
+					$attributes[ $name ] = true;
+				} elseif ( false !== $value ) {
+					$attributes[ $name ] = trim( (string) $value );
+				}
+			}
+		}
+
+		// The tag processor writes the attributes it adds in name order,
+		// ahead of the class it started with.
+		ksort( $attributes );
+
+		$markup = '<div';
+
+		foreach ( $attributes as $name => $value ) {
+			$markup .= true === $value ? ' ' . $name : ' ' . $name . '="' . esc_attr( $value ) . '"';
+		}
+
+		$wrap    = false !== $args['paragraph_wrap'];
+		$markup .= ' class="' . implode( ' ', array_unique( $classes ) ) . '">' . ( $wrap ? '<p>' : '' ) . $message . ( $wrap ? '</p>' : '' ) . '</div>';
+
+		return apply_filters( 'wp_admin_notice_markup', $markup, $message, $args );
+	}
+}

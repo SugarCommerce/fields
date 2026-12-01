@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Fields\Tests;
 
+use SugarCommerce\Fields\Types\GalleryType;
 use SugarCommerce\Fields\Value;
 use PHPUnit\Framework\TestCase;
 
@@ -46,28 +47,52 @@ final class ValueTest extends TestCase {
 	}
 
 	/**
-	 * Every shape a checkbox value arrives in.
+	 * Every shape a checkbox value arrives in: the one rule for a yes.
 	 *
-	 * The string cases are the ones a plain (bool) cast gets wrong: it reads
-	 * "0" as false but "false" as true.
+	 * Copied from sugarcommerce/text's BooleansTest, whose
+	 * Booleans::truthy() is_on() reads: change one, change both, and
+	 * support's StoredValuesTest.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>
 	 */
 	public static function onProvider(): array {
 		return [
-			'one'            => [ 1, true ],
-			'string one'     => [ '1', true ],
-			'true'           => [ true, true ],
-			'string true'    => [ 'true', true ],
-			'yes'            => [ 'yes', true ],
-			'on'             => [ 'on', true ],
-			'zero'           => [ 0, false ],
-			'string zero'    => [ '0', false ],
-			'string false'   => [ 'false', false ],
-			'empty string'   => [ '', false ],
-			'null'           => [ null, false ],
-			'false'          => [ false, false ],
-			'an unset field' => [ [], false ],
+			// A clear yes.
+			'true'             => [ true, true ],
+			'one'              => [ 1, true ],
+			'one as a float'   => [ 1.0, true ],
+			'the string one'   => [ '1', true ],
+			'the string true'  => [ 'true', true ],
+			'yes'              => [ 'yes', true ],
+			'y'                => [ 'y', true ],
+			'on, from a box'   => [ 'on', true ],
+			't'                => [ 't', true ],
+			'Yes, padded'      => [ ' Yes ', true ],
+			'TRUE in caps'     => [ 'TRUE', true ],
+
+			// A clear no.
+			'false'            => [ false, false ],
+			'zero'             => [ 0, false ],
+			'the string zero'  => [ '0', false ],
+			'the string false' => [ 'false', false ],
+			'FALSE in caps'    => [ 'FALSE', false ],
+			'no'               => [ 'no', false ],
+			'n'                => [ 'n', false ],
+			'off'              => [ 'off', false ],
+			'empty'            => [ '', false ],
+			'whitespace'       => [ '   ', false ],
+			'null'             => [ null, false ],
+			'the string null'  => [ 'null', false ],
+
+			// Neither, which is no: a stored value nobody meant as yes.
+			'banana'           => [ 'banana', false ],
+			'any other word'   => [ 'enabled', false ],
+			'two'              => [ 2, false ],
+			'minus one'        => [ -1, false ],
+			'a half'           => [ 0.5, false ],
+			'an empty array'   => [ [], false ],
+			'an array'         => [ [ 1 ], false ],
+			'an object'        => [ new \stdClass(), false ],
 		];
 	}
 
@@ -99,6 +124,43 @@ final class ValueTest extends TestCase {
 		$this->assertSame( 0, Value::id( '' ) );
 		$this->assertSame( 0, Value::id( null ) );
 		$this->assertSame( 0, Value::id( 'not an id' ) );
+	}
+
+	/**
+	 * Every list of ids is read one way, core's wp_parse_id_list(), by
+	 * Value and by the gallery alike.
+	 *
+	 * @param mixed      $value  A stored or posted value.
+	 * @param array<int> $expect The ids in it.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'idsProvider' )]
+	public function test_ids_are_read_the_way_core_reads_them( mixed $value, array $expect ): void {
+		$this->assertSame( $expect, Value::ids( $value ) );
+		$this->assertSame( $expect, GalleryType::ids( $value ) );
+	}
+
+	/**
+	 * The one rule for a list of ids. The same table is in conditions'
+	 * CoreTest, for the ids a trash notice is given.
+	 *
+	 * @return array<string, array{0: mixed, 1: array<int>}>
+	 */
+	public static function idsProvider(): array {
+		return [
+			'a list'                   => [ [ 1, 2, 3 ], [ 1, 2, 3 ] ],
+			'a list of strings'        => [ [ '1', '2', '3' ], [ 1, 2, 3 ] ],
+			'commas'                   => [ '1,2,3', [ 1, 2, 3 ] ],
+			'commas and spaces'        => [ '1, 2 3', [ 1, 2, 3 ] ],
+			'one number'               => [ 7, [ 7 ] ],
+			'each once'                => [ '3,3,4,3', [ 3, 4 ] ],
+			'no zero'                  => [ [ 0, 4, '' ], [ 4 ] ],
+			'a minus is dropped'       => [ '-5', [ 5 ] ],
+			'not a number'             => [ 'abc', [] ],
+			'non-scalars in a list'    => [ [ [ 1 ], 2, new \stdClass() ], [ 2 ] ],
+			'empty'                    => [ '', [] ],
+			'null'                     => [ null, [] ],
+			'an object'                => [ new \stdClass(), [] ],
+		];
 	}
 
 	/**

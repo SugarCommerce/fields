@@ -96,6 +96,10 @@ final class Errors {
 	 * the wrong place for a message about a field two screens of scrolling
 	 * below it. Each message already names its field.
 	 *
+	 * Through core's wp_get_admin_notice(), so the markup is core's and a
+	 * plugin's wp_admin_notice_args or wp_admin_notice_markup filter reaches
+	 * this one as it reaches every other notice.
+	 *
 	 * @param array<string, string> $errors Messages keyed by field.
 	 *
 	 * @return string
@@ -111,7 +115,16 @@ final class Errors {
 			$lines .= sprintf( '<p>%s</p>', esc_html( $message ) );
 		}
 
-		return sprintf( '<div class="notice notice-error inline">%s</div>', $lines );
+		// Each message is a paragraph of its own, so core is not to wrap
+		// them all in one more.
+		return wp_get_admin_notice(
+			$lines,
+			[
+				'type'               => 'error',
+				'additional_classes' => [ 'inline' ],
+				'paragraph_wrap'     => false,
+			]
+		);
 	}
 
 	/**

@@ -12,6 +12,7 @@ namespace SugarCommerce\Fields\Types;
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Utils\Runtime;
+use SugarCommerce\Fields\Value;
 use SugarCommerce\Fields\Contracts\AdminOnly;
 
 /**
@@ -290,7 +291,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 		$parts = $this->parts( $field );
 		$held  = $values[ $follows ] ?? null;
 		$held  = null === $held || '' === $held ? ( $parts[ $follows ]['default'] ?? null ) : $held;
-		$is_on = in_array( $held, [ 1, '1', true, 'yes', 'on' ], true );
+		$is_on = Value::is_on( $held );
 		$on    = (string) ( $status['on'] ?? __( 'On', 'sugarcommerce' ) );
 		$off   = (string) ( $status['off'] ?? __( 'Off', 'sugarcommerce' ) );
 

@@ -472,5 +472,11 @@ final class EmailEditorTest extends TestCase {
 		$on = ( new Renderer() )->render( $this->field( $config, [ 'enabled' => '1' ] ) );
 
 		$this->assertStringContainsString( '>On</span>', $on );
+
+		// Read as Value::is_on() reads a switch, so the status and the
+		// setting cannot disagree: "true" from a filter is on.
+		$filtered = ( new Renderer() )->render( $this->field( $config, [ 'enabled' => 'true' ] ) );
+
+		$this->assertStringContainsString( '>On</span>', $filtered );
 	}
 }
