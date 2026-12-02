@@ -135,6 +135,13 @@ final class StylesheetTest extends TestCase {
 		'field-kit__settings-sidebar-icon',
 		'field-kit__settings-sidebar-icon--none',
 		'field-kit__settings-sidebar-label',
+
+		// And a tab's subpages: Subpage draws the way back, the title and
+		// the line under it.
+		'field-kit__settings-subpage',
+		'field-kit__settings-back',
+		'field-kit__settings-subpage-title',
+		'field-kit__settings-subpage-description',
 	];
 
 	/**

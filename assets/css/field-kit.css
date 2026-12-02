@@ -4612,6 +4612,65 @@ li.field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-indicator
 	color: #50575e;
 }
 
+/* The top of a tab's subpage: the way back to the tab, then the page's
+   title with how it stands beside it, a line on what it is, and anything it
+   has to say, all on the page's background above the first card. */
+.field-kit__settings-subpage {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.field-kit__settings-back {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 6px;
+	color: #50575e;
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.field-kit__settings-back:hover,
+.field-kit__settings-back:focus {
+	color: #2271b1;
+}
+
+.field-kit__settings-back .sugarcommerce-icon {
+	flex: 0 0 auto;
+}
+
+.field-kit__settings--modern .field-kit__settings-subpage-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0;
+	padding: 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--fk-card-text, #1f2124);
+}
+
+.field-kit__settings-subpage-description {
+	margin: 4px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--fk-card-muted, #6d7175);
+}
+
+.field-kit__settings-subpage-description p {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.field-kit__settings-subpage .notice.inline {
+	margin: 0;
+	border-radius: var(--fk-card-radius, 8px);
+}
+
 /* The second column may be narrower than its content wants -- a wide
    control scrolls or wraps inside its card, and without the zero it would
    push the column, and the page, out. */
