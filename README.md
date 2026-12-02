@@ -714,6 +714,40 @@ same place on every row, as a repeater's rows have: drag it, or focus it and
 use the arrow keys. An empty `image` field is a dashed box with a picture
 and its `choose_label` in it.
 
+**An image's size** -- `sizes` on an `image` field offers how big it is
+drawn, as Small / Medium / Large (or whatever it names) over the picture:
+shown when the picture is pointed at or tabbed into, always on a touch
+screen, and the picture is redrawn at the height chosen. They are radios, so
+Tab reaches the chosen one and the arrow keys move between them. The size is
+stored beside the image under `size_key` (`{key}_size` when left out) -- the
+image is still an attachment id to everything that reads it -- and read back
+as `size_default`, or the first, until one is chosen. A size is `name =>
+height` in pixels, or `name => [ 'label', 'height' ]`; `size_label` names the
+group for a screen reader.
+
+```php
+'logo' => [
+	'type'         => 'image',
+	'label'        => __( 'Logo', 'my-plugin' ),
+	'sizes'        => [
+		'small'  => [ 'label' => __( 'Small', 'my-plugin' ), 'height' => 32 ],
+		'medium' => [ 'label' => __( 'Medium', 'my-plugin' ), 'height' => 48 ],
+		'large'  => [ 'label' => __( 'Large', 'my-plugin' ), 'height' => 72 ],
+	],
+	'size_key'     => 'logo_height',
+	'size_default' => 'medium',
+],
+```
+
+A field set writes a size only when the submission carries one, so saving
+something else leaves it alone. Any type can keep a value beside its own the
+same way, by implementing `Contracts\Companions`.
+
+**Cards with their words in a tooltip** -- `tooltips => true` on a
+`card_choice` keeps each card to its picture and its name, and shows its
+`description` over the card while it is pointed at or focused. The words
+stay in the card's label, so a screen reader reads them with the name.
+
 ## Flexible content
 
 Rows that are each one of several layouts: a hero, then two columns of

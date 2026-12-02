@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Fields;
 
+use SugarCommerce\Fields\Contracts\Companions;
 use SugarCommerce\Fields\Contracts\Context;
 use SugarCommerce\Fields\Contracts\Lookup;
 use SugarCommerce\Fields\Support\Dependencies;
@@ -179,9 +180,39 @@ final class FieldSet {
 
 		$field = new Field( $key, $resolved, $config, null );
 
-		return $resolved->stores_value()
-			? $field->with_value( $this->context->read( $object_id, $field ) )
-			: $field;
+		if ( ! $resolved->stores_value() ) {
+			return $field;
+		}
+
+		// What it keeps beside its own value -- an image's size -- read
+		// from the same store, so the control is drawn with what is there.
+		if ( $resolved instanceof Companions && [] !== $resolved->companion_keys( $field ) ) {
+			$companions = [];
+
+			foreach ( $resolved->companion_keys( $field ) as $companion ) {
+				$companions[ $companion ] = $this->context->read( $object_id, $this->companion( $companion ) );
+			}
+
+			$field = $field->with_config( [ 'companions' => $companions ] );
+		}
+
+		return $field->with_value( $this->context->read( $object_id, $field ) );
+	}
+
+	/**
+	 * A value a field keeps beside its own, as the store reads and writes
+	 * one: a hidden field under its own key.
+	 *
+	 * @param string $key The companion's key.
+	 *
+	 * @return Field
+	 */
+	private function companion( string $key ): Field {
+		return new Field(
+			$key,
+			$this->registry->get( 'hidden' ),
+			[ 'input_name' => '' === $this->input_prefix ? $key : $this->input_prefix . '[' . $key . ']' ]
+		);
 	}
 
 	/**

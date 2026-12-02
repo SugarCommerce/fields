@@ -36,6 +36,12 @@ use SugarCommerce\Fields\Icons\Icons;
  * 'description', 'icon', 'preview' ]` where there is more to say. `preview`
  * is markup -- spans with classes -- for a small picture above the name. Both, in the same
  * list: an option with nothing to explain does not need the long form.
+ *
+ * `tooltips => true` keeps each card to its picture and its name, and shows
+ * the description over the card when it is pointed at or focused: for a
+ * choice that is mostly seen, a row of designs, where a sentence under
+ * every picture is more to read than to look at. The description is still
+ * in the card's label, so a screen reader reads it with the name.
  */
 final class CardChoiceType extends RadioType {
 
@@ -89,7 +95,8 @@ final class CardChoiceType extends RadioType {
 		}
 
 		return sprintf(
-			'<div class="field-kit__cards" style="--field-kit-card-columns:%d">%s</div>',
+			'<div class="field-kit__cards%s" style="--field-kit-card-columns:%d">%s</div>',
+			(bool) $field->get( 'tooltips' ) ? ' field-kit__cards--tooltips' : '',
 			max( 1, (int) $field->get( 'columns', 3 ) ),
 			$markup
 		);
@@ -183,6 +190,6 @@ final class CardChoiceType extends RadioType {
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'columns' ] );
+		return array_merge( parent::config_keys(), [ 'columns', 'tooltips' ] );
 	}
 }

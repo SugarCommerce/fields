@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Traits\FieldSet;
 
 use SugarCommerce\Fields\Conditions;
+use SugarCommerce\Fields\Contracts\Companions;
 use SugarCommerce\Fields\Context\EncryptedContext;
 use SugarCommerce\Fields\Contracts\Flushable;
 use SugarCommerce\Fields\Contracts\Sealer;
@@ -281,6 +282,19 @@ trait Saving {
 					? $override( $raw, $field )
 					: $field->type()->sanitize( $raw, $field ),
 			];
+
+			// What the field keeps beside its own value, each under its own
+			// key -- written only when the submission carries it, so a
+			// write about something else leaves it as it was.
+			$type = $field->type();
+
+			if ( $type instanceof Companions ) {
+				foreach ( $type->companion_keys( $field ) as $companion ) {
+					if ( array_key_exists( $companion, $input ) ) {
+						$entries[] = [ $this->companion( $companion ), true, $type->companion_value( $field, $companion, $input[ $companion ] ) ];
+					}
+				}
+			}
 		}
 
 		return $entries;

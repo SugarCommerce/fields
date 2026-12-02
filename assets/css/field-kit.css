@@ -415,6 +415,135 @@ input[type="checkbox"].field-kit__toggle:focus-visible {
 	display: block;
 }
 
+/* An image with `sizes`: the picture on a tinted frame, drawn at the height
+   chosen (the frame carries it, so a picture chosen later is drawn at it
+   too), and the sizes over its foot.
+
+   Shown when the frame is pointed at, or when focus is in it -- Tab reaches
+   the chosen size, which is what brings them up -- and always where there is
+   no pointer to point with. Faded, not hidden, so the radios stay in the tab
+   order. */
+.field-kit__media-stage {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 13rem;
+	max-width: 100%;
+	min-height: 104px;
+	padding: 16px 16px 40px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #f6f7f7;
+}
+
+.field-kit__media-stage .field-kit__media-preview img {
+	width: auto;
+	max-width: 100%;
+	height: var(--field-kit-media-height, auto);
+	object-fit: contain;
+}
+
+/* On a narrow screen the buttons under it run the column's width, centred,
+   and so does the frame. */
+@media screen and (max-width: 781px) {
+	.field-kit__media-stage {
+		display: flex;
+		width: 100%;
+	}
+}
+
+/* Nothing chosen: the empty box below says so, and there is nothing to size. */
+.field-kit__media-stage:has(.field-kit__media-preview[data-empty="true"]) {
+	display: none;
+}
+
+.field-kit__media-sizes {
+	position: absolute;
+	bottom: 8px;
+	left: 50%;
+	display: flex;
+	gap: 2px;
+	margin: 0;
+	padding: 2px;
+	border: 0;
+	border-radius: 6px;
+	background: rgba(29, 35, 39, .88);
+	opacity: 0;
+	transform: translateX(-50%);
+	transition: opacity .12s;
+}
+
+.field-kit__media-stage:hover .field-kit__media-sizes,
+.field-kit__media-stage:focus-within .field-kit__media-sizes {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.field-kit__media-sizes {
+		opacity: 1;
+	}
+}
+
+.field-kit__media-size {
+	position: relative;
+	display: block;
+	padding: 3px 10px;
+	border-radius: 4px;
+	color: #f0f0f1;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.field-kit__media-size:hover {
+	background: rgba(255, 255, 255, .14);
+}
+
+.field-kit__media-size:has(.field-kit__media-size-input:checked) {
+	background: #fff;
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.field-kit__media-size:has(.field-kit__media-size-input:focus-visible) {
+	outline: var(--wp-admin-border-width-focus, 2px) solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: 1px;
+}
+
+/* The radio itself is the control, out of sight: the label is what shows
+   which is chosen. */
+.field-kit__media-size-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field-kit__media-sizes {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.field-kit__media-sizes {
+		border: 1px solid CanvasText;
+		opacity: 1;
+	}
+
+	.field-kit__media-size:has(.field-kit__media-size-input:checked) {
+		outline: 2px solid Highlight;
+	}
+}
+
 /* An image field with nothing chosen: the box the picture will go in, with a
    picture and the button's words inside it. It was a button like any other,
    and in a panel the panel's flat white one -- the words "Set product image"
@@ -928,6 +1057,52 @@ li.field-kit__repeater-row {
 	color: #646970;
 	font-size: 12px;
 	line-height: 1.4;
+}
+
+/* `tooltips`: the description over the card, shown while the card is pointed
+   at or has focus, in the panel a field's tooltip is drawn in. Still in the
+   label, so it is read with the name. */
+.field-kit__cards--tooltips .field-kit__card-description {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	z-index: 99998;
+	width: max-content;
+	max-width: 14rem;
+	margin: 0;
+	padding: .5rem .75rem;
+	border-radius: 2px;
+	background: #1d2327;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+	color: #f0f0f1;
+	font-weight: 400;
+	text-align: center;
+
+	/* Out of the layout until shown: hidden any other way, a card at the
+	   edge of a narrow screen still pushed the page wider with it. */
+	display: none;
+	pointer-events: none;
+	transform: translateX(-50%);
+}
+
+.field-kit__cards--tooltips .field-kit__card-description::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	margin-left: -6px;
+	border: 6px solid transparent;
+	border-top-color: #1d2327;
+}
+
+.field-kit__cards--tooltips .field-kit__card:hover .field-kit__card-description,
+.field-kit__cards--tooltips .field-kit__card:has( .field-kit__card-input:focus-visible ) .field-kit__card-description {
+	display: block;
+}
+
+/* Only the name under the picture, so the names sit level. */
+.field-kit__cards--tooltips .field-kit__card {
+	text-align: center;
 }
 
 /* -----------------------------------------------------------------------

@@ -43,7 +43,38 @@ const Media = {
 					Media.clear( wrap );
 				}
 			} );
+
+			// A size chosen over the picture: the picture is redrawn at it.
+			wrap.addEventListener( 'change', function ( event ) {
+				if (
+					event.target.matches &&
+					event.target.matches( '.field-kit__media-size-input' )
+				) {
+					Media.size( wrap, event.target );
+				}
+			} );
 		} );
+	},
+
+	/**
+	 * Draw the picture at the height of the size chosen.
+	 *
+	 * On its frame, so the picture inside -- the one there now or one
+	 * chosen after -- is drawn at it without being touched.
+	 *
+	 * @param {Element} wrap  The field.
+	 * @param {Element} input The size's radio.
+	 */
+	size( wrap, input ) {
+		const stage = wrap.querySelector( '.field-kit__media-stage' );
+		const height = parseInt( input.dataset.height, 10 );
+
+		if ( stage && height > 0 ) {
+			stage.style.setProperty(
+				'--field-kit-media-height',
+				height + 'px'
+			);
+		}
 	},
 
 	/**

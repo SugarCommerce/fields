@@ -64,6 +64,10 @@ final class Field {
 		// that never shows its value uses to ask for that value's removal.
 		'clear_name',
 
+		// Set by a field set on a field whose type keeps values beside its
+		// own (Contracts\Companions): what is stored under each, by key.
+		'companions',
+
 		// Set by a field set on a field whose type asks the server as it is
 		// used: the name its handler was registered under.
 		'lookup_name',
