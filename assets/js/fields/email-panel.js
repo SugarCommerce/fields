@@ -24,6 +24,7 @@ const EmailPanel = {
 			panel.dataset.fkBound = '1';
 			EmailPanel.bindTags( panel );
 			EmailPanel.bindStatus( panel );
+			EmailPanel.bindTo( panel );
 		} );
 	},
 
@@ -79,6 +80,86 @@ const EmailPanel = {
 				! input.checked
 			);
 		} );
+	},
+
+	/**
+	 * Keep the pill saying who the email goes to as its Send to box is
+	 * typed in: the address typed, with the at sign, or -- emptied --
+	 * what it says without one, with its own mark.
+	 *
+	 * @param {Element} panel The panel.
+	 */
+	bindTo( panel ) {
+		const pill = panel.querySelector(
+			'.privacy-settings-accordion-trigger [data-to-field]'
+		);
+
+		if ( ! pill ) {
+			return;
+		}
+
+		const key = '[' + pill.dataset.toField + ']';
+		const input = Array.from(
+			panel.querySelectorAll(
+				'input[name]:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea[name]'
+			)
+		).find( function ( box ) {
+			return box.name.slice( -key.length ) === key;
+		} );
+
+		if ( ! input ) {
+			return;
+		}
+
+		const update = function () {
+			EmailPanel.showTo( pill, input.value.trim() );
+		};
+
+		input.addEventListener( 'input', update );
+		input.addEventListener( 'change', update );
+	},
+
+	/**
+	 * Draw the recipient pill for an address, or for none.
+	 *
+	 * @param {Element} pill    The pill.
+	 * @param {string}  address The address typed, or empty.
+	 */
+	showTo( pill, address ) {
+		const kind = pill.dataset.kind || 'other';
+		const text = pill.querySelector( '.field-kit__email-to-text' );
+		let spoken = pill.querySelector( '.screen-reader-text' );
+
+		pill.classList.toggle( 'field-kit__email-to--address', '' !== address );
+		pill.classList.toggle( 'field-kit__email-to--' + kind, '' === address );
+
+		if ( '' === address ) {
+			pill.removeAttribute( 'title' );
+			text.textContent = pill.dataset.label || '';
+			text.removeAttribute( 'aria-hidden' );
+
+			if ( spoken ) {
+				spoken.remove();
+			}
+
+			return;
+		}
+
+		// The address is shown, cut short where it does not fit; what is
+		// read out is "To" and the address, whole.
+		if ( ! spoken ) {
+			spoken = pill.ownerDocument.createElement( 'span' );
+			spoken.className = 'screen-reader-text';
+			text.before( spoken );
+		}
+
+		spoken.textContent = ( pill.dataset.spoken || 'To %s' ).replace(
+			'%s',
+			address
+		);
+		text.textContent = address;
+		text.setAttribute( 'aria-hidden', 'true' );
+		pill.setAttribute( 'title', address );
 	},
 
 	/**

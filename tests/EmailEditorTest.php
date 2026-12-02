@@ -390,7 +390,10 @@ final class EmailEditorTest extends TestCase {
 			$config = [
 				'label'        => 'Demo',
 				'input_name'   => 'demo',
-				'action_names' => [ 'preview' => 'demo_preview', 'run' => 'demo_run' ],
+				'action_names' => [
+					'preview' => 'demo_preview',
+					'run' => 'demo_run',
+				],
 			];
 
 			$html = ( new Renderer() )->render( new Field( 'demo', $registry->get( $type ), $config, null ) );
@@ -478,5 +481,186 @@ final class EmailEditorTest extends TestCase {
 		$filtered = ( new Renderer() )->render( $this->field( $config, [ 'enabled' => 'true' ] ) );
 
 		$this->assertStringContainsString( '>On</span>', $filtered );
+	}
+
+	/**
+	 * The header button's markup.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string
+	 */
+	private function header_of( Field $field ): string {
+		preg_match( '#<button[^>]*privacy-settings-accordion-trigger[^>]*>(.*?)</button>#s', ( new Renderer() )->render( $field ), $button );
+
+		return $button[1] ?? '';
+	}
+
+	/**
+	 * Who it goes to is an outline pill with a mark chosen by the kind of
+	 * recipient -- not by its words, which are the plugin's -- read out as
+	 * its words, and apart from the status pill.
+	 */
+	public function test_who_it_goes_to_is_a_pill_marked_by_its_kind(): void {
+		$icons = [
+			'site'     => 'user',
+			'customer' => 'envelope',
+		];
+
+		foreach ( $icons as $kind => $icon ) {
+			$header = $this->header_of(
+				$this->field(
+					[
+						'status' => [ 'label' => 'On' ],
+						'to'     => [
+							'kind'  => $kind,
+							'label' => 'Für dich',
+						],
+					]
+				)
+			);
+
+			$this->assertStringContainsString( 'class="field-kit__email-to field-kit__email-to--' . $kind . '"', $header );
+			$this->assertStringContainsString( '<span class="field-kit__email-to-text">Für dich</span>', $header, 'The words are read out.' );
+			$this->assertSame( 1, substr_count( $header, '<svg' ), $kind . ': one mark' );
+			$this->assertSame( $this->icon( $icon ), $this->icon_in( $header ), $kind . ' is marked with ' . $icon );
+			$this->assertMatchesRegularExpression( '#<svg[^>]*aria-hidden="true"#', $header, 'The mark is not read out.' );
+			$this->assertLessThan( strpos( $header, 'field-kit__email-to ' ), strpos( $header, 'field-kit__settings-card-status' ), 'After the status.' );
+			$this->assertStringNotContainsString( 'field-kit__email-to field-kit__settings-card-status', $header );
+		}
+
+		// An address is the address, whole in its title, with an at sign,
+		// and read out as who it goes to.
+		$header = $this->header_of(
+			$this->field(
+				[
+					'to' => [
+						'kind'    => 'address',
+						'label'   => 'accounts-and-billing@example.test',
+						'address' => 'An %s',
+					],
+				]
+			)
+		);
+
+		$this->assertStringContainsString( 'field-kit__email-to--address" title="accounts-and-billing@example.test"', $header );
+		$this->assertStringContainsString( '<span class="screen-reader-text">An accounts-and-billing@example.test</span>', $header );
+		$this->assertStringContainsString( '<span class="field-kit__email-to-text" aria-hidden="true">accounts-and-billing@example.test</span>', $header );
+		$this->assertSame( $this->icon( 'at-symbol' ), $this->icon_in( $header ) );
+
+		// A kind it does not know has its words and no mark.
+		$header = $this->header_of( $this->field( [ 'to' => [ 'label' => 'To the team' ] ] ) );
+
+		$this->assertStringContainsString( 'field-kit__email-to--other', $header );
+		$this->assertStringNotContainsString( '<svg', $header );
+
+		$this->assertStringNotContainsString( 'field-kit__email-to', $this->header_of( $this->field() ) );
+	}
+
+	/**
+	 * To the site, until an address is typed in its Send to box: then that
+	 * address. Both marks are there for the script to swap as it is typed.
+	 */
+	public function test_who_it_goes_to_follows_its_send_to_box(): void {
+		$config = [
+			'recipient' => true,
+			'to'        => [
+				'kind'    => 'site',
+				'label'   => 'To you',
+				'field'   => 'recipient',
+				'address' => 'To %s',
+			],
+		];
+
+		$empty = $this->header_of( $this->field( $config, [ 'recipient' => '' ] ) );
+
+		$this->assertStringContainsString( 'class="field-kit__email-to field-kit__email-to--site" data-to-field="recipient" data-label="To you" data-kind="site" data-spoken="To %s"', $empty );
+		$this->assertStringContainsString( '<span class="field-kit__email-to-text">To you</span>', $empty );
+		$this->assertStringContainsString( 'field-kit__email-to-icon field-kit__email-to-icon--kind', $empty );
+		$this->assertStringContainsString( 'field-kit__email-to-icon field-kit__email-to-icon--address', $empty );
+
+		$typed = $this->header_of( $this->field( $config, [ 'recipient' => ' ops@example.test, me@example.test ' ] ) );
+
+		$this->assertStringContainsString( 'field-kit__email-to--address" data-to-field="recipient"', $typed );
+		$this->assertStringContainsString( 'title="ops@example.test, me@example.test"', $typed );
+		$this->assertStringContainsString( '<span class="screen-reader-text">To ops@example.test, me@example.test</span>', $typed );
+	}
+
+	/**
+	 * A part hidden by its show_when sends nothing, and one asked to keep
+	 * what it holds does; one not asked is saved as what was sent.
+	 */
+	public function test_a_hidden_part_asked_to_keep_its_value_keeps_it(): void {
+		$field = $this->field(
+			[
+				'fields' => [
+					'frequency' => [
+						'type'    => 'select',
+						'options' => [
+							'weekly'  => 'Weekly',
+							'monthly' => 'Monthly',
+						],
+					],
+					'day'       => [
+						'type'             => 'select',
+						'options'          => [
+							'1' => 'Monday',
+							'3' => 'Wednesday',
+						],
+						'show_when'        => [ 'frequency' => 'weekly' ],
+						'keep_when_hidden' => true,
+					],
+					'hour'      => [
+						'type'      => 'text',
+						'show_when' => [ 'frequency' => 'weekly' ],
+					],
+				],
+			],
+			[
+				'frequency' => 'weekly',
+				'day'       => '3',
+				'hour'      => '9',
+			]
+		);
+		$type  = $field->type();
+
+		$this->assertSame(
+			[
+				'frequency' => 'monthly',
+				'day'       => '3',
+				'hour'      => '',
+			],
+			$type->sanitize( [ 'frequency' => 'monthly' ], $field )
+		);
+
+		// Shown, what was sent.
+		$this->assertSame( '1', $type->sanitize( [
+			'frequency' => 'weekly',
+			'day' => '1',
+		], $field )['day'] );
+	}
+
+	/**
+	 * One icon's drawing, without its attributes.
+	 *
+	 * @param string $name A Heroicons outline name.
+	 *
+	 * @return string
+	 */
+	private function icon( string $name ): string {
+		return $this->icon_in( \SugarCommerce\Fields\Icons\Icons::render( 'heroicons-outline:' . $name ) );
+	}
+
+	/**
+	 * The drawing inside the first icon in some markup.
+	 *
+	 * @param string $html The markup.
+	 *
+	 * @return string
+	 */
+	private function icon_in( string $html ): string {
+		preg_match( '#<svg[^>]*>(.*?)</svg>#s', $html, $svg );
+
+		return $svg[1] ?? '';
 	}
 }

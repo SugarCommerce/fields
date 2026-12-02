@@ -151,9 +151,14 @@ const Conditions = {
 	valueOf( field, key ) {
 		const scope =
 			field.closest( '.field-kit__repeater-row' ) || field.ownerDocument;
-		const target = scope.querySelector(
-			'[data-field-key="' + window.CSS.escape( key ) + '"]'
-		);
+		const selector = '[data-field-key="' + window.CSS.escape( key ) + '"]';
+
+		// A part of an email's panel watches its own panel's first: every
+		// email has an `enabled`, and a summary's day its own frequency.
+		const panel = field.closest( '.field-kit__email' );
+		const target =
+			( panel && panel.querySelector( selector ) ) ||
+			scope.querySelector( selector );
 
 		return target ? Conditions.read( target ) : null;
 	},

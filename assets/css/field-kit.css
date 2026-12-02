@@ -5134,6 +5134,47 @@ li.field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-indicator
 	color: var(--fk-card-muted, #646970);
 }
 
+/* Who it goes to: an outline pill, so it does not read as a second status
+   beside the tinted one with a dot, and a mark for the kind of recipient
+   where that pill has its dot. An address is cut short with an ellipsis;
+   the pill's title has it whole. As tall as the status pill: its border
+   takes a pixel of the padding. */
+.field-kit__email-to {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	max-width: min(100%, 280px);
+	min-width: 0;
+	padding: 1px 9px 1px 7px;
+	border: 1px solid #dcdcde;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #50575e;
+	white-space: nowrap;
+}
+
+.field-kit__email-to .field-kit__email-to-icon {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	color: #787c82;
+}
+
+.field-kit__email-to-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* One that follows a Send to box has both marks; the kind it is shows. */
+.field-kit__email-to--address .field-kit__email-to-icon--kind,
+.field-kit__email-to:not(.field-kit__email-to--address) .field-kit__email-to-icon--address {
+	display: none;
+}
+
 .field-kit__email-summary {
 	font-size: 13px;
 	font-weight: 400;

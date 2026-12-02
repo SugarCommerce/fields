@@ -748,6 +748,23 @@ same way, by implementing `Contracts\Companions`.
 `description` over the card while it is pointed at or focused. The words
 stay in the card's label, so a screen reader reads them with the name.
 
+**An email's card** -- an `email_editor` folded with `collapsed` is a header
+that says what the email is: its name, a `status` pill (`[ 'field' =>
+'enabled', 'on' => 'On', 'off' => 'Off' ]` follows the card's switch), who it
+goes to, and a `summary` line saying when it is sent. Who it goes to is `to`,
+an outline pill with a mark for the kind of recipient, chosen by meaning and
+not by the words: `site` a person, `customer` an envelope, `address` (the
+address as its `label`, cut short with an ellipsis, whole in its title) an at
+sign. `'field' => 'recipient'` makes it the address typed in that part, as it
+is typed, and `address` is how one is read out (`To %s`); the mark is hidden
+from a screen reader, which reads the words. A part of the card can have a
+`show_when` on another part of the same card, and `keep_when_hidden` keeps
+what it holds while it is hidden.
+
+```php
+'to' => [ 'kind' => 'site', 'label' => __( 'To you', 'my-plugin' ), 'field' => 'recipient', 'address' => __( 'To %s', 'my-plugin' ) ],
+```
+
 ## Flexible content
 
 Rows that are each one of several layouts: a hero, then two columns of

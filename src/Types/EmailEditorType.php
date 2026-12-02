@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Types;
 
 use SugarCommerce\Fields\Attributes;
+use SugarCommerce\Fields\Conditions;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Icons\Icons;
 use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Fields\Value;
 use SugarCommerce\Fields\Contracts\AdminOnly;
@@ -38,7 +40,13 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * `status` is a pill beside the name: either a fixed `label` and `tone`, or
  * `[ 'field' => 'enabled', 'on' => 'On', 'off' => 'Off' ]`, which follows
  * one of the panel's own switches and changes with it before anything is
- * saved. `meta` is a quieter word after it: who the email goes to.
+ * saved. `to` is who the email goes to, as an outline pill after it with a
+ * mark for the kind of recipient: `[ 'kind' => 'site', 'label' => 'To you' ]`
+ * (a person), `customer` (an envelope), or `address` with the address as
+ * its label (an at sign). `'field' => 'recipient'` names a part whose value,
+ * when one is typed, is the address it goes to instead, and the pill follows
+ * it as it is typed; `address` is how that is read out (`To %s`). `meta` is
+ * a quieter word after it, for anything else.
  *
  * Which parts appear is configuration. `recipient` and `heading` are off by
  * default because not every email has them — an admin notice has a fixed
@@ -60,6 +68,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 			'collapsed' => false,
 			'summary'   => '',
 			'status'    => null,
+			'to'        => null,
 			'meta'      => '',
 			'tags'      => [],
 			'fields'    => [],
@@ -214,18 +223,20 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	private function render_header( Field $field, string $title_id, string $panel_id, bool $collapsed, array $values = [] ): string {
 		$name    = esc_html( '' !== $field->label() ? $field->label() : __( 'Email', 'sugarcommerce' ) );
 		$status  = $this->render_status( $field, $values );
+		$to      = $this->render_to( $field, $values );
 		$meta    = trim( (string) $field->get( 'meta', '' ) );
 		$summary = trim( (string) $field->get( 'summary', '' ) );
 
 		$title = $name;
 
-		if ( '' !== $status || '' !== $meta || '' !== $summary ) {
+		if ( '' !== $status || '' !== $to || '' !== $meta || '' !== $summary ) {
 			// Spans throughout: this is inside a <button>, which may hold
 			// phrasing and nothing else.
 			$title = sprintf(
-				'<span class="field-kit__email-heading"><span class="field-kit__email-name">%s</span>%s%s</span>%s',
+				'<span class="field-kit__email-heading"><span class="field-kit__email-name">%s</span>%s%s%s</span>%s',
 				$name,
 				$status,
+				$to,
 				'' === $meta ? '' : sprintf( '<span class="field-kit__email-meta">%s</span>', esc_html( $meta ) ),
 				'' === $summary ? '' : sprintf( '<span class="field-kit__email-summary">%s</span>', esc_html( $summary ) )
 			);
@@ -306,6 +317,109 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	}
 
 	/**
+	 * Who it goes to: an outline pill with a mark for the kind of
+	 * recipient, beside the status pill and unlike it -- one says how the
+	 * email stands, the other who reads it.
+	 *
+	 * The mark is chosen by what the recipient is, not by the words, which
+	 * are the plugin's and in any language. It is hidden from a screen
+	 * reader, which reads the words: "To you".
+	 *
+	 * An address is the address, cut short with an ellipsis where it does
+	 * not fit and whole in its title. One that follows a part -- an email
+	 * to the site with a Send to box -- is the address typed there, or what
+	 * it says without one; both marks are drawn, and the script swaps them
+	 * as the box is typed in.
+	 *
+	 * @param Field                $field  The field.
+	 * @param array<string, mixed> $values What the panel's parts hold.
+	 *
+	 * @return string
+	 */
+	private function render_to( Field $field, array $values ): string {
+		$to = $field->get( 'to' );
+
+		if ( is_string( $to ) ) {
+			$to = [ 'label' => $to ];
+		}
+
+		if ( ! is_array( $to ) ) {
+			return '';
+		}
+
+		$kind    = sanitize_key( (string) ( $to['kind'] ?? '' ) );
+		$label   = trim( (string) ( $to['label'] ?? '' ) );
+		$follows = sanitize_key( (string) ( $to['field'] ?? '' ) );
+		$spoken  = (string) ( $to['address'] ?? '' );
+		/* translators: %s: the email addresses an email is sent to. */
+		$spoken  = str_contains( $spoken, '%s' ) ? $spoken : __( 'To %s', 'sugarcommerce' );
+		$typed   = '' === $follows ? '' : trim( (string) ( is_scalar( $values[ $follows ] ?? null ) ? $values[ $follows ] : '' ) );
+		$address = 'address' === $kind ? $label : $typed;
+
+		if ( '' === $label && '' === $address ) {
+			return '';
+		}
+
+		$pill = new Attributes();
+		$pill->add_class( 'field-kit__email-to', 'field-kit__email-to--' . ( '' !== $address ? 'address' : ( '' !== $kind ? $kind : 'other' ) ) );
+
+		if ( '' !== $follows ) {
+			$pill->set( 'data-to-field', $follows );
+			$pill->set( 'data-label', $label );
+			$pill->set( 'data-kind', $kind );
+			$pill->set( 'data-spoken', $spoken );
+		}
+
+		$pill->set_if( '' !== $address, 'title', $address );
+
+		// The words a screen reader says: "To jane@example.com" for an
+		// address, which shows only the address.
+		$words = '' !== $address
+			? sprintf( '<span class="screen-reader-text">%s</span><span class="field-kit__email-to-text" aria-hidden="true">%s</span>', esc_html( sprintf( $spoken, $address ) ), esc_html( $address ) )
+			: sprintf( '<span class="field-kit__email-to-text">%s</span>', esc_html( $label ) );
+
+		// Both marks for one that can change; the other is hidden by the
+		// pill's own class.
+		$marks = self::to_mark( '' !== $address ? 'address' : $kind );
+
+		if ( '' !== $follows ) {
+			$marks = self::to_mark( $kind, 'field-kit__email-to-icon--kind' ) . self::to_mark( 'address', 'field-kit__email-to-icon--address' );
+		}
+
+		return sprintf( '<span%s>%s%s</span>', $pill->render(), $marks, $words );
+	}
+
+	/**
+	 * The mark for one kind of recipient.
+	 *
+	 * @param string $kind   `site`, `customer` or `address`.
+	 * @param string $extra  A class of its own besides the pill's.
+	 *
+	 * @return string Empty for a kind with no mark.
+	 */
+	private static function to_mark( string $kind, string $extra = '' ): string {
+		$icons = [
+			'site'     => 'heroicons-outline:user',
+			'customer' => 'heroicons-outline:envelope',
+			'address'  => 'heroicons-outline:at-symbol',
+		];
+
+		if ( ! isset( $icons[ $kind ] ) ) {
+			return '';
+		}
+
+		// Icons::render() hides an icon without a label from a screen
+		// reader; the words beside it are what is read.
+		return Icons::render(
+			$icons[ $kind ],
+			[
+				'size'  => 14,
+				'class' => trim( 'field-kit__email-to-icon ' . $extra ),
+			]
+		);
+	}
+
+	/**
 	 * The preview and test-send buttons.
 	 *
 	 * @param Field $field The field.
@@ -365,7 +479,28 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
-		return $this->sanitize_children( $this->with_parts( $field ), $value );
+		$field  = $this->with_parts( $field );
+		$posted = is_array( $value ) ? $value : [];
+		$stored = is_array( $field->value() ) ? $field->value() : [];
+		$clean  = $this->sanitize_children( $field, $posted );
+
+		// A part hidden by its `show_when` sends nothing -- its control is
+		// disabled while it is out of sight -- and one asked to keep what
+		// it holds does, as a field on a settings tab does: a summary's day
+		// is still Wednesday when it goes back from monthly to weekly.
+		foreach ( $field->sub_fields() as $key => $config ) {
+			if ( empty( $config['keep_when_hidden'] ) || ! array_key_exists( $key, $stored ) ) {
+				continue;
+			}
+
+			$conditions = Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] );
+
+			if ( ! $conditions->is_empty() && ! $conditions->are_met( $posted ) ) {
+				$clean[ $key ] = $stored[ $key ];
+			}
+		}
+
+		return $clean;
 	}
 
 	/**
@@ -424,7 +559,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'action_names', 'collapsed', 'heading', 'meta', 'recipient', 'status', 'summary', 'tags' ]
+			[ 'action_names', 'collapsed', 'heading', 'meta', 'recipient', 'status', 'summary', 'tags', 'to' ]
 		);
 	}
 }
