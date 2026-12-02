@@ -386,6 +386,34 @@ offers creation by implementing `Search\Creates` -- `can_create( $args )` and
 'size', 'capability' => 'manage_options' ]`, which is registered with its search
 and never reaches the page.
 
+## A list before anything is typed
+
+A search control waits for something to search on. An `ajax` field can offer
+a list the moment it is opened instead -- the ten best sellers this month,
+the people most often picked -- and narrow it as somebody types:
+
+```php
+'product' => [
+	'type'             => 'ajax',
+	'label'            => __( 'Product', 'my-plugin' ),
+	'search_callback'  => [ My\Products::class, 'search' ],    // ( $term, $ids, $args )
+	'initial_callback' => [ My\Products::class, 'best_sellers' ], // ( $args ) => ten of them
+	'search_args'      => [ 'month' => '2026-06' ],            // reaches both
+],
+```
+
+Opening the control, or clearing what was typed, asks the search route with
+an empty term, and the source answers with the `initial_callback`'s list, in
+the shapes a search callback answers in. The list scrolls past its height
+like any other; typing searches as before.
+
+A source registered by hand takes the callable as `CallbackSource`'s last
+argument, `new CallbackSource( 'my_products', $search, 'manage_options',
+[ 'month' ], null, '', $best_sellers )`, and the field that names it says it
+wants the list with `'initial' => true` beside `'search_source'`. The
+callable is handed only the `search_args` keys the source declared, as the
+search is.
+
 ## Encrypted fields
 
 `'encrypted' => true` on any field -- a string, a number, a group, a repeater --

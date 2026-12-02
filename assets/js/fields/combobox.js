@@ -381,6 +381,11 @@ const Combobox = {
 			? parseInt( select.dataset.minChars || '0', 10 )
 			: 0;
 
+		// A remote list with something to offer before anything is typed:
+		// it asks with an empty term on opening, and again when what was
+		// typed is cleared, rather than waiting for the minimum.
+		const initial = remote && 'true' === select.dataset.initial;
+
 		/**
 		 * Every option the select carries, as search results.
 		 *
@@ -1088,6 +1093,12 @@ const Combobox = {
 			// else.
 			notice = '';
 
+			if ( initial && '' === input.value ) {
+				search( '' );
+
+				return;
+			}
+
 			if ( input.value.length < minChars ) {
 				close();
 
@@ -1109,7 +1120,8 @@ const Combobox = {
 
 		// Clicking anywhere in the control opens it, which is what a
 		// dropdown does. A local list opens showing everything; a remote
-		// one waits for a term it can actually search on.
+		// one waits for a term it can actually search on, unless it has a
+		// list to offer before one.
 		function openAll() {
 			if ( ! list.hidden ) {
 				close();
@@ -1125,7 +1137,10 @@ const Combobox = {
 				return;
 			}
 
-			if ( input.value.length >= minChars ) {
+			if (
+				input.value.length >= minChars ||
+				( initial && '' === input.value )
+			) {
 				open( input.value );
 			}
 		}

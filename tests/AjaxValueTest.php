@@ -87,4 +87,46 @@ final class AjaxValueTest extends TestCase {
 	public function test_nothing_stored_chooses_nothing(): void {
 		$this->assertStringNotContainsString( ' selected>', $this->render( '' ) );
 	}
+
+	/**
+	 * A field with an initial list says so to its control, and its source
+	 * answers an empty term with that list; one without asks nothing
+	 * before a term.
+	 */
+	public function test_an_initial_list_is_offered_before_anything_is_typed(): void {
+		$set = new FieldSet(
+			[
+				'size'  => [
+					'type'             => 'ajax',
+					'label'            => 'Size',
+					'search_callback'  => [ self::class, 'search' ],
+					'initial_callback' => static fn(): array => [ 'large' => 'Large' ],
+				],
+				'shape' => [
+					'type'            => 'ajax',
+					'label'           => 'Shape',
+					'search_callback' => [ self::class, 'search' ],
+				],
+				'named' => [
+					'type'          => 'ajax',
+					'label'         => 'Named',
+					'search_source' => 'somebody_elses',
+					'initial'       => true,
+				],
+			],
+			new ArrayContext( [] ),
+			''
+		);
+
+		$this->assertStringContainsString( 'data-initial="true"', $set->render_field( $set->field( 'size' ) ) );
+		$this->assertStringNotContainsString( 'data-initial', $set->render_field( $set->field( 'shape' ) ) );
+		$this->assertStringContainsString( 'data-initial="true"', $set->render_field( $set->field( 'named' ) ) );
+
+		preg_match( '/data-search-source="([^"]+)"/', $set->render_field( $set->field( 'size' ) ), $match );
+
+		$source = \SugarCommerce\Fields\Search\Sources::shared()->get( $match[1] );
+
+		$this->assertSame( [ [ 'id' => 'large', 'text' => 'Large' ] ], $source->search( '', [], 1, 10 )['results'] );
+		$this->assertSame( 'Small', $source->search( 'sm', [], 1, 10 )['results'][0]['text'] );
+	}
 }

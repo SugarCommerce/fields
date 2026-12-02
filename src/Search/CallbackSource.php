@@ -27,6 +27,14 @@ use WP_Error;
  * A field may hand it a second callable, under `'create' => [ 'callback' ]`,
  * to make an item from what was typed. Without one it creates nothing, and
  * says so to the create route like any source that cannot.
+ *
+ * And a third, `initial_callback`, for what the list offers before anything
+ * is typed: the ten most used, the best sellers this month. It is called as
+ * `( array $args )` -- the same declared arguments -- when the term is
+ * empty and no ids are asked about, and answers in the same shapes. A field
+ * says it wants that list with `'initial' => true`, which the control reads
+ * to ask on opening. Without one, an empty term goes to the search callable
+ * as it always did.
  */
 final class CallbackSource implements Source, Creates {
 
@@ -73,6 +81,14 @@ final class CallbackSource implements Source, Creates {
 	private string $create_capability;
 
 	/**
+	 * The consumer's callable for the list offered before anything is
+	 * typed, if it gave one.
+	 *
+	 * @var callable|null
+	 */
+	private $initial;
+
+	/**
 	 * Construct.
 	 *
 	 * @param string        $name              Source name.
@@ -82,14 +98,28 @@ final class CallbackSource implements Source, Creates {
 	 * @param callable|null $creator           Callable that makes an item, if any.
 	 * @param string        $create_capability Capability required to make one;
 	 *                                         the search's when empty.
+	 * @param callable|null $initial           Callable that answers before
+	 *                                         anything is typed, if any:
+	 *                                         `( array $args )`.
 	 */
-	public function __construct( string $name, callable $callback, string $capability = 'edit_posts', array $keys = [], ?callable $creator = null, string $create_capability = '' ) {
+	public function __construct( string $name, callable $callback, string $capability = 'edit_posts', array $keys = [], ?callable $creator = null, string $create_capability = '', ?callable $initial = null ) {
 		$this->name              = $name;
 		$this->callback          = $callback;
 		$this->capability        = $capability;
 		$this->keys              = array_values( array_map( 'strval', $keys ) );
 		$this->creator           = $creator;
 		$this->create_capability = '' === $create_capability ? $capability : $create_capability;
+		$this->initial           = $initial;
+	}
+
+	/**
+	 * Whether the source has a list to offer before anything is typed.
+	 *
+	 * @return bool
+	 * @since 1.8.0
+	 */
+	public function has_initial(): bool {
+		return null !== $this->initial;
 	}
 
 	/**
@@ -124,7 +154,10 @@ final class CallbackSource implements Source, Creates {
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {
-		$results = $this->normalize( ( $this->callback )( $term, [], $this->declared( $args ) ) );
+		// Nothing typed: what the list offers first, when the consumer said.
+		$results = '' === trim( $term ) && null !== $this->initial
+			? $this->normalize( ( $this->initial )( $this->declared( $args ) ) )
+			: $this->normalize( ( $this->callback )( $term, [], $this->declared( $args ) ) );
 
 		// Paged here rather than by the callable. Most of them are a
 		// get_posts() or a $wpdb call that returns what matched, and asking

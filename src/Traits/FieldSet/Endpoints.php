@@ -112,6 +112,9 @@ trait Endpoints {
 			$create  = is_array( $config['create'] ?? null ) ? $config['create'] : [];
 			$creator = $create['callback'] ?? null;
 
+			// And what it offers before anything is typed, when it says.
+			$initial = $config['initial_callback'] ?? null;
+
 			$sources->register(
 				new CallbackSource(
 					$this->source_name_for( (string) $key, $config ),
@@ -119,7 +122,8 @@ trait Endpoints {
 					(string) ( $config['search_capability'] ?? 'edit_posts' ),
 					array_keys( (array) ( $config['search_args'] ?? [] ) ),
 					is_callable( $creator ) ? $creator : null,
-					(string) ( $create['capability'] ?? '' )
+					(string) ( $create['capability'] ?? '' ),
+					is_callable( $initial ) ? $initial : null
 				)
 			);
 		}

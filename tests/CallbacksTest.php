@@ -91,6 +91,51 @@ final class CallbacksTest extends TestCase {
 	}
 
 	/**
+	 * Nothing typed, a source with an initial list answers with it -- the
+	 * declared arguments only, paged and normalised as a search is -- and a
+	 * term goes to the search as before. Without one, an empty term is
+	 * still the search's.
+	 */
+	public function test_an_empty_term_is_answered_by_the_initial_list(): void {
+		$seen   = null;
+		$source = new CallbackSource(
+			'demo',
+			static fn( $term ) => [ [ 'id' => 'found', 'text' => "Found {$term}" ] ],
+			'edit_posts',
+			[ 'month' ],
+			null,
+			'',
+			function ( $args ) use ( &$seen ) {
+				$seen = $args;
+
+				return array_combine( array_map( 'strval', range( 1, 12 ) ), array_map( static fn( int $i ) => "Best {$i}", range( 1, 12 ) ) );
+			}
+		);
+
+		$this->assertTrue( $source->has_initial() );
+
+		$first = $source->search( '  ', [ 'month' => '2026-06', 'role' => 'admin' ], 1, 10 );
+
+		$this->assertSame( [ 'month' => '2026-06' ], $seen );
+		$this->assertCount( 10, $first['results'] );
+		$this->assertTrue( $first['more'] );
+		$this->assertSame(
+			[
+				'id'   => '1',
+				'text' => 'Best 1',
+			],
+			$first['results'][0]
+		);
+
+		$this->assertSame( 'Found keys', $source->search( 'keys', [], 1, 10 )['results'][0]['text'] );
+
+		$plain = new CallbackSource( 'demo', static fn( $term ) => [ [ 'id' => 'x', 'text' => "[{$term}]" ] ] );
+
+		$this->assertFalse( $plain->has_initial() );
+		$this->assertSame( '[]', $plain->search( '', [], 1, 10 )['results'][0]['text'] );
+	}
+
+	/**
 	 * What an exception says stays out of the response.
 	 *
 	 * A database error names tables and an HTTP client quotes what it got

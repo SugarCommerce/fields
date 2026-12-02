@@ -190,6 +190,11 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 		$attributes->set( 'data-search-nonce', wp_create_nonce( 'wp_rest' ) );
 		$attributes->set_if( $field->has( 'min_chars' ), 'data-min-chars', $field->get( 'min_chars', 2 ) );
 
+		// A list to show on opening, before anything is typed: the source's
+		// initial answer (CallbackSource's `initial`, a field's
+		// `initial_callback`), asked for with an empty term.
+		$attributes->set_if( (bool) $field->get( 'initial', is_callable( $field->get( 'initial_callback' ) ) ), 'data-initial', 'true' );
+
 		$args = $this->search_args( $field );
 
 		$attributes->set_if( [] !== $args, 'data-search-args', $args );
@@ -345,7 +350,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 		// it in the list twice.
 		return array_merge(
 			parent::config_keys(),
-			[ 'min_chars', 'search_callback', 'search_args', 'sortable', 'min', 'max', 'create' ]
+			[ 'min_chars', 'search_callback', 'search_args', 'initial', 'initial_callback', 'sortable', 'min', 'max', 'create' ]
 		);
 	}
 
