@@ -5244,6 +5244,39 @@ a.field-kit__settings-title-section:focus {
 	font-weight: 600;
 }
 
+/* Email editors inside a card -- a group of them, "To your customers" --
+   are rows of it, not cards in a card: edge to edge, a hairline between
+   them and under the card's own fields, no gap, and the last one taking
+   the card's bottom corners. */
+.field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ) {
+	margin-inline: -20px;
+}
+
+.field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ):last-child {
+	margin-bottom: -20px;
+}
+
+.field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ) + .field-kit__field:has( .field-kit__email ) {
+	margin-top: -18px;
+}
+
+.field-kit__settings--modern .field-kit__settings-card .field-kit__email {
+	border: 0;
+	border-top: 1px solid #f0f0f1;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.field-kit__settings--modern .field-kit__settings-card .field-kit__email .privacy-settings-accordion-trigger,
+.field-kit__settings--modern .field-kit__settings-card .field-kit__email .privacy-settings-accordion-trigger[aria-expanded="false"] {
+	border-radius: 0;
+}
+
+.field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ):last-child .field-kit__email,
+.field-kit__settings--modern .field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ):last-child .privacy-settings-accordion-trigger[aria-expanded="false"] {
+	border-radius: 0 0 calc(var(--fk-card-radius) - 1px) calc(var(--fk-card-radius) - 1px);
+}
+
 /* The name, how it stands and who it is for, on one line that wraps on a
    phone; when it is sent, under them. */
 .field-kit__email-heading {
