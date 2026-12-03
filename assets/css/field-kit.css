@@ -3858,24 +3858,80 @@ body.term-php .field-kit__accordion {
 	padding: 0 6px;
 }
 
-/* Remove, beside a secret that has something stored. A link and not a
-   button: it is the quiet way out, used once in a long while, next to a
-   box whose usual business is being pasted into. Core's destructive red,
-   and its darker one under a pointer. */
-.wp-core-ui .field-kit__password-remove {
-	flex: 0 0 auto;
-	margin-inline-start: .25rem;
-	padding: 0 2px;
-	font-size: 13px;
+/* Remove, inside a secret's box that has something stored: a cross at the
+   box's end, as a select's clear is, in core's destructive red; pressed, it
+   is an undo arrow in the ordinary link colour. The box round the input is
+   shrink-wrapped as an adorned one is, so the cross sits at the input's
+   end whatever its width class, and goes full width round a full-width
+   input. */
+.field-kit__password-box {
+	position: relative;
+	display: inline-flex;
+	align-items: stretch;
+	min-width: 0;
+	max-width: 100%;
+	vertical-align: middle;
+}
+
+.field-kit__password-box:has( > .large-text ),
+.field-kit__password-box:has( > .widefat ) {
+	display: block;
+	flex: 1 1 auto;
+}
+
+.wp-core-ui .field-kit__password-box:has( > .large-text ) > input.field-kit__input,
+.wp-core-ui .field-kit__password-box:has( > .widefat ) > input.field-kit__input,
+.field-kit__password-box:has( > .large-text ) > input.field-kit__input,
+.field-kit__password-box:has( > .widefat ) > input.field-kit__input {
+	width: 100%;
+}
+
+.wp-core-ui .field-kit__password-box > input.field-kit__input,
+.field-kit__password-box > input.field-kit__input {
+	max-width: 100%;
+	margin: 0;
+	padding-inline-end: 2.5rem;
+}
+
+.wp-core-ui .field-kit__password-remove,
+.wp-core-ui .field-kit__password-box > .field-kit__password-remove {
+	position: absolute;
+	top: 50%;
+	inset-inline-end: .375rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border-radius: 4px;
+	transform: translateY( -50% );
 	color: #b32d2e;
 	text-decoration: none;
-	white-space: nowrap;
 }
 
 .wp-core-ui .field-kit__password-remove:hover,
 .wp-core-ui .field-kit__password-remove:focus {
+	background: #fcf0f1;
 	color: #8a2424;
-	text-decoration: underline;
+	text-decoration: none;
+}
+
+.field-kit__password-remove .sugarcommerce-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.field-kit__password-remove-undo,
+.field-kit__password.is-removing .field-kit__password-remove-mark {
+	display: none;
+}
+
+.field-kit__password.is-removing .field-kit__password-remove-undo,
+.field-kit__password-remove-mark {
+	display: inline-flex;
 }
 
 /* Marked for removal: the box says so in its placeholder, in the red the
@@ -3887,6 +3943,11 @@ body.term-php .field-kit__accordion {
 
 .wp-core-ui .field-kit__password.is-removing .field-kit__password-remove {
 	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.wp-core-ui .field-kit__password.is-removing .field-kit__password-remove:hover,
+.wp-core-ui .field-kit__password.is-removing .field-kit__password-remove:focus {
+	background: #f0f6fc;
 }
 
 /* -----------------------------------------------------------------------
@@ -5727,12 +5788,11 @@ html:has(.field-kit__settings-savebar) {
 	box-shadow: none;
 }
 
-/* Clear and Remove, beside a colour, an icon or a stored secret: the quiet
-   way back, so not a full button -- but a button, with room to press and a
-   shape under the pointer, not underlined text. Remove keeps its red. */
+/* Clear, beside a colour or an icon: the quiet way back, so not a full
+   button -- but a button, with room to press and a shape under the
+   pointer, not underlined text. A secret's Remove is inside its box. */
 .wp-core-ui .field-kit__color-clear,
-.wp-core-ui .field-kit__icon-clear,
-.wp-core-ui .field-kit__password-remove {
+.wp-core-ui .field-kit__icon-clear {
 	display: inline-flex;
 	align-items: center;
 	min-height: 30px;
@@ -5750,8 +5810,7 @@ html:has(.field-kit__settings-savebar) {
 }
 
 .wp-core-ui .field-kit__color-clear:hover,
-.wp-core-ui .field-kit__icon-clear:hover,
-.wp-core-ui .field-kit__password-remove:hover {
+.wp-core-ui .field-kit__icon-clear:hover {
 	background: #f0f0f1;
 	text-decoration: none;
 }

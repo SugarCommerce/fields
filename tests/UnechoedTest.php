@@ -344,7 +344,11 @@ final class UnechoedTest extends TestCase {
 		$this->assertStringContainsString( 'class="button-link field-kit__password-remove hide-if-no-js" aria-label="Remove saved API key"', $html );
 		$this->assertStringContainsString( 'data-undo="Undo"', $html );
 		$this->assertStringContainsString( 'data-pending="Will be removed when you save"', $html );
-		$this->assertStringContainsString( '>Remove</button>', $html );
+		// A cross inside the box, and the undo arrow it turns into; the
+		// words are its label.
+		$this->assertStringContainsString( '<span class="field-kit__password-box"><input', $html );
+		$this->assertStringContainsString( 'title="Remove saved API key"', $html );
+		$this->assertMatchesRegularExpression( '#<span class="field-kit__password-remove-mark"><svg[^>]*>.*?</svg></span><span class="field-kit__password-remove-undo"><svg#s', $html );
 
 		// And the secret is still not in the page.
 		$this->assertStringNotContainsString( 'sk_stored', $html );

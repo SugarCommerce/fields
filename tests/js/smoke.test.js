@@ -1793,8 +1793,8 @@ smoke(
 		if (
 			'Will be removed when you save' !==
 				input.getAttribute( 'placeholder' ) ||
-			'Undo' !== button.textContent ||
-			'Keep saved API key' !== button.getAttribute( 'aria-label' )
+			'Keep saved API key' !== button.getAttribute( 'aria-label' ) ||
+			'Keep saved API key' !== button.getAttribute( 'title' )
 		) {
 			complain(
 				'  PasswordRemove: the box and the button do not say the value is going'
@@ -1813,7 +1813,6 @@ smoke(
 			! flag.disabled ||
 			wrap.classList.contains( 'is-removing' ) ||
 			'Saved.' !== input.getAttribute( 'placeholder' ) ||
-			'Remove' !== button.textContent ||
 			'Remove saved API key' !== button.getAttribute( 'aria-label' )
 		) {
 			complain( '  PasswordRemove: Undo did not put everything back' );
@@ -1825,7 +1824,10 @@ smoke(
 		input.value = 'sk_new';
 		typed[ 0 ]();
 
-		if ( ! flag.disabled || 'Remove' !== button.textContent ) {
+		if (
+			! flag.disabled ||
+			'Remove saved API key' !== button.getAttribute( 'aria-label' )
+		) {
 			complain(
 				'  PasswordRemove: typing a new value left the field marked for removal'
 			);

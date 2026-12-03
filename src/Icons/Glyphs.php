@@ -41,6 +41,7 @@ final class Glyphs {
 	public const array DEFAULTS = [
 		'help'      => 'heroicons-outline:question-mark-circle',
 		'close'     => 'heroicons-outline:x-mark',
+		'undo'      => 'heroicons-outline:arrow-uturn-left',
 		'drag'      => 'heroicons-outline:bars-3',
 		'up'        => 'heroicons-outline:chevron-up',
 		'down'      => 'heroicons-outline:chevron-down',

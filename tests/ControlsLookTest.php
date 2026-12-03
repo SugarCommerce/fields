@@ -41,11 +41,16 @@ final class ControlsLookTest extends TestCase {
 	}
 
 	/**
-	 * Clear and Remove are buttons with room, not underlined text.
+	 * Clear is a button with room, not underlined text; a secret's Remove
+	 * is a red cross inside its box, at the end.
 	 */
 	public function test_clear_and_remove_are_small_buttons(): void {
 		$this->assertMatchesRegularExpression(
-			'/\.wp-core-ui \.field-kit__color-clear,\s*\.wp-core-ui \.field-kit__icon-clear,\s*\.wp-core-ui \.field-kit__password-remove \{[^}]*min-height: 30px;[^}]*text-decoration: none;/',
+			'/\.wp-core-ui \.field-kit__color-clear,\s*\.wp-core-ui \.field-kit__icon-clear \{[^}]*min-height: 30px;[^}]*text-decoration: none;/',
+			$this->css()
+		);
+		$this->assertMatchesRegularExpression(
+			'/\.wp-core-ui \.field-kit__password-box > \.field-kit__password-remove \{[^}]*position: absolute;[^}]*inset-inline-end: \.375rem;[^}]*color: #b32d2e;/',
 			$this->css()
 		);
 

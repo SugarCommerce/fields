@@ -1,5 +1,6 @@
 /**
- * The Remove beside a secret that has something stored.
+ * The Remove inside a secret's box that has something stored: a cross,
+ * and an undo arrow once pressed.
  *
  * A password box is always drawn empty and an empty one is saved as
  * "unchanged", so emptying it cannot mean "remove". The button says it
@@ -88,13 +89,14 @@ const PasswordRemove = {
 			delete input.dataset.fkPlaceholder;
 		}
 
-		button.textContent = removing
-			? button.dataset.undo
-			: button.dataset.remove;
-		button.setAttribute(
-			'aria-label',
-			removing ? button.dataset.undoLabel : button.dataset.removeLabel
-		);
+		// The cross and the undo arrow are both in the button; the class
+		// on the box says which is shown. What it does is said in words.
+		const label = removing
+			? button.dataset.undoLabel
+			: button.dataset.removeLabel;
+
+		button.setAttribute( 'aria-label', label );
+		button.setAttribute( 'title', label );
 	},
 };
 

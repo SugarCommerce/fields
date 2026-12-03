@@ -33,7 +33,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * is kept. That is the Unechoed contract, and FieldSet is what honours it.
  *
  * Which leaves no way to take a secret away by emptying its box, so a box
- * with something stored behind it has a Remove button beside it. Pressing
+ * with something stored behind it has a Remove button inside it, a red
+ * cross at its end that turns into an undo arrow once pressed. Pressing
  * it sends nothing: it marks the field, says so in the box, and turns into
  * Undo. The removal rides the form's own save, with the form's own nonce
  * and capability, as the field set's CLEAR_KEY.
@@ -65,6 +66,13 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	protected function control( Field $field, Attributes $attributes ): string {
 		$input  = parent::control( $field, $attributes );
 		$remove = $this->remove( $field );
+
+		// Remove is drawn inside the box, at its end, as a select's clear
+		// is: a box round the input that the button is placed in.
+		if ( '' !== $remove ) {
+			$input  = sprintf( '<span class="field-kit__password-box">%s%s</span>', $input, $remove );
+			$remove = '';
+		}
 
 		// Off unless asked for. Core offers the button where somebody is
 		// setting a password they will have to type again; an API key pasted
@@ -130,8 +138,9 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 
 		return sprintf(
 			'<input type="hidden" class="field-kit__password-clear" name="%1$s" value="1" disabled />' .
-			'<button type="button" class="button-link field-kit__password-remove hide-if-no-js" aria-label="%2$s"' .
-			' data-remove="%3$s" data-remove-label="%2$s" data-undo="%4$s" data-undo-label="%5$s" data-pending="%6$s">%3$s</button>',
+			'<button type="button" class="button-link field-kit__password-remove hide-if-no-js" aria-label="%2$s" title="%2$s"' .
+			' data-remove="%3$s" data-remove-label="%2$s" data-undo="%4$s" data-undo-label="%5$s" data-pending="%6$s">' .
+			'<span class="field-kit__password-remove-mark">%7$s</span><span class="field-kit__password-remove-undo">%8$s</span></button>',
 			esc_attr( $name ),
 			/* translators: %s: field label */
 			esc_attr( sprintf( __( 'Remove saved %s', 'sugarcommerce' ), $label ) ),
@@ -139,7 +148,9 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 			esc_attr__( 'Undo', 'sugarcommerce' ),
 			/* translators: %s: field label */
 			esc_attr( sprintf( __( 'Keep saved %s', 'sugarcommerce' ), $label ) ),
-			esc_attr__( 'Will be removed when you save', 'sugarcommerce' )
+			esc_attr__( 'Will be removed when you save', 'sugarcommerce' ),
+			Glyphs::get( 'close' ),
+			Glyphs::get( 'undo' )
 		);
 	}
 
