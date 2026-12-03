@@ -1497,9 +1497,11 @@ li.field-kit__repeater-row {
 /* Width and offset are set from the input's measured box on every open, so
    the list is the width of the control it belongs to and not the width of
    whatever happens to contain it. */
+/* Above the settings page's sticky save bar (20), which a list opened near
+   the foot of the last card would otherwise go under. */
 .field-kit__combobox-list {
 	position: absolute;
-	z-index: 10;
+	z-index: 100;
 	/* Physical: the script sets it from the input's offsetLeft on every
 	   open, and this is only the value it starts from. */
 	left: 0;
