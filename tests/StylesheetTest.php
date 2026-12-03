@@ -126,6 +126,7 @@ final class StylesheetTest extends TestCase {
 		'field-kit__settings--sidebar',
 		'field-kit__settings-title-sep',
 		'field-kit__settings-title-section',
+		'field-kit__settings-title-page',
 		'field-kit__settings-shell',
 		'field-kit__settings-main',
 		'field-kit__settings-sidebar',
@@ -139,7 +140,7 @@ final class StylesheetTest extends TestCase {
 		// And a tab's subpages: Subpage draws the way back, the title and
 		// the line under it.
 		'field-kit__settings-subpage',
-		'field-kit__settings-back',
+		'field-kit__settings-subpage-logo',
 		'field-kit__settings-subpage-title',
 		'field-kit__settings-subpage-description',
 	];
