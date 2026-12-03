@@ -14,6 +14,12 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A single-choice dropdown.
+ *
+ * `options_by` makes its list follow another field: `[ 'field' => key,
+ * 'options' => [ that field's value => [ value => label ] ] ]`. The list
+ * drawn is `options` (the list for the value saved); the script swaps in
+ * the other field's list as it changes, keeping the choice where the new
+ * list has it -- or, `creatable`, as typed (assets/js/fields/options-by.js).
  */
 class SelectType extends AbstractType {
 
@@ -47,6 +53,13 @@ class SelectType extends AbstractType {
 			// A control allowed to invent values is a tag input. Same
 			// combobox, one permission.
 			$attributes->set_if( $this->invents( $field ), 'data-creatable', 'true' );
+		}
+
+		$by = $field->get( 'options_by' );
+
+		if ( is_array( $by ) && '' !== (string) ( $by['field'] ?? '' ) ) {
+			$attributes->set( 'data-options-by', (string) $by['field'] );
+			$attributes->set( 'data-options', (string) wp_json_encode( (object) array_map( static fn( $list ): object => (object) (array) $list, (array) ( $by['options'] ?? [] ) ) ) );
 		}
 
 		return sprintf(
@@ -394,7 +407,7 @@ class SelectType extends AbstractType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'allow_empty', 'creatable', 'empty_label', 'multiple', 'searchable' ]
+			[ 'allow_empty', 'creatable', 'empty_label', 'multiple', 'options_by', 'searchable' ]
 		);
 	}
 }

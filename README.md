@@ -102,7 +102,11 @@ field is saved, and the message is kept for the next render. Options can name
 a preset instead of listing choices. Any single-line input takes a `prefix`
 or a `suffix`, a password can offer a reveal, and a `maxlength` shows a count. A
 `region` follows the country beside it, starts again when the country changes,
-and with `'searchable' => true` has a search box over its list.
+and with `'searchable' => true` has a search box over its list. Any select
+can follow another field the same way: `'options_by' => [ 'field' =>
+'provider', 'options' => [ 'aws' => [ 'eu-west-2' => 'London' ], … ] ]`
+swaps its list as that field changes, keeping the choice where the new
+list has it -- or, `creatable`, as typed.
 
 A field hidden by its `show_when` is not stored, so a stale value does not
 linger behind a switch that is off. `'keep_when_hidden' => true` keeps what it

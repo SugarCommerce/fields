@@ -13,6 +13,7 @@ export const ORDER = [
 	'Toggle',
 	'Clipboard',
 	'CodeGenerator',
+	'OptionsBy',
 	'Combobox',
 	'Reorder',
 	'Repeater',

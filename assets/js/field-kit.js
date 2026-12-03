@@ -42,6 +42,7 @@ import Location from './fields/location';
 import Media from './fields/media';
 import Money from './fields/money';
 import PanelTabs from './fields/panel-tabs';
+import OptionsBy from './fields/options-by';
 import PasswordRemove from './fields/password-remove';
 import PasswordReveal from './fields/password-reveal';
 import Range from './fields/range';
@@ -100,6 +101,7 @@ Object.assign( kit, {
 	Region,
 	PasswordReveal,
 	PasswordRemove,
+	OptionsBy,
 	Counter,
 	Accordion,
 	SettingsBar,
