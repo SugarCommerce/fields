@@ -5252,6 +5252,10 @@ a.field-kit__settings-title-section:focus {
 	margin-inline: -20px;
 }
 
+.field-kit__settings-card-fields > .field-kit__field > .field-kit__accordion.field-kit__email {
+	margin-bottom: 0;
+}
+
 .field-kit__settings-card-fields > .field-kit__field:has( .field-kit__email ):last-child {
 	margin-bottom: -20px;
 }
