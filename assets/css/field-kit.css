@@ -4601,43 +4601,45 @@ li.field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-indicator
 	--fk-settings-gap: 20px;
 }
 
-/* "Settings › Payments": the tab is part of the title but the quieter
-   part of it. */
+/* "Settings › Payments › PayPal": the tab and the page under it are part
+   of the title but the quieter part of it. On a page under a tab the tab's
+   name is the way back, so it reads as a link only when pointed at. */
 .field-kit__settings-title-sep {
 	margin: 0 4px;
 	color: #a7aaad;
 }
 
-.field-kit__settings-title-section {
+.field-kit__settings-title-section,
+.field-kit__settings-title-page {
 	color: #50575e;
 }
 
-/* The top of a tab's subpage: the way back to the tab, then the page's
-   title with how it stands beside it, a line on what it is, and anything it
-   has to say, all on the page's background above the first card. */
+a.field-kit__settings-title-section {
+	text-decoration: none;
+}
+
+a.field-kit__settings-title-section:hover,
+a.field-kit__settings-title-section:focus {
+	color: #2271b1;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* The top of a tab's subpage: its title with how it stands beside it, a
+   line on what it is, and anything it has to say, all on the page's
+   background above the first card. */
 .field-kit__settings-subpage {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
 }
 
-.field-kit__settings-back {
-	display: inline-flex;
-	align-items: center;
-	align-self: flex-start;
-	gap: 6px;
-	color: #50575e;
-	font-size: 13px;
-	text-decoration: none;
-}
-
-.field-kit__settings-back:hover,
-.field-kit__settings-back:focus {
-	color: #2271b1;
-}
-
-.field-kit__settings-back .sugarcommerce-icon {
-	flex: 0 0 auto;
+/* A logo in the title's place: as tall as the title's line, and as wide as
+   it is drawn. */
+.field-kit__settings-subpage-logo {
+	display: block;
+	width: auto;
+	height: 26px;
 }
 
 .field-kit__settings--modern .field-kit__settings-subpage-title {
