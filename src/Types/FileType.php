@@ -85,7 +85,7 @@ class FileType extends AbstractMediaType {
 		$wrapper = new Attributes();
 		$wrapper->add_class( 'field-kit__media', 'field-kit__media--' . $this->id() );
 		$wrapper->set( 'data-frame-title', $this->frame_title() );
-		$wrapper->set_if( '' !== $this->mime_type(), 'data-mime-type', $this->mime_type() );
+		$wrapper->set_if( '' !== $this->picker_mime( $field ), 'data-mime-type', $this->picker_mime( $field ) );
 		$wrapper->set_if( $field->has( 'library' ), 'data-library', $field->get( 'library' ) );
 
 		$name = new Attributes();

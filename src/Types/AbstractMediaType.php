@@ -79,6 +79,32 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	}
 
 	/**
+	 * What the picker offers: the type's own kind of media, or the one the
+	 * field's `library` names -- `audio`, `video`, `application/pdf` -- for
+	 * a type that takes any file.
+	 *
+	 * `library` was written out as `data-library`, which the picker never
+	 * read, so a file field asked for audio still opened on every file in
+	 * the library. It is the frame's own word for the filter, so it is
+	 * handed to it as the type's would be.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string Empty for every kind.
+	 */
+	protected function picker_mime( Field $field ): string {
+		$own = $this->mime_type();
+
+		if ( '' !== $own ) {
+			return $own;
+		}
+
+		$library = $field->get( 'library', '' );
+
+		return is_string( $library ) ? trim( $library ) : '';
+	}
+
+	/**
 	 * Render the preview, the hidden value and the controls.
 	 *
 	 * @param Field      $field      The field.
@@ -97,7 +123,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 		$wrapper->set( 'data-frame-title', $this->frame_title( $field ) );
 		$wrapper->set( 'data-choose-label', $this->choose_label( $field ) );
 		$wrapper->set_if( '' !== $this->replace_label( $field ), 'data-replace-label', $this->replace_label( $field ) );
-		$wrapper->set_if( '' !== $this->mime_type(), 'data-mime-type', $this->mime_type() );
+		$wrapper->set_if( '' !== $this->picker_mime( $field ), 'data-mime-type', $this->picker_mime( $field ) );
 		$wrapper->set_if( $field->has( 'library' ), 'data-library', $field->get( 'library' ) );
 
 		return sprintf(

@@ -912,7 +912,10 @@ whose picture has none says "No alt text". `max` turns Add off when the
 gallery is full and the server keeps the first that many; fewer than `min`
 is refused ("Photos needs at least 2 images."), an empty gallery only when it
 is `required`. `preview_size` is the tile's image size (`medium`), and
-`library` and `frame_title` go to the media frame.
+`library` and `frame_title` go to the media frame. A `file` field takes
+`library` too, and its picker then offers only that kind
+(`'library' => 'audio'`); a type with a kind of its own, an `image` or a
+`gallery`, keeps it.
 
 On the front of the site, through `wp_get_attachment_image()` -- the
 attachment's alt text, `srcset` and lazy loading as core draws them:

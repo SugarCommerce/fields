@@ -85,6 +85,39 @@ final class MediaFieldTest extends TestCase {
 	}
 
 	/**
+	 * A file field's `library` is what its picker offers, in a row and on its own.
+	 *
+	 * The frame reads `data-mime-type`; `library` was only ever written as
+	 * `data-library`, which nothing read.
+	 */
+	public function test_library_narrows_what_the_picker_offers(): void {
+		$this->assertStringContainsString( 'data-mime-type="audio"', $this->render( 'file', [ 'library' => 'audio' ] ) );
+		$this->assertStringNotContainsString( 'data-mime-type', $this->render( 'file' ) );
+
+		$field = new Field(
+			'tracks',
+			( new Registry() )->get( 'repeater' ),
+			[
+				'label'      => 'Tracks',
+				'input_name' => 'tracks',
+				'fields'     => [
+					'file' => [
+						'type'    => 'file',
+						'label'   => 'Track',
+						'library' => 'audio',
+					],
+				],
+			],
+			[ [ 'file' => '' ] ]
+		);
+
+		$this->assertStringContainsString( 'data-mime-type="audio"', ( new Renderer() )->render( $field ) );
+
+		// A type with a kind of its own keeps it.
+		$this->assertStringContainsString( 'data-mime-type="image"', $this->render( 'image', [ 'library' => 'audio' ] ) );
+	}
+
+	/**
 	 * Standalone, a URL field keeps its labelled buttons.
 	 */
 	public function test_a_standalone_file_url_uses_labelled_buttons(): void {
