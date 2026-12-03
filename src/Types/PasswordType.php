@@ -70,8 +70,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 		// Remove is drawn inside the box, at its end, as a select's clear
 		// is: a box round the input that the button is placed in.
 		if ( '' !== $remove ) {
-			$input  = sprintf( '<span class="field-kit__password-box">%s%s</span>', $input, $remove );
-			$remove = '';
+			$input = sprintf( '<span class="field-kit__password-box">%s%s</span>', $input, $remove );
 		}
 
 		// Off unless asked for. Core offers the button where somebody is
@@ -80,7 +79,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 		if ( ! (bool) $field->get( 'reveal', false ) ) {
 			return '' === $remove
 				? $input
-				: sprintf( '<span class="field-kit__password">%s%s</span>', $input, $remove );
+				: sprintf( '<span class="field-kit__password">%s</span>', $input );
 		}
 
 		// hide-if-no-js: without the script the button does nothing, and a
@@ -89,10 +88,9 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 		// core's own toggle does, and matching it is the reason for using
 		// its classes.
 		return sprintf(
-			'<span class="field-kit__password">%s<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js field-kit__password-toggle" aria-label="%s" aria-pressed="false" data-toggle="0">%4$s</button>%3$s</span>',
+			'<span class="field-kit__password">%1$s<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js field-kit__password-toggle" aria-label="%2$s" aria-pressed="false" data-toggle="0">%3$s</button></span>',
 			$input,
 			esc_attr__( 'Show password', 'sugarcommerce' ),
-			$remove,
 			Glyphs::get( 'show' )
 		);
 	}

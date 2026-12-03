@@ -3874,7 +3874,8 @@ body.term-php .field-kit__accordion {
 }
 
 .field-kit__password-box:has( > .large-text ),
-.field-kit__password-box:has( > .widefat ) {
+.field-kit__password-box:has( > .widefat ),
+.field-kit__settings-card-fields .field-kit__password-box {
 	display: block;
 	flex: 1 1 auto;
 }
@@ -5425,6 +5426,8 @@ a.field-kit__settings-title-section:focus {
 .field-kit__settings-card-fields > .field-kit__field .field-kit__combobox-input,
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__password,
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__password > input,
+.field-kit__settings-card-fields > .field-kit__field > .field-kit__password > .field-kit__password-box,
+.field-kit__settings-card-fields > .field-kit__field > .field-kit__password > .field-kit__password-box > input,
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__region,
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__region > input,
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__region > select,
