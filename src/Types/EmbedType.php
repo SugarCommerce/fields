@@ -97,6 +97,22 @@ final class EmbedType extends AbstractInputType {
 
 		$preview = self::preview( $this->render_value( $field ), $platforms, $field->label() );
 
+		// `thumbnail`: the player drawn small at the start of the line, a
+		// picture of what the link is rather than something to play --
+		// for a row in a list of links, where a full player under each
+		// one made the list a page long. Inert, so the keyboard and a
+		// screen reader pass it by: the link beside it says the same.
+		if ( 'thumbnail' === $field->get( 'preview' ) ) {
+			return sprintf(
+				'<div class="field-kit__embed field-kit__embed--thumbnail" data-embed-platforms="%s" data-embed-title="%s"><div class="field-kit__embed-preview" inert aria-hidden="true"%s>%s</div><div class="field-kit__embed-field">%s<span class="field-kit__embed-status description" aria-live="polite"></span></div></div>',
+				esc_attr( implode( ',', $platforms ) ),
+				esc_attr( $field->label() ),
+				null === $preview ? ' hidden' : '',
+				null === $preview ? '' : $preview['html'],
+				$input
+			);
+		}
+
 		return sprintf(
 			'<div class="field-kit__embed" data-embed-platforms="%s" data-embed-title="%s">%s<div class="field-kit__embed-preview"%s>%s</div><span class="field-kit__embed-status description" aria-live="polite"></span></div>',
 			esc_attr( implode( ',', $platforms ) ),

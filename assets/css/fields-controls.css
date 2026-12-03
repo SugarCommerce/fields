@@ -233,6 +233,38 @@
 	border-radius: 4px;
 }
 
+/* A thumbnail: the player small, at the start of the line, not to be played. */
+.field-kit__embed--thumbnail {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+
+.field-kit__embed--thumbnail .field-kit__embed-field {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.field-kit__embed--thumbnail .field-kit__embed-preview {
+	flex: none;
+	width: 64px;
+	aspect-ratio: 16 / 9;
+	max-width: none;
+	margin-top: 0;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #f0f0f1;
+}
+
+.field-kit__embed--thumbnail .field-kit__embed-preview iframe {
+	width: 256px;
+	height: 144px;
+	border-radius: 0;
+	pointer-events: none;
+	transform: scale(0.25);
+	transform-origin: 0 0;
+}
+
 .field-kit__location-search {
 	display: flex;
 	flex-wrap: wrap;

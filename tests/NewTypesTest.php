@@ -246,6 +246,15 @@ final class NewTypesTest extends TestCase {
 		$this->assertSame( [ 'vimeo' ], EmbedType::platforms( [ 'vimeo', 'myspace' ] ) );
 	}
 
+	public function test_a_thumbnail_is_the_player_small_before_the_link(): void {
+		$html = $this->render( 'embed', [ 'preview' => 'thumbnail' ], 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' );
+
+		$this->assertStringContainsString( 'field-kit__embed field-kit__embed--thumbnail', $html );
+		$this->assertStringContainsString( '<div class="field-kit__embed-preview" inert aria-hidden="true">', $html );
+		$this->assertLessThan( strpos( $html, 'type="url"' ), strpos( $html, 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
+		$this->assertStringContainsString( 'field-kit__embed-preview" inert aria-hidden="true" hidden', $this->render( 'embed', [ 'preview' => 'thumbnail' ], '' ) );
+	}
+
 	public function test_preview_off_draws_the_link_alone(): void {
 		$this->assertStringNotContainsString( 'field-kit__embed-preview', $this->render( 'embed', [ 'preview' => false ], 'https://vimeo.com/76979871' ) );
 	}
