@@ -42,6 +42,24 @@ trait Rows {
 			return $this->render_table_row( $field, $index, $row, $position );
 		}
 
+		// A row's switch, drawn in its heading rather than with the rest.
+		$children = $field->sub_fields();
+		$switch   = $this->is_collapsible( $field ) ? (string) $field->get( 'row_switch', '' ) : '';
+		$toggle   = '';
+
+		if ( '' !== $switch && isset( $children[ $switch ] ) ) {
+			$toggle = $this->render_children(
+				$field,
+				$row,
+				$field->input_name() . '[' . $index . ']',
+				'row' . $index,
+				[ $switch => $children[ $switch ] ],
+				false
+			);
+
+			unset( $children[ $switch ] );
+		}
+
 		// Scoped by row: without it every row reuses the same child ids and
 		// each label after the first points at the wrong control.
 		$fields = $this->render_children(
@@ -49,15 +67,18 @@ trait Rows {
 			$row,
 			$field->input_name() . '[' . $index . ']',
 			'row' . $index,
-			null,
+			$children,
 			$this->labels_rows( $field )
 		);
 
+		// A row the plugin keeps has nothing to remove it with.
+		$lock    = (string) $field->get( 'row_lock', '' );
+		$locked  = '' !== $lock && ! empty( $row[ $lock ] );
 		$actions = $this->row_handle( $index, $total )
-			. $this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false );
+			. ( $locked ? '' : $this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false ) );
 
 		if ( $this->is_collapsible( $field ) ) {
-			return $this->render_collapsible_row( $field, $index, $row, $position, $fields, $actions );
+			return $this->render_collapsible_row( $field, $index, $row, $position, $fields, $actions, $toggle );
 		}
 
 		return sprintf(
@@ -91,6 +112,7 @@ trait Rows {
 	 * @param string               $position Human row position.
 	 * @param string               $fields   The rendered children.
 	 * @param string               $actions  The rendered row controls.
+	 * @param string               $toggle   The row's switch, for its heading.
 	 *
 	 * @return string
 	 */
@@ -100,7 +122,8 @@ trait Rows {
 		array $row,
 		string $position,
 		string $fields,
-		string $actions
+		string $actions,
+		string $toggle = ''
 	): string {
 		$closed   = $this->starts_closed( $field, $row );
 		$title_id = $field->input_id() . '_row' . $index . '_title';
@@ -112,6 +135,14 @@ trait Rows {
 		);
 		$described = $title_id;
 
+		// The row as it will look, after its name: written by the script
+		// from the row's own fields, as the summary is.
+		$preview = [] !== $this->summary( $field, 'preview' );
+
+		if ( $preview ) {
+			$title .= '<span class="field-kit__repeater-preview" aria-hidden="true"></span>';
+		}
+
 		// What the row holds, after its name, for a list that is read
 		// closed. Written by the script from the row's own controls -- on
 		// load and as they change -- so it is never a second copy of what
@@ -119,11 +150,11 @@ trait Rows {
 		if ( [] !== $this->summary( $field ) ) {
 			$summary_id = $field->input_id() . '_row' . $index . '_summary';
 			$described .= ' ' . $summary_id;
-			$title      = sprintf(
-				'<span class="field-kit__repeater-heading">%1$s<span class="field-kit__repeater-summary" id="%2$s"></span></span>',
-				$title,
-				esc_attr( $summary_id )
-			);
+			$title     .= sprintf( '<span class="field-kit__repeater-summary" id="%s"></span>', esc_attr( $summary_id ) );
+		}
+
+		if ( $preview || [] !== $this->summary( $field ) ) {
+			$title = '<span class="field-kit__repeater-heading">' . $title . '</span>';
 		}
 
 		return sprintf(
@@ -131,6 +162,7 @@ trait Rows {
 			'<span class="field-kit__repeater-position screen-reader-text">%3$s</span>' .
 			'<div class="field-kit__repeater-header">' .
 			'%7$s' .
+			'%11$s' .
 			'<span class="field-kit__repeater-actions">%8$s</span>' .
 			'<button type="button" class="field-kit__repeater-toggle" aria-expanded="%4$s" aria-describedby="%5$s">' .
 			'<span class="screen-reader-text">%6$s</span>' .
@@ -147,7 +179,8 @@ trait Rows {
 			$title,
 			$actions,
 			$fields,
-			Glyphs::get( 'up' )
+			Glyphs::get( 'up' ),
+			'' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : ''
 		);
 	}
 
@@ -178,12 +211,15 @@ trait Rows {
 	 * server on every keystroke. Read only for a collapsible row, the one
 	 * kind with a closed state to summarise.
 	 *
-	 * @param Field $field The field.
+	 * `preview` is read the same way, for the pill after the title.
+	 *
+	 * @param Field  $field The field.
+	 * @param string $key   `summary`, or `preview`.
 	 *
 	 * @return list<array{text: list<string>, when: array<int, array<string, mixed>>}>
 	 */
-	protected function summary( Field $field ): array {
-		$parts = $field->get( 'summary', [] );
+	protected function summary( Field $field, string $key = 'summary' ): array {
+		$parts = 'preview' === $key ? $field->get( 'preview', [] ) : $field->get( 'summary', [] );
 
 		if ( ! is_array( $parts ) ) {
 			return [];

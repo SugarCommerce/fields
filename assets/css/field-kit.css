@@ -4115,6 +4115,50 @@ li.field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-h
 	display: none;
 }
 
+/* A row's `preview`: what it makes, as a small pill after its name -- a
+   badge in its own words. Shown open and closed: it is the row's name as a
+   buyer sees it, not a digest of its fields. */
+.field-kit__repeater-preview {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	align-self: center;
+	max-width: 12rem;
+	padding: 1px 8px;
+	overflow: hidden;
+	border: 1px solid #dcdcde;
+	border-radius: 999px;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.field-kit__repeater-preview:empty {
+	display: none;
+}
+
+/* A row's `row_switch`, in its heading: the switch alone, its label read
+   to a screen reader, before the row's other controls. */
+.field-kit__repeater-switch {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	cursor: default;
+}
+
+.field-kit__repeater-switch .field-kit__field {
+	margin: 0;
+	padding: 0;
+}
+
+.field-kit__repeater-switch .field-kit__description {
+	display: none;
+}
+
 .wp-core-ui .field-kit__repeater-toggle {
 	display: flex;
 	flex: 0 0 auto;

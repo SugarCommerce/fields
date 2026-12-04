@@ -742,6 +742,29 @@ again as the fields change; it is hidden while the row is open.
 ],
 ```
 
+**A row's heading** can say more on a `collapsible` list. `preview` takes
+the same parts as `summary` and draws them as a small pill after the name,
+open or closed -- a badge as it will look. `row_switch` names a `toggle`
+among the row's fields that is drawn in the heading instead, so a row is
+switched on and off without being opened. `row_lock` names a field whose
+truthy value takes the row's Remove away: a row the plugin keeps. And
+`prepare_rows`, `( array $rows, Field $field ): array`, makes the rows drawn
+from the rows stored -- one for each thing registered, say, in the order
+saved, a new one at the end.
+
+```php
+'badges' => [
+	'type'         => 'repeater',
+	'collapsible'  => true,
+	'row_title'    => 'name',
+	'row_switch'   => 'on',
+	'row_lock'     => 'registered',
+	'preview'      => [ [ 'text' => [ '{wording}', '{word}' ] ] ],
+	'prepare_rows' => [ My_Badges::class, 'rows' ],
+	'fields'       => [ /* name, on, registered, wording, word */ ],
+],
+```
+
 An ordered picker (`'sortable' => true` on a multiple `post`, `ajax` and the
 like) gives each chosen item a grab handle and Remove, the same two in the
 same place on every row, as a repeater's rows have: drag it, or focus it and

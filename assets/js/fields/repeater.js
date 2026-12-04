@@ -81,10 +81,13 @@ const Repeater = {
 					'.field-kit__repeater-header'
 				);
 
+				// Its switch is a control of its own: flipping a row on
+				// or off does not open it.
 				if (
 					header &&
 					Repeater.owns( wrap, header ) &&
-					! event.target.closest( '.field-kit__repeater-actions' )
+					! event.target.closest( '.field-kit__repeater-actions' ) &&
+					! event.target.closest( '.field-kit__repeater-switch' )
 				) {
 					event.preventDefault();
 					Repeater.toggle(
@@ -125,7 +128,7 @@ const Repeater = {
 			// amount and how it bills -- and has to go on saying it as the
 			// fields under it are changed, or a folded row tells you what
 			// it was when the panel opened.
-			if ( wrap.dataset.rowSummary ) {
+			if ( wrap.dataset.rowSummary || wrap.dataset.rowPreview ) {
 				[ 'input', 'change', 'field-kit:change' ].forEach(
 					function ( type ) {
 						wrap.addEventListener( type, function ( event ) {
@@ -387,18 +390,32 @@ const Repeater = {
 	 * @param {Element} row  One of its rows.
 	 */
 	summarise( wrap, row ) {
+		Repeater.write( wrap, row, 'summary', wrap.dataset.rowSummary );
+		Repeater.write( wrap, row, 'preview', wrap.dataset.rowPreview );
+	},
+
+	/**
+	 * Write one of a row's heading texts -- its summary, or the pill that
+	 * previews it -- from its templates and what its fields hold now.
+	 *
+	 * @param {Element} wrap   The repeater.
+	 * @param {Element} row    One of its rows.
+	 * @param {string}  part   `summary` or `preview`.
+	 * @param {string}  config The part's templates, as JSON.
+	 */
+	write( wrap, row, part, config ) {
 		const target = row.querySelector(
-			':scope > .field-kit__repeater-header .field-kit__repeater-summary'
+			':scope > .field-kit__repeater-header .field-kit__repeater-' + part
 		);
 
-		if ( ! target ) {
+		if ( ! target || ! config ) {
 			return;
 		}
 
 		let parts;
 
 		try {
-			parts = JSON.parse( wrap.dataset.rowSummary || '[]' );
+			parts = JSON.parse( config );
 		} catch {
 			parts = [];
 		}

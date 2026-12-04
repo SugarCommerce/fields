@@ -39,6 +39,16 @@ use SugarCommerce\Fields\Traits\RepeaterType\Controls;
  * textarea or six fields in it is unreadable that way and wants down.
  *
  * `direction` does nothing to a table, where the columns are the direction.
+ *
+ * A collapsible list can also say more in each row's heading: `preview`,
+ * a template like `summary`'s, drawn as a small pill after the title (a
+ * badge as it will look); `row_switch`, a toggle among the row's fields
+ * drawn in the heading instead, so a row is switched on and off without
+ * opening it; and `row_lock`, a field whose truthy value takes the row's
+ * Remove away -- a row the plugin keeps, not one somebody added.
+ * `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows
+ * drawn from the rows stored: a list that always holds one row for each
+ * thing registered, in the order saved, with the new ones at the end.
  */
 /*
  * Not final: FilesType is a repeater whose two columns are already decided,
@@ -94,6 +104,7 @@ class RepeaterType extends AbstractNestedType {
 				(string) $field->get( 'row_title', '' )
 			);
 			$wrapper->set_if( [] !== $this->summary( $field ), 'data-row-summary', $this->summary( $field ) );
+			$wrapper->set_if( [] !== $this->summary( $field, 'preview' ), 'data-row-preview', $this->summary( $field, 'preview' ) );
 		}
 
 		$markup = '';
@@ -196,12 +207,17 @@ class RepeaterType extends AbstractNestedType {
 	 */
 	protected function rows( Field $field ): array {
 		$value = $field->value();
+		$rows  = is_array( $value ) ? array_values( array_filter( $value, 'is_array' ) ) : [];
 
-		if ( ! is_array( $value ) ) {
-			return [];
+		// A list whose rows the plugin keeps complete -- one a thing it has
+		// registered -- is drawn with those rows in it, saved or not.
+		$prepare = $field->get( 'prepare_rows' );
+
+		if ( is_callable( $prepare ) ) {
+			$rows = array_values( array_filter( (array) $prepare( $rows, $field ), 'is_array' ) );
 		}
 
-		return array_values( array_filter( $value, 'is_array' ) );
+		return $rows;
 	}
 
 	/**
@@ -325,7 +341,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'prepare_rows', 'preview', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }

@@ -712,6 +712,116 @@ final class RepeaterTest extends TestCase {
 	}
 
 	/**
+	 * A row of a list with its extras: a switch in the heading, a pill
+	 * previewing it, and a Remove only where it is not locked.
+	 *
+	 * @param array<string, mixed> $config Over the usual ones.
+	 * @param array<int, mixed>    $value  Stored rows.
+	 *
+	 * @return string
+	 */
+	private function extras( array $config, array $value ): string {
+		$field = new Field(
+			'badges',
+			( new Registry() )->get( 'repeater' ),
+			$config + [
+				'label'       => 'Badges',
+				'input_name'  => 'badges',
+				'collapsible' => true,
+				'row_title'   => 'name',
+				'fields'      => [
+					'name'   => [ 'type' => 'text', 'label' => 'Name' ],
+					'on'     => [ 'type' => 'toggle', 'label' => 'On' ],
+					'locked' => [ 'type' => 'hidden' ],
+				],
+			],
+			null
+		);
+
+		return ( new Renderer() )->render( $field->with_value( $value ) );
+	}
+
+	/**
+	 * `row_switch`: the toggle is drawn in the row's heading, once, and not
+	 * among its fields; without it, it stays with the rest.
+	 */
+	public function test_a_row_switch_is_drawn_in_the_heading(): void {
+		$html = $this->extras( [ 'row_switch' => 'on' ], [ [ 'name' => 'Sale', 'on' => 1 ] ] );
+
+		$this->assertMatchesRegularExpression( '#<div class="field-kit__repeater-header">.*<span class="field-kit__repeater-switch">.*name="badges\[0\]\[on\]".*</span><span class="field-kit__repeater-actions">#s', $html );
+		$this->assertSame( 1, substr_count( preg_replace( '#<template.*</template>#s', '', $html ), 'role="switch"' ), 'One switch for the one row.' );
+		$this->assertDoesNotMatchRegularExpression( '#<div class="field-kit__repeater-fields">((?!</li>).)*badges\[0\]\[on\]#s', $html );
+
+		$plain = $this->extras( [], [ [ 'name' => 'Sale', 'on' => 1 ] ] );
+
+		$this->assertStringNotContainsString( 'field-kit__repeater-switch', $plain );
+		$this->assertMatchesRegularExpression( '#<div class="field-kit__repeater-fields">((?!</li>).)*badges\[0\]\[on\]#s', $plain );
+	}
+
+	/**
+	 * `row_lock`: a row whose lock field holds something has no Remove; the
+	 * others, and the template a new row is made from, keep theirs.
+	 */
+	public function test_a_locked_row_cannot_be_removed(): void {
+		$html = $this->extras(
+			[ 'row_lock' => 'locked' ],
+			[
+				[ 'name' => 'Sale', 'locked' => '1' ],
+				[ 'name' => 'Mine', 'locked' => '' ],
+			]
+		);
+
+		preg_match_all( '#<li class="field-kit__repeater-row[^"]*" data-index="(-?\d+)">.*?</li>#s', $html, $rows, PREG_SET_ORDER );
+
+		$removes = [];
+
+		foreach ( $rows as $row ) {
+			$removes[ $row[1] ] = str_contains( $row[0], 'field-kit__repeater-remove' );
+		}
+
+		$this->assertFalse( $removes['0'], 'A locked row has no Remove.' );
+		$this->assertTrue( $removes['1'] );
+		$this->assertTrue( $removes['-1'], 'A new row can be removed.' );
+	}
+
+	/**
+	 * `preview`: handed to the script as summary is, with a place for the
+	 * pill after each row's title.
+	 */
+	public function test_a_preview_has_a_place_in_each_row(): void {
+		$html = $this->extras( [ 'preview' => [ '{name}' ] ], [ [ 'name' => 'Sale' ] ] );
+
+		preg_match( '/data-row-preview="([^"]*)"/', $html, $match );
+
+		$this->assertSame(
+			[
+				[
+					'text' => [ '{name}' ],
+					'when' => [],
+				],
+			],
+			json_decode( html_entity_decode( $match[1] ?? '' ), true )
+		);
+		$this->assertMatchesRegularExpression( '#<span class="field-kit__repeater-heading"><span class="field-kit__repeater-title"[^>]*>Sale</span><span class="field-kit__repeater-preview" aria-hidden="true"></span></span>#', $html );
+		$this->assertStringNotContainsString( 'field-kit__repeater-preview', $this->extras( [], [ [ 'name' => 'Sale' ] ] ) );
+	}
+
+	/**
+	 * `prepare_rows`: the rows drawn are the callback's, from those stored.
+	 */
+	public function test_prepare_rows_makes_the_rows_drawn(): void {
+		$html = $this->extras(
+			[
+				'prepare_rows' => static fn( array $rows ): array => array_merge( $rows, [ [ 'name' => 'Added' ], 'not a row' ] ),
+			],
+			[ [ 'name' => 'Stored' ] ]
+		);
+
+		$this->assertMatchesRegularExpression( '#data-index="0">.*>Stored</span>.*data-index="1">.*>Added</span>#s', $html );
+		$this->assertStringNotContainsString( 'data-index="2"', $html );
+	}
+
+	/**
 	 * Without one, a row is still called by its position.
 	 */
 	public function test_an_untitled_row_is_otherwise_its_position(): void {
