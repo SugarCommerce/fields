@@ -774,14 +774,35 @@ final class RepeaterTest extends TestCase {
 		preg_match_all( '#<li class="field-kit__repeater-row[^"]*" data-index="(-?\d+)">.*?</li>#s', $html, $rows, PREG_SET_ORDER );
 
 		$removes = [];
+		$spaces  = [];
 
 		foreach ( $rows as $row ) {
-			$removes[ $row[1] ] = str_contains( $row[0], 'field-kit__repeater-remove' );
+			$removes[ $row[1] ] = str_contains( $row[0], 'class="button-link field-kit__repeater-remove"' );
+			$spaces[ $row[1] ]  = str_contains( $row[0], 'field-kit__repeater-remove-space' );
 		}
 
 		$this->assertFalse( $removes['0'], 'A locked row has no Remove.' );
+		$this->assertTrue( $spaces['0'], 'It keeps the room, so the rows line up.' );
 		$this->assertTrue( $removes['1'] );
+		$this->assertFalse( $spaces['1'] );
 		$this->assertTrue( $removes['-1'], 'A new row can be removed.' );
+	}
+
+	/**
+	 * `placeholders`: a field's placeholder is another of its row's
+	 * values, row by row; with none, the field's own.
+	 */
+	public function test_a_placeholder_can_come_from_the_row(): void {
+		$html = $this->extras(
+			[ 'placeholders' => [ 'name' => 'locked' ] ],
+			[
+				[ 'locked' => 'Sale' ],
+				[ 'locked' => '' ],
+			]
+		);
+
+		$this->assertMatchesRegularExpression( '#name="badges\[0\]\[name\]"[^>]*placeholder="Sale"|placeholder="Sale"[^>]*name="badges\[0\]\[name\]"#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#<input[^>]*name="badges\[1\]\[name\]"[^>]*placeholder=#', $html );
 	}
 
 	/**

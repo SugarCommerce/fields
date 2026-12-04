@@ -43,7 +43,7 @@ trait Rows {
 		}
 
 		// A row's switch, drawn in its heading rather than with the rest.
-		$children = $field->sub_fields();
+		$children = $this->with_placeholders( $field, $field->sub_fields(), $row );
 		$switch   = $this->is_collapsible( $field ) ? (string) $field->get( 'row_switch', '' ) : '';
 		$toggle   = '';
 
@@ -71,11 +71,13 @@ trait Rows {
 			$this->labels_rows( $field )
 		);
 
-		// A row the plugin keeps has nothing to remove it with.
+		// A row the plugin keeps has nothing to remove it with -- and an
+		// empty space the bin's size in its place, so every row's
+		// switch, handle and chevron stand in one column.
 		$lock    = (string) $field->get( 'row_lock', '' );
 		$locked  = '' !== $lock && ! empty( $row[ $lock ] );
 		$actions = $this->row_handle( $index, $total )
-			. ( $locked ? '' : $this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false ) );
+			. ( $locked ? '<span class="field-kit__repeater-remove-space" aria-hidden="true"></span>' : $this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false ) );
 
 		if ( $this->is_collapsible( $field ) ) {
 			return $this->render_collapsible_row( $field, $index, $row, $position, $fields, $actions, $toggle );
@@ -182,6 +184,31 @@ trait Rows {
 			Glyphs::get( 'up' ),
 			'' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : ''
 		);
+	}
+
+	/**
+	 * The row's fields, each named in `placeholders` given the value of
+	 * the row's field it names as its placeholder: an empty "Wording" box
+	 * showing the words a badge says when it is left empty.
+	 *
+	 * @param Field                               $field    The repeater.
+	 * @param array<string, array<string, mixed>> $children Its fields.
+	 * @param array<string, mixed>                $row      The row's values.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function with_placeholders( Field $field, array $children, array $row ): array {
+		$from = $field->get( 'placeholders', [] );
+
+		foreach ( is_array( $from ) ? $from : [] as $key => $source ) {
+			$value = $row[ (string) $source ] ?? null;
+
+			if ( isset( $children[ $key ] ) && is_scalar( $value ) && '' !== trim( (string) $value ) ) {
+				$children[ $key ]['placeholder'] = (string) $value;
+			}
+		}
+
+		return $children;
 	}
 
 	/**

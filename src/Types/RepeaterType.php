@@ -45,7 +45,10 @@ use SugarCommerce\Fields\Traits\RepeaterType\Controls;
  * badge as it will look); `row_switch`, a toggle among the row's fields
  * drawn in the heading instead, so a row is switched on and off without
  * opening it; and `row_lock`, a field whose truthy value takes the row's
- * Remove away -- a row the plugin keeps, not one somebody added.
+ * Remove away -- a row the plugin keeps, not one somebody added -- and
+ * keeps its place, so the controls of every row line up.
+ * `placeholders`, field => field, gives a field the value of another of
+ * its row's as its placeholder: the words a row shows when left empty.
  * `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows
  * drawn from the rows stored: a list that always holds one row for each
  * thing registered, in the order saved, with the new ones at the end.
@@ -341,7 +344,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'prepare_rows', 'preview', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }

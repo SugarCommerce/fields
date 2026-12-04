@@ -747,7 +747,10 @@ the same parts as `summary` and draws them as a small pill after the name,
 open or closed -- a badge as it will look. `row_switch` names a `toggle`
 among the row's fields that is drawn in the heading instead, so a row is
 switched on and off without being opened. `row_lock` names a field whose
-truthy value takes the row's Remove away: a row the plugin keeps. And
+truthy value takes the row's Remove away -- a row the plugin keeps -- and
+leaves its room, so every row's controls line up. `placeholders`, field =>
+field, gives a field another of its row's values as its placeholder: the
+words a row shows when it is left empty. And
 `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows drawn
 from the rows stored -- one for each thing registered, say, in the order
 saved, a new one at the end.
@@ -760,6 +763,7 @@ saved, a new one at the end.
 	'row_switch'   => 'on',
 	'row_lock'     => 'registered',
 	'preview'      => [ [ 'text' => [ '{wording}', '{word}' ] ] ],
+	'placeholders' => [ 'wording' => 'word' ],
 	'prepare_rows' => [ My_Badges::class, 'rows' ],
 	'fields'       => [ /* name, on, registered, wording, word */ ],
 ],

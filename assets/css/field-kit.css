@@ -4174,6 +4174,15 @@ li.field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-h
 /* The switch's words stay its name for a screen reader, and are not drawn:
    the row's title already says what it switches. The track is sized in
    rem, so it keeps its size. */
+/* Where a locked row's bin would be: the same room, so its controls stand
+   in line with the rows that have one. */
+.field-kit__repeater-remove-space {
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 1.75rem;
+	height: 1.75rem;
+}
+
 .field-kit__repeater-switch .field-kit__checkbox-label,
 .field-kit__settings--modern .field-kit__repeater-switch .field-kit__field > .field-kit__checkbox-label {
 	display: flex;
