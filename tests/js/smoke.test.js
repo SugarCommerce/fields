@@ -1876,15 +1876,10 @@ smoke(
 			return;
 		}
 
-		handlers.input();
-
-		if (
-			'Unsaved changes' !== status.textContent ||
-			! status.classList.contains( 'is-unsaved' )
-		) {
-			complain(
-				`  SettingsBar: after an edit the bar still says "${ status.textContent }"`
-			);
+		// Whether an edit is unsaved is a comparison of the form's
+		// values, which needs a real form: settings-bar.test.js.
+		if ( ! handlers.input || ! handlers.change ) {
+			complain( '  SettingsBar: the form is not listened to' );
 		}
 
 		watcher( [ { isIntersecting: true } ] );

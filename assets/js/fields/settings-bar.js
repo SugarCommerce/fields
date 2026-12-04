@@ -4,9 +4,12 @@
  * wp-register-setting-fields draws "Saved" in it on the load that
  * follows a clean save. That is true until something on the page
  * changes, and from then on it is describing a form that no longer
- * exists -- so the first edit replaces it with "Unsaved changes", which
- * is true from then until the form is sent. The same element, and a
- * status region: the change of words is what is announced.
+ * exists -- so a change replaces it with "Unsaved changes", which is
+ * true while the form differs from what was saved. Put back as it was --
+ * 1 to 2 and back to 1, a switch flipped twice, a row dragged away and
+ * back -- and the bar says what it said again. Compared by what the form
+ * would send, not by whether anything was touched. The same element, and
+ * a status region: the change of words is what is announced.
  *
  * The bar is stuck to the foot of the window while there is more page
  * under it and is the last thing on the page once there is not. Which
@@ -56,9 +59,24 @@ const SettingsBar = {
 
 				form.dataset.fkBarBound = '1';
 
-				function changed() {
+				// What the bar said on load ("Saved", or nothing), to say
+				// again once the form is back to what was saved.
+				const said = status ? status.textContent : '';
+				const saidClasses = status ? status.className : '';
+				let saved = null;
+				let queued = false;
+
+				function compare() {
+					queued = false;
+
+					if ( ! status || null === saved ) {
+						return;
+					}
+
+					const dirty = SettingsBar.values( form ) !== saved;
+
 					if (
-						status &&
+						dirty &&
 						! status.classList.contains( 'is-unsaved' )
 					) {
 						status.classList.add( 'is-unsaved' );
@@ -66,11 +84,49 @@ const SettingsBar = {
 							'unsavedChanges',
 							'Unsaved changes'
 						);
+					} else if (
+						! dirty &&
+						status.classList.contains( 'is-unsaved' )
+					) {
+						status.className = saidClasses;
+						status.textContent = said;
+					}
+				}
+
+				// After the event's other handlers -- a repeater
+				// renumbering its rows, a colour box filled from its
+				// swatch -- so the form is read as it ends up.
+				function changed() {
+					if ( ! queued ) {
+						queued = true;
+						window.setTimeout( compare, 0 );
 					}
 				}
 
 				form.addEventListener( 'input', changed );
 				form.addEventListener( 'change', changed );
+				form.addEventListener( 'field-kit:change', changed );
+
+				// A row added, removed or dragged into another place
+				// changes the form with no input event at all.
+				if ( window.MutationObserver ) {
+					new window.MutationObserver( changed ).observe( form, {
+						childList: true,
+						subtree: true,
+						attributes: true,
+						attributeFilter: [ 'name' ],
+					} );
+				}
+
+				// What was saved: the form as it stands once every field
+				// on the page has been drawn by its script, which may add
+				// inputs of its own.
+				function snapshot() {
+					saved = SettingsBar.values( form );
+				}
+
+				window.setTimeout( snapshot, 0 );
+				SettingsBar.snapshots.set( form, snapshot );
 
 				SettingsBar.watch(
 					form.querySelector( '.field-kit__settings-savebar' )
@@ -92,6 +148,46 @@ const SettingsBar = {
 				);
 			}
 		);
+	},
+
+	/**
+	 * Each form's way to take its saved values again, for a script that
+	 * fills the form in after it is drawn.
+	 */
+	snapshots: new WeakMap(),
+
+	/**
+	 * Take a form's saved values again, as it now stands.
+	 *
+	 * @param {Element} form The settings form.
+	 */
+	resnapshot( form ) {
+		const take = SettingsBar.snapshots.get( form );
+
+		if ( take ) {
+			take();
+		}
+	},
+
+	/**
+	 * What a form would send, in one string: each name and value, in
+	 * order. Two forms that would send the same are the same, however
+	 * they got there -- a switch flipped and flipped back, a row
+	 * dragged away and back.
+	 *
+	 * @param {Element} form The form.
+	 * @return {string} Its values.
+	 */
+	values( form ) {
+		const out = [];
+
+		new window.FormData( form ).forEach( function ( value, name ) {
+			if ( 'string' === typeof value ) {
+				out.push( name + '=' + value );
+			}
+		} );
+
+		return out.join( '&' );
 	},
 
 	/**
