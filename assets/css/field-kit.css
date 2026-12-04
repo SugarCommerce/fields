@@ -3811,6 +3811,22 @@ body.term-php .field-kit__accordion {
 	padding-inline-end: 3.75rem;
 }
 
+/* A word after the number -- "products" -- gets the room it needs, and a
+   small number keeps its own 65px for the digits beside it. */
+.field-kit__adorned--long-suffix > .field-kit__adornment--suffix {
+	width: 5rem;
+}
+
+.wp-core-ui .field-kit__adorned--long-suffix > input.field-kit__input,
+.field-kit__adorned--long-suffix > input.field-kit__input {
+	padding-inline-end: 5.5rem;
+}
+
+.wp-core-ui .field-kit__adorned--long-suffix > input.small-text.field-kit__input,
+.field-kit__adorned--long-suffix > input.small-text.field-kit__input {
+	width: calc( 65px + 5.5rem );
+}
+
 /* A number's spinner lives exactly where a suffix does, and Firefox draws
    it whether or not the pointer is near. The two cannot share the space,
    so the spinner goes: the arrow keys still step the value, and the unit
@@ -4155,8 +4171,19 @@ li.field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-h
 	padding: 0;
 }
 
-.field-kit__repeater-switch .field-kit__description {
-	display: none;
+/* The switch's words stay its name for a screen reader, and are not drawn:
+   the row's title already says what it switches. The track is sized in
+   rem, so it keeps its size. */
+.field-kit__repeater-switch .field-kit__checkbox-label,
+.field-kit__settings--modern .field-kit__repeater-switch .field-kit__field > .field-kit__checkbox-label {
+	display: flex;
+	align-items: center;
+	font-size: 0;
+	line-height: 0;
+}
+
+.field-kit__repeater-switch input[type="checkbox"].field-kit__toggle {
+	margin-inline-end: .25rem;
 }
 
 .wp-core-ui .field-kit__repeater-toggle {

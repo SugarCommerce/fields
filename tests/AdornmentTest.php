@@ -86,6 +86,10 @@ final class AdornmentTest extends TestCase {
 		$this->assertStringNotContainsString( 'field-kit__adorned--wide', $this->render( 'number', [ 'suffix' => '%' ], '3' ) );
 		$this->assertStringContainsString( 'field-kit__adorned--wide-prefix', $this->render( 'text', [ 'prefix' => 'CHF' ], '3' ) );
 		$this->assertStringNotContainsString( 'field-kit__adorned--wide', $this->render( 'text', [ 'prefix' => '£' ], '3' ) );
+
+		// A word, not a unit, gets more again.
+		$this->assertStringContainsString( 'field-kit__adorned--long-suffix', $this->render( 'number', [ 'suffix' => 'products' ], '3' ) );
+		$this->assertStringNotContainsString( 'field-kit__adorned--long-suffix', $this->render( 'number', [ 'suffix' => 'days' ], '3' ) );
 	}
 
 	/**

@@ -1057,6 +1057,16 @@ const Repeater = {
 
 		const base = wrap.dataset.fieldName || '';
 
+		// Which radios are chosen, kept across the renaming: while two
+		// rows briefly share a group's name, the browser lets only one of
+		// them stay checked, and a moved row's choice ("Show: Sale")
+		// was posted as nothing.
+		const checked = Array.from(
+			list.querySelectorAll( 'input[type="radio"]' )
+		).filter( function ( radio ) {
+			return radio.checked;
+		} );
+
 		Array.from( list.children ).forEach( function ( row, index ) {
 			row.dataset.index = String( index );
 
@@ -1094,6 +1104,10 @@ const Repeater = {
 
 				element.id = next;
 			} );
+		} );
+
+		checked.forEach( function ( radio ) {
+			radio.checked = true;
 		} );
 	},
 };

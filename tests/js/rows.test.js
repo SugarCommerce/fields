@@ -409,3 +409,40 @@ describe( 'an image field’s choose button', () => {
 		expect( choose.querySelector( 'svg' ) ).not.toBeNull();
 	} );
 } );
+
+describe( 'a list renumbered', () => {
+	test( 'keeps each row’s chosen radio', () => {
+		const row = ( index, chosen ) =>
+			`<li class="field-kit__repeater-row" data-index="${ index }">` +
+			[ 'saving', 'word' ]
+				.map(
+					( value ) =>
+						`<input type="radio" name="s[badges][${ index }][show]" value="${ value }"${
+							value === chosen ? ' checked' : ''
+						} />`
+				)
+				.join( '' ) +
+			'</li>';
+
+		document.body.innerHTML =
+			'<div class="field-kit__repeater" data-field-name="s[badges]">' +
+			'<ol class="field-kit__repeater-rows">' +
+			row( 0, 'saving' ) +
+			row( 1, 'word' ) +
+			'</ol></div>';
+
+		const list = document.querySelector( '.field-kit__repeater-rows' );
+
+		// The second dragged above the first.
+		list.insertBefore( list.children[ 1 ], list.children[ 0 ] );
+		modules.Repeater.reindex( list );
+
+		const chosen = ( index ) =>
+			document.querySelector(
+				`input[name="s[badges][${ index }][show]"]:checked`
+			)?.value;
+
+		expect( chosen( 0 ) ).toBe( 'word' );
+		expect( chosen( 1 ) ).toBe( 'saving' );
+	} );
+} );

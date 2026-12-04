@@ -116,6 +116,11 @@ abstract class AbstractInputType extends AbstractType {
 			if ( mb_strlen( $suffix ) > 1 ) {
 				$wrapper->add_class( 'field-kit__adorned--wide-suffix' );
 			}
+
+			// A word, not a unit: "products" runs past "days"' room.
+			if ( mb_strlen( $suffix ) > 5 ) {
+				$wrapper->add_class( 'field-kit__adorned--long-suffix' );
+			}
 		}
 
 		$id        = (string) $attributes->get( 'id', '' );
