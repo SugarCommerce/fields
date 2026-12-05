@@ -2459,25 +2459,48 @@ select.field-kit__select[multiple] {
 }
 
 .field-kit__check-code {
-	display: inline-flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	align-items: center;
-	margin-top: 4px;
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin-top: 6px;
 	max-width: 100%;
 }
 
 .field-kit__check-code code {
-	padding: 2px 6px;
+	flex: 0 1 auto;
+	min-width: 0;
+	margin: 0;
+	padding: 3px 7px;
 	border-radius: 3px;
 	background: rgba(0, 0, 0, .05);
 	font-size: 12px;
+	line-height: 1.6;
 	overflow-wrap: anywhere;
 }
 
-.field-kit__check-code .button-small {
-	min-height: 24px;
-	line-height: 22px;
+/* Small beside the code, whatever size the screen gives its buttons. */
+.field-kit__check .field-kit__check-code .button.field-kit__clipboard-copy {
+	flex: none;
+	min-height: 26px;
+	padding: 0 10px;
+	font-size: 12px;
+	line-height: 24px;
+}
+
+.field-kit__check-code .field-kit__clipboard-success {
+	align-self: center;
+	font-size: 12px;
+}
+
+/* Not stacked on a phone, as a clipboard field is: the code wraps, and its
+   small button stays beside it. */
+.field-kit__check .field-kit__clipboard.field-kit__check-code {
+	flex-direction: row;
+	align-items: flex-start;
+}
+
+.field-kit__check .field-kit__clipboard.field-kit__check-code > :not(.screen-reader-text) {
+	width: auto;
 }
 
 .field-kit__check-foot {
