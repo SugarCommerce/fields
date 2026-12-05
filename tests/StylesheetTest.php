@@ -58,6 +58,16 @@ final class StylesheetTest extends TestCase {
 		// image field's empty box.
 		'field-kit__media--image',
 
+		// ActionButtonType and CheckRows, a check's report: the block takes
+		// its worst row's tone, ' field-kit__check--' . $worst, and each row
+		// its own, 'field-kit__check-row--%1$s'.
+		'field-kit__check--success',
+		'field-kit__check--warning',
+		'field-kit__check--error',
+		'field-kit__check-row--success',
+		'field-kit__check-row--warning',
+		'field-kit__check-row--error',
+
 		// LicenseType: 'field-kit__license-state--' . ( active ? 'active' : 'inactive' )
 		'field-kit__license-state--active',
 		'field-kit__license-state--inactive',
@@ -714,5 +724,4 @@ final class StylesheetTest extends TestCase {
 		$this->assertStringContainsString( 'max-width', $bare[1] );
 		$this->assertDoesNotMatchRegularExpression( '/\.field-kit__page-screen \.field-kit__range\s*\{/', $css );
 	}
-
 }

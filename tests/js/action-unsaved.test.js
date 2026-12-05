@@ -96,6 +96,77 @@ describe( 'result', () => {
 	} );
 } );
 
+describe( 'rows', () => {
+	test( 'a check is dimmed while it asks, then shows its rows', async () => {
+		let answer;
+
+		asked.mockReturnValue(
+			new Promise( ( resolve ) => {
+				answer = resolve;
+			} )
+		);
+
+		document.body.innerHTML =
+			'<div class="field-kit__field"><div class="field-kit__action-wrap field-kit__check field-kit__check--success">' +
+			'<div class="field-kit__action-status field-kit__check-result" aria-live="polite"><ul><li>Old</li></ul></div>' +
+			'<div class="field-kit__check-foot"><button type="button" data-endpoint="https://a.test/x" data-action="check">Check</button>' +
+			'<span class="spinner"></span><span class="field-kit__action-note">Checked an hour ago.</span></div></div></div>';
+
+		modules.ActionButton.init( document.body );
+		await tick();
+
+		const check = document.querySelector( '.field-kit__check' );
+
+		document.querySelector( 'button' ).click();
+
+		expect( check.classList.contains( 'is-busy' ) ).toBe( true );
+		expect( check.textContent ).toContain( 'Old' );
+
+		answer( {
+			success: true,
+			message: 'Connected.',
+			data: {
+				note: 'Checked just now.',
+				rows: [
+					{
+						tone: 'success',
+						label: 'Connected',
+						detail: 'Drum Hits',
+					},
+					{
+						tone: 'error',
+						label: 'Webhook',
+						detail: '<b>not</b> there',
+						code: 'https://shop.test/hook',
+					},
+				],
+			},
+		} );
+		await tick();
+
+		const rows = check.querySelectorAll( '.field-kit__check-row' );
+
+		expect( check.classList.contains( 'is-busy' ) ).toBe( false );
+		expect( check.classList.contains( 'field-kit__check--error' ) ).toBe(
+			true
+		);
+		expect( check.classList.contains( 'field-kit__check--success' ) ).toBe(
+			false
+		);
+		expect( rows ).toHaveLength( 2 );
+		expect(
+			rows[ 1 ].querySelector( '.field-kit__check-detail' ).innerHTML
+		).toBe( '&lt;b&gt;not&lt;/b&gt; there' );
+		expect(
+			rows[ 1 ].querySelector( '.field-kit__check-code' ).dataset.value
+		).toBe( 'https://shop.test/hook' );
+		expect( check.textContent ).not.toContain( 'Old' );
+		expect(
+			document.querySelector( '.field-kit__action-note' ).textContent
+		).toBe( 'Checked just now.' );
+	} );
+} );
+
 describe( 'unsaved', () => {
 	test( 'says it instead of asking, until the card is put back', async () => {
 		asked.mockResolvedValue( {
@@ -114,9 +185,9 @@ describe( 'unsaved', () => {
 
 		expect( asked ).not.toHaveBeenCalled();
 		expect( status.textContent ).toBe( 'Save first.' );
-		expect( status.classList.contains( 'field-kit__status--error' ) ).toBe(
-			true
-		);
+		expect(
+			status.classList.contains( 'field-kit__status--warning' )
+		).toBe( true );
 
 		input.value = 'saved';
 		button.click();

@@ -1355,7 +1355,15 @@ first, then check"). A handler may answer with `data.status` (`label`,
 (`warning` for "worked, but") and `data.note`, a quiet line under the
 message ("Checked just now"). `result` (`message`, `tone`, `note`, or a
 closure giving them) is what the button said last time, shown until it is
-pressed again -- once, never beside the new answer. Any field's
+pressed again -- once, never beside the new answer.
+
+`'report' => 'rows'` makes the button a check (Support\CheckRows): what it
+found is a row a finding -- an icon for how it went (a tick, a warning, a
+cross, each with its word for screen readers), a short label in bold, the
+detail beside it, and `code` (an address, a command) in code with a Copy
+button -- in a block tinted by the worst row, from `result['rows']` on load
+and `data.rows` after. The button, its spinner and the note run along the
+foot, and the block is dimmed while it asks. Any field's
 `description` may be a closure, asked when the field is drawn -- for a line
 read from what the screen itself stores ("Checked 5 minutes ago").
 * `wpflyout:dirty` -- listened for natively on the document. The flyouts

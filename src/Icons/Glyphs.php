@@ -58,6 +58,10 @@ final class Glyphs {
 		'audio'     => 'heroicons-outline:musical-note',
 		'video'     => 'heroicons-outline:film',
 		'image'     => 'heroicons-outline:photo',
+		// How a check went: a row of an action button's report.
+		'success'   => 'heroicons-outline:check-circle',
+		'warning'   => 'heroicons-outline:exclamation-triangle',
+		'error'     => 'heroicons-outline:x-circle',
 	];
 
 	/**

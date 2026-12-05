@@ -2359,6 +2359,143 @@ select.field-kit__select[multiple] {
 	flex-basis: 100%;
 }
 
+/* A check's report: a row a finding, each an icon, a label and the
+   detail, in a block tinted by the worst of them -- softer than a notice,
+   with core's notice colours for the edge and the icons. The button and
+   when it was last asked run along the foot. Nothing is boxed until
+   there is something to say. */
+.field-kit__check {
+	display: block;
+	border-radius: 4px;
+	transition: opacity .15s ease;
+}
+
+.field-kit__check--success,
+.field-kit__check--warning,
+.field-kit__check--error {
+	padding: 12px 14px;
+	border: 1px solid #dcdcde;
+	border-left-width: 3px;
+}
+
+.field-kit__check--success {
+	border-left-color: #00a32a;
+	background: #f6fbf7;
+}
+
+.field-kit__check--warning {
+	border-left-color: #dba617;
+	background: #fefcf3;
+}
+
+.field-kit__check--error {
+	border-left-color: #d63638;
+	background: #fdf6f6;
+}
+
+.field-kit__check-result:empty {
+	display: none;
+}
+
+.field-kit__check.is-busy .field-kit__check-result {
+	opacity: .45;
+}
+
+.field-kit__check-list {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.field-kit__check-row {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 3px 0;
+	line-height: 1.5;
+}
+
+.field-kit__check-row + .field-kit__check-row {
+	margin-top: 4px;
+}
+
+.field-kit__check-icon {
+	flex: none;
+	display: inline-flex;
+	padding-top: 1px;
+}
+
+.field-kit__check-icon .sugarcommerce-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.field-kit__check-row--success .field-kit__check-icon {
+	color: #00a32a;
+}
+
+.field-kit__check-row--warning .field-kit__check-icon {
+	color: #bd8600;
+}
+
+.field-kit__check-row--error .field-kit__check-icon {
+	color: #d63638;
+}
+
+.field-kit__check-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.field-kit__check-label {
+	margin-right: .35em;
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.field-kit__check-detail {
+	color: #50575e;
+}
+
+.field-kit__check-code {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin-top: 4px;
+	max-width: 100%;
+}
+
+.field-kit__check-code code {
+	padding: 2px 6px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, .05);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.field-kit__check-code .button-small {
+	min-height: 24px;
+	line-height: 22px;
+}
+
+.field-kit__check-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem .75rem;
+	align-items: center;
+}
+
+.field-kit__check-foot .spinner {
+	float: none;
+	margin: 0;
+}
+
+.field-kit__check-foot .field-kit__action-note {
+	flex-basis: auto;
+}
+
 /* When it was last asked, under what it said: a line of its own, quiet. */
 .field-kit__action-note {
 	flex-basis: 100%;

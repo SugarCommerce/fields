@@ -262,6 +262,13 @@ final class Assets {
 				/* translators: %d: how many images were added */
 				'imagesAdded'      => __( '%d added.', 'sugarcommerce' ),
 				'imageRemoved'     => __( 'Image removed.', 'sugarcommerce' ),
+				'checkSuccess'     => __( 'Passed:', 'sugarcommerce' ),
+				'checkWarning'     => __( 'Warning:', 'sugarcommerce' ),
+				'checkError'       => __( 'Problem:', 'sugarcommerce' ),
+				'copy'             => __( 'Copy', 'sugarcommerce' ),
+				/* translators: %s: what is copied */
+				'copyThis'         => __( 'Copy %s', 'sugarcommerce' ),
+				'copiedShort'      => __( 'Copied!', 'sugarcommerce' ),
 				'copied'           => __( 'Copied to the clipboard.', 'sugarcommerce' ),
 				'copyFailed'       => __( 'Could not copy.', 'sugarcommerce' ),
 				'addItem'          => __( 'Add', 'sugarcommerce' ),

@@ -67,6 +67,66 @@ final class CheckButtonTest extends TestCase {
 	}
 
 	/**
+	 * A check reports in rows, the block tinted by the worst, an icon and
+	 * its word for each, and a value to copy with a Copy button.
+	 */
+	public function test_a_check_reports_in_rows(): void {
+		$html = ( new Renderer() )->render(
+			new Field(
+				'check',
+				( new Registry() )->get( 'action_button' ),
+				[
+					'label'        => 'Check',
+					'button_label' => 'Check connection',
+					'action'       => 'check',
+					'report'       => 'rows',
+					'result'       => [
+						'note' => 'Checked 5 minutes ago.',
+						'rows' => [
+							[
+								'tone'   => 'success',
+								'label'  => 'Connected',
+								'detail' => 'Drum Hits (test mode)',
+							],
+							[
+								'tone'   => 'warning',
+								'label'  => 'Webhook',
+								'detail' => 'Not reachable here.',
+								'code'   => 'stripe listen --forward-to https://shop.local/hook',
+							],
+						],
+					],
+				]
+			)
+		);
+
+		$this->assertStringContainsString( 'field-kit__check field-kit__check--warning"', $html );
+		$this->assertStringContainsString( '<div class="field-kit__action-status field-kit__check-result" aria-live="polite"><ul class="field-kit__check-list">', $html );
+		$this->assertStringContainsString( '<span class="screen-reader-text">Passed: </span>', $html );
+		$this->assertStringContainsString( '<strong class="field-kit__check-label">Webhook</strong> <span class="field-kit__check-detail">Not reachable here.</span>', $html );
+		$this->assertStringContainsString( 'data-value="stripe listen --forward-to https://shop.local/hook"><code>stripe listen --forward-to https://shop.local/hook</code>', $html );
+		$this->assertStringContainsString( 'field-kit__clipboard-copy', $html );
+		$this->assertSame( 2, substr_count( $html, 'class="sugarcommerce-icon' ) );
+		$this->assertMatchesRegularExpression( '#<div class="field-kit__check-foot"><button[^>]*>Check connection</button><span class="spinner field-kit__action-spinner"></span><span class="field-kit__action-note">Checked 5 minutes ago.</span></div>#', $html );
+
+		// Nothing found yet: no block, the button alone.
+		$bare = ( new Renderer() )->render(
+			new Field(
+				'check',
+				( new Registry() )->get( 'action_button' ),
+				[
+					'label'  => 'Check',
+					'action' => 'check',
+					'report' => 'rows',
+				]
+			)
+		);
+
+		$this->assertStringContainsString( '<div class="field-kit__action-wrap field-kit__check"', $bare );
+		$this->assertStringContainsString( 'aria-live="polite"></div>', $bare );
+	}
+
+	/**
 	 * A closure is asked when the field is drawn, and not before.
 	 */
 	public function test_a_description_can_be_asked_when_drawn(): void {

@@ -31,7 +31,11 @@ const Clipboard = {
 				'.field-kit__clipboard-success'
 			);
 
-			Clipboard.copy( input.value ).then( function ( ok ) {
+			// A field's box, or a value shown as code with the value on
+			// its wrapper (a check's row).
+			Clipboard.copy(
+				input ? input.value : wrap.dataset.value || ''
+			).then( function ( ok ) {
 				announce(
 					status,
 					ok

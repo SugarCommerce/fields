@@ -4,7 +4,7 @@
  * a payload, names a handler and shows what came back.
  */
 
-import { config, t } from '../lib/config';
+import { config, icon, t } from '../lib/config';
 import { announce, bound, mine, ours, swapIcon } from '../lib/dom';
 import { request } from '../lib/request';
 
@@ -57,6 +57,7 @@ const ActionButton = {
 			ActionButton.report( own, own.querySelector( '[aria-live]' ), {
 				success: false,
 				message: button.dataset.unsaved,
+				data: { tone: 'warning' },
 			} );
 
 			return;
@@ -95,8 +96,16 @@ const ActionButton = {
 		);
 
 		// Disabled for the duration, or an impatient double click runs a
-		// licence activation twice.
+		// licence activation twice. A check's report is dimmed meanwhile,
+		// and stays where it is until the answer takes its place.
+		const check = button.closest( '.field-kit__check' );
+
 		button.disabled = true;
+
+		if ( check ) {
+			check.classList.add( 'is-busy' );
+			check.setAttribute( 'aria-busy', 'true' );
+		}
 
 		if ( spinner ) {
 			spinner.classList.add( 'is-active' );
@@ -133,6 +142,11 @@ const ActionButton = {
 			} )
 			.finally( function () {
 				button.disabled = false;
+
+				if ( check ) {
+					check.classList.remove( 'is-busy' );
+					check.removeAttribute( 'aria-busy' );
+				}
 
 				if ( spinner ) {
 					spinner.classList.remove( 'is-active' );
@@ -304,7 +318,11 @@ const ActionButton = {
 				? t( 'actionDone', 'Done.' )
 				: t( 'actionFailed', 'That did not work.' ) );
 
-		if ( status ) {
+		const check = status ? status.closest( '.field-kit__check' ) : null;
+
+		if ( check ) {
+			ActionButton.rows( check, status, result, message );
+		} else if ( status ) {
 			const data = result.data || {};
 			let tone = result.success ? 'success' : 'error';
 
@@ -361,6 +379,137 @@ const ActionButton = {
 		if ( result.data && result.data.status && result.data.status.label ) {
 			ActionButton.cardStatus( wrap, result.data.status );
 		}
+	},
+
+	/**
+	 * A check's answer, as rows: the handler's `data.rows`, or its message
+	 * as one row. The block takes the worst row's tone.
+	 *
+	 * @param {Element} check   The check's block.
+	 * @param {Element} region  Its live region, where the rows go.
+	 * @param {Object}  result  What came back.
+	 * @param {string}  message What it said, for a handler with no rows.
+	 */
+	rows( check, region, result, message ) {
+		const data = result.data || {};
+		const tones = [ 'success', 'warning', 'error' ];
+		let rows = Array.isArray( data.rows ) ? data.rows : null;
+
+		if ( ! rows ) {
+			rows = [
+				{
+					tone: tones.includes( data.tone )
+						? data.tone
+						: ( result.success && 'success' ) || 'error',
+					label: '',
+					detail: message,
+				},
+			];
+		}
+
+		const list = document.createElement( 'ul' );
+		let worst = -1;
+
+		list.className = 'field-kit__check-list';
+
+		rows.forEach( function ( row ) {
+			const tone = tones.includes( row.tone ) ? row.tone : 'warning';
+			const item = document.createElement( 'li' );
+			const mark = document.createElement( 'span' );
+			const said = document.createElement( 'span' );
+			const word = document.createElement( 'span' );
+			const text = document.createElement( 'span' );
+			const holder = document.createElement( 'template' );
+
+			worst = Math.max( worst, tones.indexOf( tone ) );
+
+			item.className =
+				'field-kit__check-row field-kit__check-row--' + tone;
+			mark.className = 'field-kit__check-icon';
+			holder.innerHTML = icon( tone );
+
+			if ( holder.content.firstElementChild ) {
+				mark.appendChild( holder.content.firstElementChild );
+			}
+
+			word.className = 'screen-reader-text';
+			word.textContent =
+				t(
+					'check' + tone.charAt( 0 ).toUpperCase() + tone.slice( 1 ),
+					tone
+				) + ' ';
+			mark.appendChild( word );
+
+			text.className = 'field-kit__check-text';
+
+			if ( row.label ) {
+				const label = document.createElement( 'strong' );
+
+				label.className = 'field-kit__check-label';
+				label.textContent = String( row.label );
+				text.appendChild( label );
+				text.appendChild( document.createTextNode( ' ' ) );
+			}
+
+			if ( row.detail ) {
+				said.className = 'field-kit__check-detail';
+				said.textContent = String( row.detail );
+				text.appendChild( said );
+			}
+
+			if ( row.code ) {
+				text.appendChild( document.createTextNode( ' ' ) );
+				text.appendChild( ActionButton.code( String( row.code ) ) );
+			}
+
+			item.appendChild( mark );
+			item.appendChild( text );
+			list.appendChild( item );
+		} );
+
+		region.replaceChildren( list );
+
+		tones.forEach( function ( tone ) {
+			check.classList.remove( 'field-kit__check--' + tone );
+		} );
+
+		if ( worst >= 0 ) {
+			check.classList.add( 'field-kit__check--' + tones[ worst ] );
+		}
+	},
+
+	/**
+	 * A value in code with a Copy button, as the clipboard field copies.
+	 *
+	 * @param {string} value What to show and copy.
+	 * @return {Element} The markup.
+	 */
+	code( value ) {
+		const wrap = document.createElement( 'span' );
+		const code = document.createElement( 'code' );
+		const button = document.createElement( 'button' );
+		const success = document.createElement( 'span' );
+		const status = document.createElement( 'span' );
+
+		wrap.className = 'field-kit__clipboard field-kit__check-code';
+		code.textContent = value;
+		wrap.dataset.value = value;
+		button.type = 'button';
+		button.className = 'button button-small field-kit__clipboard-copy';
+		button.setAttribute(
+			'aria-label',
+			t( 'copyThis', 'Copy %s' ).replace( '%s', value )
+		);
+		button.textContent = t( 'copy', 'Copy' );
+		success.className = 'success hidden field-kit__clipboard-success';
+		success.setAttribute( 'aria-hidden', 'true' );
+		success.textContent = t( 'copiedShort', 'Copied!' );
+		status.className = 'field-kit__clipboard-status screen-reader-text';
+		status.setAttribute( 'aria-live', 'polite' );
+
+		wrap.append( code, button, success, status );
+
+		return wrap;
 	},
 
 	/**

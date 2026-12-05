@@ -11,6 +11,7 @@ namespace SugarCommerce\Fields\Types;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Support\CheckRows;
 use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Fields\Contracts\AdminOnly;
 
@@ -28,6 +29,12 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * card's title, `data.tone` (warning, say) for its message, and
  * `data.note` for the quiet line under it. `result` is what it said last
  * time, shown until it is pressed again (result()).
+ *
+ * `'report' => 'rows'` makes it a check: what it found is a list of rows
+ * (CheckRows) in a block tinted by the worst of them, from `result` on
+ * load and a handler's `data.rows` after, with the button, its spinner
+ * and the note ("Checked 5 minutes ago") along the foot; the block is
+ * dimmed while it asks.
  */
 final class ActionButtonType extends AbstractType implements AdminOnly {
 
@@ -69,6 +76,10 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 
 		$result = self::result( $field->get( 'result' ) );
 
+		if ( 'rows' === $field->get( 'report' ) ) {
+			return self::check( $attributes, (string) $field->get( 'button_label', $field->label() ), $result );
+		}
+
 		// The hidden preview region is where the script puts a handler's
 		// data.html. Rendered here rather than created on demand, so the
 		// markup a handler returns has somewhere to go on every screen.
@@ -88,14 +99,45 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	}
 
 	/**
+	 * A check's report: what it found, a row a finding, in a block tinted
+	 * by the worst of them, and under it the button, the spinner and when
+	 * it was last asked.
+	 *
+	 * @param Attributes                                                                                   $attributes The button's.
+	 * @param string                                                                                       $label      Its words.
+	 * @param array{message: string, tone: string, note: string, rows: array<int, array<string, string>>} $result     What it said last.
+	 *
+	 * @return string
+	 */
+	private static function check( Attributes $attributes, string $label, array $result ): string {
+		$rows  = $result['rows'];
+		$worst = CheckRows::worst( $rows );
+
+		return sprintf(
+			'<div class="field-kit__action-wrap field-kit__check%1$s"' . Runtime::stamp() . '>' .
+			'<div class="field-kit__action-status field-kit__check-result" aria-live="polite">%2$s</div>' .
+			'<div class="field-kit__check-foot"><button%3$s>%4$s</button><span class="spinner field-kit__action-spinner"></span>' .
+			'<span class="field-kit__action-note"%5$s>%6$s</span></div>' .
+			'<div class="field-kit__action-preview" hidden></div></div>',
+			'' === $worst ? '' : ' field-kit__check--' . $worst,
+			CheckRows::render( $rows ),
+			$attributes->render(),
+			esc_html( $label ),
+			'' === $result['note'] ? ' hidden' : '',
+			esc_html( $result['note'] )
+		);
+	}
+
+	/**
 	 * What the button said last time, to show until it is pressed again:
 	 * `result`, an array of `message`, `tone` (success, warning or error)
-	 * and `note` (a quiet line under it: "Checked 5 minutes ago"), or a
-	 * closure returning one, asked when the button is drawn.
+	 * and `note` (a quiet line under it: "Checked 5 minutes ago"), and for
+	 * a button with `'report' => 'rows'`, `rows` (CheckRows); or a closure
+	 * returning one, asked when the button is drawn.
 	 *
 	 * @param mixed $result The field's `result`.
 	 *
-	 * @return array{message: string, tone: string, note: string}
+	 * @return array{message: string, tone: string, note: string, rows: array<int, array{tone: string, label: string, detail: string, code: string}>}
 	 */
 	private static function result( mixed $result ): array {
 		if ( $result instanceof \Closure ) {
@@ -109,6 +151,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 			'message' => is_scalar( $result['message'] ?? null ) ? (string) $result['message'] : '',
 			'tone'    => in_array( $tone, [ 'success', 'warning', 'error' ], true ) ? $tone : 'success',
 			'note'    => is_scalar( $result['note'] ?? null ) ? (string) $result['note'] : '',
+			'rows'    => CheckRows::clean( $result['rows'] ?? [] ),
 		];
 	}
 
@@ -144,7 +187,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'action', 'action_names', 'button_label', 'confirm', 'result', 'unsaved', 'variant' ]
+			[ 'action', 'action_names', 'button_label', 'confirm', 'report', 'result', 'unsaved', 'variant' ]
 		);
 	}
 }
