@@ -52,6 +52,7 @@ final class FileUrlType extends FileType {
 		$wrapper->add_class( 'field-kit__media', 'field-kit__media--file_url' );
 		$wrapper->set( 'data-frame-title', $this->frame_title() );
 		$wrapper->set( 'data-returns', 'url' );
+		$wrapper->set_if( '' !== self::upload_params( $field ), 'data-upload-params', self::upload_params( $field ) );
 		$wrapper->set_if( $field->has( 'accept' ), 'data-accept', implode( ',', array_map( 'strval', (array) $field->get( 'accept', [] ) ) ) );
 
 		$input   = sprintf( '<input%s />', $attributes->render() );

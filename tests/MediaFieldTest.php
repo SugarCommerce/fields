@@ -330,4 +330,21 @@ final class MediaFieldTest extends TestCase {
 			$css
 		);
 	}
+
+	/**
+	 * What a picker's uploads carry is said on the field, as JSON the
+	 * script hands to the frame's uploader; nothing is said by default.
+	 */
+	public function test_upload_params_are_said_on_the_field(): void {
+		foreach ( [ 'file', 'file_url', 'image' ] as $type ) {
+			$params = [
+				'protected' => 1,
+				'bad'       => [ 'x' ],
+			];
+			$html   = $this->render( $type, [ 'upload_params' => $params ] );
+
+			$this->assertStringContainsString( 'data-upload-params="{&quot;protected&quot;:&quot;1&quot;}"', $html, $type );
+			$this->assertStringNotContainsString( 'data-upload-params', $this->render( $type ), $type );
+		}
+	}
 }

@@ -125,6 +125,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 		$wrapper->set_if( '' !== $this->replace_label( $field ), 'data-replace-label', $this->replace_label( $field ) );
 		$wrapper->set_if( '' !== $this->picker_mime( $field ), 'data-mime-type', $this->picker_mime( $field ) );
 		$wrapper->set_if( $field->has( 'library' ), 'data-library', $field->get( 'library' ) );
+		$wrapper->set_if( '' !== self::upload_params( $field ), 'data-upload-params', self::upload_params( $field ) );
 
 		return sprintf(
 			'<div%s>%s<input%s />%s</div>',
@@ -388,6 +389,29 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	}
 
 	/**
+	 * What the picker's uploader adds to each upload it sends, as JSON.
+	 *
+	 * `upload_params`: names and values the server's upload handler can
+	 * read off the request -- to put the file somewhere other than the
+	 * public uploads folder, say. Plain values only.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string '' when there are none.
+	 */
+	public static function upload_params( Field $field ): string {
+		$params = [];
+
+		foreach ( (array) $field->get( 'upload_params', [] ) as $name => $value ) {
+			if ( is_string( $name ) && '' !== $name && is_scalar( $value ) ) {
+				$params[ $name ] = (string) $value;
+			}
+		}
+
+		return [] === $params ? '' : (string) wp_json_encode( $params );
+	}
+
+	/**
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
@@ -396,7 +420,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'library' ]
+			[ 'library', 'upload_params' ]
 		);
 	}
 }

@@ -1045,6 +1045,11 @@ field's, or one its sources declare -- never `javascript:`, `data:` or
 `vbscript:` -- so a source should be offered wherever the field is saved, or
 the field should name the scheme itself.
 
+Any media field (`image`, `file`, `file_url`, ...) takes `upload_params`:
+names and plain values every upload from its picker carries, read by the
+server's upload handler -- `[ 'my_plugin_private' => 1 ]` lets an
+`upload_dir` filter put those uploads in a folder of their own.
+
 ## Unsaved changes
 
 Off unless a form asks. A guarded form notes what it would submit when it is

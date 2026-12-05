@@ -140,6 +140,41 @@ const Media = {
 	},
 
 	/**
+	 * Give a frame's uploader what the field says each upload carries
+	 * (`data-upload-params`, a JSON object), before the frame first opens
+	 * and makes its uploader from them.
+	 *
+	 * @param {Element} wrap  The field.
+	 * @param {Object}  frame The media frame.
+	 */
+	uploadParams( wrap, frame ) {
+		let params = null;
+
+		try {
+			params = JSON.parse( wrap.dataset.uploadParams || 'null' );
+		} catch {
+			params = null;
+		}
+
+		const view = frame && frame.uploader;
+
+		if ( ! params || typeof params !== 'object' || ! view ) {
+			return;
+		}
+
+		const options = view.options && view.options.uploader;
+
+		if ( options ) {
+			options.params = Object.assign( options.params || {}, params );
+		}
+
+		// Made already: a frame opened before.
+		if ( view.uploader && typeof view.uploader.param === 'function' ) {
+			view.uploader.param( params );
+		}
+	},
+
+	/**
 	 * Open the media frame.
 	 *
 	 * @param {Element} wrap The field.
@@ -155,6 +190,8 @@ const Media = {
 			multiple: false,
 			button: { text: wrap.dataset.chooseLabel },
 		} );
+
+		Media.uploadParams( wrap, frame );
 
 		frame.on( 'select', function () {
 			Media.apply(
