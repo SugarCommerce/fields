@@ -769,6 +769,37 @@ saved, a new one at the end.
 ],
 ```
 
+**Removing a row** can be undone: a notice at the foot of the screen says
+it went, with Undo, for ten seconds (`modules.Snackbar.show()` draws one for
+anything else), and puts it back where it was. Nothing is stored until the
+form is saved. A row with something behind it asks first, in a bar under its
+heading: `remove_confirm`, `( array $row, Field $field ): string`, says what
+a saved row has behind it -- "27 products have a value for Keys." -- or ''
+for nothing, which removes at once; a row holding a list says what each of
+that list's rows says too. `remove_question` and `remove_note` are said with
+it. `connect`, a name, lets the rows of a list nested in a row be dragged
+into every other list of that name -- onto a closed row's heading too -- or
+moved past either end of theirs with the arrow keys; their names follow
+them.
+
+```php
+'groups' => [
+	'type'            => 'repeater',
+	'remove_question' => 'Delete the group and its fields?',
+	'fields'          => [
+		'name'   => [ 'type' => 'text' ],
+		'fields' => [
+			'type'            => 'repeater',
+			'connect'         => 'spec_fields',
+			'remove_confirm'  => [ My_Specs::class, 'in_use' ],
+			'remove_question' => 'Delete the field?',
+			'remove_note'     => 'Their values stay.',
+			'fields'          => [ /* key, label */ ],
+		],
+	],
+],
+```
+
 An ordered picker (`'sortable' => true` on a multiple `post`, `ajax` and the
 like) gives each chosen item a grab handle and Remove, the same two in the
 same place on every row, as a repeater's rows have: drag it, or focus it and

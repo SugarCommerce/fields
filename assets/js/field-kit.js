@@ -63,6 +63,7 @@ import { announce, bound, claim, sibling, swapIcon } from './lib/dom';
 import { kit } from './lib/kit';
 import { destroy, init } from './lib/lifecycle';
 import { request } from './lib/request';
+import Snackbar from './lib/snackbar';
 
 // In the order they have always been published: init() starts them in an
 // order of its own (lib/lifecycle.js), and destroy() asks them in this one.
@@ -111,6 +112,7 @@ Object.assign( kit, {
 	Address,
 	Guard,
 	FrontForm,
+	Snackbar,
 	init,
 	destroy,
 } );

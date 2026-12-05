@@ -248,6 +248,16 @@ final class Assets {
 				'reorderItem'      => __( 'Reorder %1$s, %2$s of %3$s', 'sugarcommerce' ),
 				'rowAdded'         => __( 'Row added.', 'sugarcommerce' ),
 				'rowRemoved'       => __( 'Row removed.', 'sugarcommerce' ),
+				/* translators: %s: what the row was called, such as "Keys" */
+				'rowDeleted'       => __( '%s deleted.', 'sugarcommerce' ),
+				'rowDeletedPlain'  => __( 'Deleted.', 'sugarcommerce' ),
+				'rowRestored'      => __( 'Put back.', 'sugarcommerce' ),
+				'undo'             => __( 'Undo', 'sugarcommerce' ),
+				'removeQuestion'   => __( 'Delete it?', 'sugarcommerce' ),
+				'removeDelete'     => __( 'Delete', 'sugarcommerce' ),
+				'removeCancel'     => __( 'Cancel', 'sugarcommerce' ),
+				/* translators: %s: the list it was moved into, such as "Themes and templates" */
+				'rowMovedTo'       => __( 'Moved to %s.', 'sugarcommerce' ),
 				'rowDuplicated'    => __( 'Row duplicated.', 'sugarcommerce' ),
 				/* translators: %d: how many images were added */
 				'imagesAdded'      => __( '%d added.', 'sugarcommerce' ),

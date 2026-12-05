@@ -84,15 +84,41 @@ trait Rows {
 		}
 
 		return sprintf(
-			'<li class="field-kit__repeater-row" data-index="%d">' .
+			'<li class="field-kit__repeater-row" data-index="%d"%s>' .
 			'<span class="field-kit__repeater-position screen-reader-text">%s</span>' .
 			'<div class="field-kit__repeater-fields">%s</div>' .
 			'<div class="field-kit__repeater-actions">%s</div></li>',
 			$index,
+			$this->remove_confirm( $field, $index, $row ),
 			esc_html( $position ),
 			$fields,
 			$actions
 		);
+	}
+
+	/**
+	 * What a saved row has behind it, said before it is removed: the
+	 * field's `remove_confirm`, as the row's `data-remove-confirm`.
+	 *
+	 * Nothing for the template, or a row with nothing in it: a row added
+	 * on this screen has nothing behind it but itself.
+	 *
+	 * @param Field                $field The repeater.
+	 * @param int                  $index Zero-based row index.
+	 * @param array<string, mixed> $row   The row's values.
+	 *
+	 * @return string The attribute, with a space before it; '' for none.
+	 */
+	private function remove_confirm( Field $field, int $index, array $row ): string {
+		$callback = $field->get( 'remove_confirm' );
+
+		if ( $index < 0 || ! is_callable( $callback ) || ! $this->has_content( $row ) ) {
+			return '';
+		}
+
+		$said = trim( (string) $callback( $row, $field ) );
+
+		return '' !== $said ? ' data-remove-confirm="' . esc_attr( $said ) . '"' : '';
 	}
 
 	/**
@@ -160,7 +186,7 @@ trait Rows {
 		}
 
 		return sprintf(
-			'<li class="field-kit__repeater-row field-kit__repeater-row--collapsible%1$s" data-index="%2$d">' .
+			'<li class="field-kit__repeater-row field-kit__repeater-row--collapsible%1$s" data-index="%2$d"%12$s>' .
 			'<span class="field-kit__repeater-position screen-reader-text">%3$s</span>' .
 			'<div class="field-kit__repeater-header">' .
 			'%7$s' .
@@ -182,7 +208,8 @@ trait Rows {
 			$actions,
 			$fields,
 			Glyphs::get( 'up' ),
-			'' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : ''
+			'' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : '',
+			$this->remove_confirm( $field, $index, $row )
 		);
 	}
 

@@ -52,6 +52,17 @@ use SugarCommerce\Fields\Traits\RepeaterType\Controls;
  * `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows
  * drawn from the rows stored: a list that always holds one row for each
  * thing registered, in the order saved, with the new ones at the end.
+ *
+ * Removing a row can be undone for a few seconds, from the notice that
+ * says it went; nothing is stored until the form is saved. A row with
+ * something behind it asks first: `remove_confirm`, `( array $row, Field
+ * $field ): string`, says what a saved row has behind it ("27 products
+ * have a value for Keys.") -- '' for nothing, which removes at once --
+ * and a row holding a list says what each of that list's rows says too.
+ * `remove_question` ("Delete the field?") and `remove_note` ("Their values
+ * stay.") are said with it. `connect`, a name, lets a nested list's rows be
+ * dragged, or moved with the arrow keys past either end, into every other
+ * list with the same name: fields moved from one group to the next.
  */
 /*
  * Not final: FilesType is a repeater whose two columns are already decided,
@@ -96,6 +107,13 @@ class RepeaterType extends AbstractNestedType {
 		$wrapper->set( 'data-field-name', $field->input_name() );
 		$wrapper->set( 'data-min-rows', (int) $field->get( 'min_rows', 0 ) );
 		$wrapper->set( 'data-max-rows', (int) $field->get( 'max_rows', 0 ) );
+
+		// What removing a row says and asks, in the field's own words.
+		$question = trim( (string) $field->get( 'remove_question', '' ) );
+		$note     = trim( (string) $field->get( 'remove_note', '' ) );
+
+		$wrapper->set_if( '' !== $question, 'data-remove-question', $question );
+		$wrapper->set_if( '' !== $note, 'data-remove-note', $note );
 
 		// Which sub-field a collapsed row is named by, so the script can keep
 		// the header in step with what is typed into it.
@@ -159,10 +177,14 @@ class RepeaterType extends AbstractNestedType {
 			);
 		}
 
+		// Lists that trade rows: each has the same name.
+		$connect = sanitize_key( (string) $field->get( 'connect', '' ) );
+
 		return sprintf(
-			'<div%s><ol class="field-kit__repeater-rows" data-empty="%s">%s</ol>%s%s%s%s</div>',
+			'<div%s><ol class="field-kit__repeater-rows" data-empty="%s"%s>%s</ol>%s%s%s%s</div>',
 			$wrapper->render(),
 			$total > 0 ? 'false' : 'true',
+			'' !== $connect ? ' data-connect="' . esc_attr( $connect ) . '"' : '',
 			$markup,
 			$this->render_empty_message( $field, $total ),
 			$this->render_status(),
@@ -344,7 +366,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'connect', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }

@@ -5,12 +5,17 @@
  * of them. Every reorder goes through the same move() call, so the keyboard
  * path and the drag path cannot drift apart -- and the keyboard path is the
  * one that gets exercised by everyone, because the buttons are always there.
+ *
+ * Lists of rows with the same `data-connect` trade rows: a row is dragged
+ * from one into another, or dropped on the heading of a row that holds one
+ * (a closed group), and the arrow keys past either end of one carry it into
+ * the one before or after. Its names follow it (Repeater.adopt()).
  */
 
+import { announce, ours } from '../lib/dom';
 import { t } from '../lib/config';
 import { kit } from '../lib/kit';
 import Combobox from './combobox';
-import { ours } from '../lib/dom';
 
 const Reorder = {
 	/**
@@ -153,6 +158,18 @@ const Reorder = {
 			// Or the page scrolls under the list while the row moves.
 			event.preventDefault();
 
+			// At an end of a list that trades rows: into the next one.
+			const sibling = backward
+				? item.previousElementSibling
+				: item.nextElementSibling;
+
+			if ( ! sibling && list.dataset.connect ) {
+				Reorder.cross( list, item, backward ? 'up' : 'down' );
+				handle.focus();
+
+				return;
+			}
+
 			Reorder.move( list, item, backward ? 'up' : 'down' );
 
 			// Focus stays on the handle, which has moved with its row --
@@ -204,6 +221,110 @@ const Reorder = {
 		}
 
 		Reorder.sync( list );
+	},
+
+	/**
+	 * Every list trading rows with this one, in the order they are on the
+	 * page.
+	 *
+	 * @param {Element} list The list.
+	 * @return {Element[]} The lists, this one among them.
+	 */
+	connected( list ) {
+		const name = list.dataset.connect;
+
+		return name
+			? Array.from(
+					ours(
+						document,
+						'.field-kit__repeater-rows[data-connect="' +
+							window.CSS.escape( name ) +
+							'"]'
+					)
+				)
+			: [ list ];
+	},
+
+	/**
+	 * Carry an item past the end of its list into the next list it trades
+	 * with: the end of the one before, or the start of the one after. A
+	 * closed row holding that list is opened, so the item stays in sight.
+	 *
+	 * @param {Element} list      The list it is in.
+	 * @param {Element} item      The item.
+	 * @param {string}  direction Either "up" or "down".
+	 * @return {boolean} Whether it moved.
+	 */
+	cross( list, item, direction ) {
+		const lists = Reorder.connected( list );
+		const into =
+			lists[ lists.indexOf( list ) + ( 'up' === direction ? -1 : 1 ) ];
+
+		if ( ! into ) {
+			return false;
+		}
+
+		if ( 'up' === direction ) {
+			into.appendChild( item );
+		} else {
+			into.insertBefore( item, into.firstElementChild );
+		}
+
+		Reorder.settle( list, item );
+
+		const holder = into.closest( '.field-kit__repeater-row' );
+
+		if (
+			holder &&
+			holder.classList.contains( 'is-closed' ) &&
+			kit.Repeater
+		) {
+			kit.Repeater.toggle( holder );
+		}
+
+		const title = holder
+			? holder.querySelector( '.field-kit__repeater-title' )
+			: null;
+		const wrap = into.closest( '.field-kit__repeater' );
+		const status = wrap
+			? wrap.querySelector( ':scope > .field-kit__repeater-status' )
+			: null;
+
+		if ( title && status ) {
+			announce(
+				status,
+				t( 'rowMovedTo', 'Moved to %s.' ).replace(
+					'%s',
+					title.textContent.trim()
+				)
+			);
+		}
+
+		return true;
+	},
+
+	/**
+	 * An item has stopped moving: if it is in another list than the one it
+	 * left, it takes that list's names, and both lists are put in order.
+	 *
+	 * @param {Element} from The list it was in.
+	 * @param {Element} item The item.
+	 */
+	settle( from, item ) {
+		const into = item.parentNode;
+
+		if ( into && into !== from && kit.Repeater ) {
+			kit.Repeater.adopt( item, from, into );
+		}
+
+		Reorder.sync( from );
+
+		if ( into && into !== from ) {
+			Reorder.sync( into );
+			item.dispatchEvent(
+				new window.Event( 'field-kit:change', { bubbles: true } )
+			);
+		}
 	},
 
 	/**
@@ -330,13 +451,21 @@ const Reorder = {
 	},
 
 	/**
+	 * What is being dragged, whichever list it started in, and the list
+	 * it left -- shared, because an item dragged into a list it trades
+	 * with is that list's to place from then on.
+	 *
+	 * @type {{item: Element, from: Element, connect: string}|null}
+	 */
+	carried: null,
+
+	/**
 	 * Add dragging on top of the buttons.
 	 *
 	 * @param {Element} list The list.
 	 */
 	bindDrag( list ) {
 		const selector = Reorder.itemSelector( list );
-		let dragging = null;
 
 		list.addEventListener( 'pointerdown', function ( event ) {
 			// Never start a drag from a control: it would swallow the
@@ -371,30 +500,61 @@ const Reorder = {
 		} );
 
 		list.addEventListener( 'dragstart', function ( event ) {
-			dragging = event.target.closest( selector );
+			const item = event.target.closest( selector );
 
 			// A row of a list nested in one of this list's rows is that
 			// list's to move.
-			if ( ! Reorder.owns( list, dragging ) ) {
-				dragging = null;
+			if ( ! Reorder.owns( list, item ) ) {
+				return;
 			}
 
-			if ( dragging ) {
-				dragging.classList.add( 'is-dragging' );
-				event.dataTransfer.effectAllowed = 'move';
-			}
+			Reorder.carried = {
+				item,
+				from: list,
+				connect: list.dataset.connect || '',
+			};
+
+			item.classList.add( 'is-dragging' );
+			event.dataTransfer.effectAllowed = 'move';
 		} );
 
 		list.addEventListener( 'dragover', function ( event ) {
-			if ( ! dragging ) {
+			const carried = Reorder.carried;
+
+			// Placed already, by a list nested inside this one.
+			if ( ! carried || event.fkPlaced ) {
+				return;
+			}
+
+			const trades =
+				carried.from === list ||
+				( '' !== carried.connect &&
+					carried.connect === list.dataset.connect );
+
+			if ( ! trades ) {
+				// A row of this list that holds a list the item may go
+				// into takes it when it is dragged over -- a closed group
+				// by its heading.
+				if ( carried.connect ) {
+					Reorder.into( list, event, carried );
+				}
+
 				return;
 			}
 
 			event.preventDefault();
+			event.fkPlaced = true;
 
+			const dragging = carried.item;
 			const over = event.target.closest( selector );
 
 			if ( ! Reorder.owns( list, over ) || over === dragging ) {
+				// Over the list but no item of it -- an empty list, the
+				// space under its last row: at its end.
+				if ( dragging.parentNode !== list && ! over ) {
+					list.appendChild( dragging );
+				}
+
 				return;
 			}
 
@@ -420,10 +580,11 @@ const Reorder = {
 			// underneath the pointer since the last one, so without this
 			// a single crossing keeps re-inserting and the item travels
 			// two or three places at once instead of one.
-			if (
+			const settled =
 				reference === dragging ||
-				dragging.nextElementSibling === reference
-			) {
+				dragging.nextElementSibling === reference;
+
+			if ( settled && dragging.parentNode === list ) {
 				return;
 			}
 
@@ -433,15 +594,79 @@ const Reorder = {
 		[ 'dragend', 'drop' ].forEach( function ( type ) {
 			list.addEventListener( type, function ( event ) {
 				event.preventDefault();
-
-				if ( dragging ) {
-					dragging.classList.remove( 'is-dragging' );
-					dragging.draggable = false;
-					dragging = null;
-					Reorder.sync( list );
-				}
+				Reorder.drop();
 			} );
 		} );
+
+		// The item may end in a list that is not an ancestor of where it
+		// started, which then never hears its dragend.
+		if ( ! Reorder.listening ) {
+			Reorder.listening = true;
+			document.addEventListener( 'dragend', Reorder.drop );
+		}
+	},
+
+	/**
+	 * Whether the document is listening for a drag to end.
+	 *
+	 * @type {boolean}
+	 */
+	listening: false,
+
+	/**
+	 * A dragged item, over a row of a list it is not from, goes into the
+	 * list that row holds when it trades with the one it is from.
+	 *
+	 * @param {Element} list    The list being dragged over.
+	 * @param {Event}   event   The dragover.
+	 * @param {Object}  carried Reorder.carried.
+	 */
+	into( list, event, carried ) {
+		const host = event.target.closest( Reorder.itemSelector( list ) );
+
+		if ( ! Reorder.owns( list, host ) ) {
+			return;
+		}
+
+		const inner = Array.from(
+			host.querySelectorAll(
+				'.field-kit__repeater-rows[data-connect="' +
+					window.CSS.escape( carried.connect ) +
+					'"]'
+			)
+		).find( function ( found ) {
+			return found.closest( '.field-kit__repeater-row' ) === host;
+		} );
+
+		if ( ! inner ) {
+			return;
+		}
+
+		event.preventDefault();
+		event.fkPlaced = true;
+
+		if (
+			carried.item.parentNode !== inner &&
+			! carried.item.contains( inner )
+		) {
+			inner.appendChild( carried.item );
+		}
+	},
+
+	/**
+	 * Put down whatever is being dragged.
+	 */
+	drop() {
+		const carried = Reorder.carried;
+
+		if ( ! carried ) {
+			return;
+		}
+
+		Reorder.carried = null;
+		carried.item.classList.remove( 'is-dragging' );
+		carried.item.draggable = false;
+		Reorder.settle( carried.from, carried.item );
 	},
 };
 

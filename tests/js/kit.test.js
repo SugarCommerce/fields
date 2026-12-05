@@ -58,6 +58,7 @@ const PUBLISHED = [
 	'Address',
 	'Guard',
 	'FrontForm',
+	'Snackbar',
 	'init',
 	'destroy',
 ];

@@ -1,11 +1,19 @@
 /**
  * Repeaters and flexible content: rows added from a template, duplicated,
  * folded and removed, with their names and limits kept right.
+ *
+ * Removing a row can be taken back: a notice says it went, with Undo, for
+ * ten seconds, and the row goes back where it was. Nothing is stored until
+ * the form is saved, so until then leaving the page without saving keeps
+ * it too. A row with something behind it -- what PHP's `remove_confirm`
+ * said of it, `data-remove-confirm`, or of a row in a list inside it --
+ * asks first, in a bar in the row, saying what is affected.
  */
 
 import { t } from '../lib/config';
 import { announce, ours } from '../lib/dom';
 import { destroy, init } from '../lib/lifecycle';
+import Snackbar from '../lib/snackbar';
 import Conditions from './conditions';
 import Reorder from './reorder';
 
@@ -67,7 +75,7 @@ const Repeater = {
 
 				if ( remove && Repeater.owns( wrap, remove ) ) {
 					event.preventDefault();
-					Repeater.remove(
+					Repeater.ask(
 						wrap,
 						remove.closest( '.field-kit__repeater-row' )
 					);
@@ -891,7 +899,186 @@ const Repeater = {
 	},
 
 	/**
-	 * Remove a row.
+	 * Remove a row, asking first when it has something behind it.
+	 *
+	 * @param {Element} wrap The repeater.
+	 * @param {Element} row  The row.
+	 */
+	ask( wrap, row ) {
+		if ( ! row ) {
+			return;
+		}
+
+		const facts = Repeater.facts( row );
+
+		if ( ! facts.length ) {
+			Repeater.remove( wrap, row );
+
+			return;
+		}
+
+		Repeater.confirm( wrap, row, facts );
+	},
+
+	/**
+	 * What a row has behind it: its own `data-remove-confirm`, then each
+	 * of the rows in the lists inside it, in order -- a group says what
+	 * each of its fields does.
+	 *
+	 * @param {Element} row The row.
+	 * @return {string[]} Each thing said; none for a row with nothing.
+	 */
+	facts( row ) {
+		const said = [];
+
+		[ row ]
+			.concat(
+				Array.from(
+					row.querySelectorAll(
+						'.field-kit__repeater-row[data-remove-confirm]'
+					)
+				)
+			)
+			.forEach( function ( each ) {
+				const fact = ( each.dataset.removeConfirm || '' ).trim();
+
+				if ( fact && -1 === said.indexOf( fact ) ) {
+					said.push( fact );
+				}
+			} );
+
+		return said;
+	},
+
+	/**
+	 * Ask, in a bar in the row, before removing it: what is affected, the
+	 * question, and the field's note ("Their values stay."). Cancel has
+	 * focus, Escape is Cancel, and focus goes back to the bin after.
+	 *
+	 * @param {Element}  wrap  The repeater.
+	 * @param {Element}  row   The row.
+	 * @param {string[]} facts What is affected.
+	 */
+	confirm( wrap, row, facts ) {
+		const open = row.querySelector(
+			':scope > .field-kit__repeater-confirm'
+		);
+
+		if ( open ) {
+			open.querySelector( 'button' ).focus();
+
+			return;
+		}
+
+		const id =
+			'field-kit-confirm-' + Math.random().toString( 36 ).slice( 2 );
+		const bar = document.createElement( 'div' );
+		const text = document.createElement( 'div' );
+		const actions = document.createElement( 'div' );
+		const cancel = document.createElement( 'button' );
+		const yes = document.createElement( 'button' );
+		const bin = row.querySelector( '.field-kit__repeater-remove' );
+
+		bar.className = 'field-kit__repeater-confirm';
+		bar.setAttribute( 'role', 'alertdialog' );
+		bar.setAttribute( 'aria-labelledby', id + '-question' );
+		bar.setAttribute( 'aria-describedby', id + '-facts' );
+
+		text.className = 'field-kit__repeater-confirm-text';
+
+		const list = document.createElement( facts.length > 1 ? 'ul' : 'p' );
+
+		list.id = id + '-facts';
+		list.className = 'field-kit__repeater-confirm-facts';
+
+		if ( facts.length > 1 ) {
+			facts.forEach( function ( fact ) {
+				const item = document.createElement( 'li' );
+
+				item.textContent = fact;
+				list.appendChild( item );
+			} );
+		} else {
+			list.textContent = facts[ 0 ];
+		}
+
+		const ask = document.createElement( 'p' );
+		const question = document.createElement( 'strong' );
+
+		question.id = id + '-question';
+		question.textContent =
+			wrap.dataset.removeQuestion || t( 'removeQuestion', 'Delete it?' );
+		ask.appendChild( question );
+
+		if ( wrap.dataset.removeNote ) {
+			ask.appendChild(
+				document.createTextNode( ' ' + wrap.dataset.removeNote )
+			);
+		}
+
+		text.appendChild( list );
+		text.appendChild( ask );
+
+		cancel.type = 'button';
+		cancel.className = 'button field-kit__repeater-confirm-cancel';
+		cancel.textContent = t( 'removeCancel', 'Cancel' );
+
+		yes.type = 'button';
+		yes.className =
+			'button field-kit__button--delete field-kit__repeater-confirm-delete';
+		yes.textContent = t( 'removeDelete', 'Delete' );
+
+		actions.className = 'field-kit__repeater-confirm-actions';
+		actions.appendChild( cancel );
+		actions.appendChild( yes );
+
+		bar.appendChild( text );
+		bar.appendChild( actions );
+
+		const settle = function ( remove ) {
+			bar.remove();
+			row.classList.remove( 'is-confirming' );
+
+			if ( remove ) {
+				Repeater.remove( wrap, row );
+			} else if ( bin ) {
+				bin.focus();
+			}
+		};
+
+		cancel.addEventListener( 'click', function ( event ) {
+			event.preventDefault();
+			settle( false );
+		} );
+		yes.addEventListener( 'click', function ( event ) {
+			event.preventDefault();
+			settle( true );
+		} );
+		bar.addEventListener( 'keydown', function ( event ) {
+			if ( 'Escape' === event.key ) {
+				event.preventDefault();
+				event.stopPropagation();
+				settle( false );
+			}
+		} );
+
+		// Under the row's heading, so it shows on a closed row too.
+		const header = row.querySelector(
+			':scope > .field-kit__repeater-header'
+		);
+
+		if ( header ) {
+			header.after( bar );
+		} else {
+			row.insertBefore( bar, row.firstChild );
+		}
+
+		row.classList.add( 'is-confirming' );
+		cancel.focus();
+	},
+
+	/**
+	 * Remove a row, and offer to put it back.
 	 *
 	 * @param {Element} wrap The repeater.
 	 * @param {Element} row  The row.
@@ -909,6 +1096,8 @@ const Repeater = {
 		}
 
 		const next = row.nextElementSibling || row.previousElementSibling;
+		const after = row.nextElementSibling;
+		const title = Repeater.titleOf( row );
 
 		// An editor inside the row is let go of with it, or the same
 		// row drawn again finds the old one's ghost.
@@ -920,12 +1109,7 @@ const Repeater = {
 		// new first and last rows have moves that are no longer possible.
 		Reorder.sync( list );
 		Repeater.limits( wrap );
-
-		const empty = Repeater.own( wrap, '.field-kit__repeater-empty' );
-
-		if ( empty ) {
-			empty.hidden = list.children.length > 0;
-		}
+		Repeater.empties( wrap );
 
 		const target = next
 			? next.querySelector(
@@ -938,6 +1122,119 @@ const Repeater = {
 		}
 
 		announce( Repeater.status( wrap ), t( 'rowRemoved', 'Row removed.' ) );
+
+		Snackbar.show(
+			title
+				? t( 'rowDeleted', '%s deleted.' ).replace( '%s', title )
+				: t( 'rowDeletedPlain', 'Deleted.' ),
+			{
+				action: t( 'undo', 'Undo' ),
+				onAction() {
+					Repeater.restore( wrap, list, row, after );
+				},
+			}
+		);
+	},
+
+	/**
+	 * Put a removed row back where it was.
+	 *
+	 * @param {Element}      wrap  The repeater.
+	 * @param {Element}      list  Its list of rows.
+	 * @param {Element}      row   The row.
+	 * @param {Element|null} after The row it came before, if any.
+	 */
+	restore( wrap, list, row, after ) {
+		if ( after && after.parentNode === list ) {
+			list.insertBefore( row, after );
+		} else {
+			list.appendChild( row );
+		}
+
+		Reorder.sync( list );
+
+		// What was let go of when it went -- an editor -- is started again.
+		init( row );
+
+		Repeater.summarise( wrap, row );
+		Repeater.limits( wrap );
+		Repeater.empties( wrap );
+
+		const focus =
+			row.querySelector( '.field-kit__repeater-toggle' ) ||
+			row.querySelector( 'input:not([type="hidden"]), select, textarea' );
+
+		if ( focus ) {
+			focus.focus();
+		}
+
+		announce( Repeater.status( wrap ), t( 'rowRestored', 'Put back.' ) );
+		row.dispatchEvent(
+			new window.Event( 'field-kit:change', { bubbles: true } )
+		);
+	},
+
+	/**
+	 * What a row is called in its heading, or ''.
+	 *
+	 * @param {Element} row The row.
+	 * @return {string} Its title.
+	 */
+	titleOf( row ) {
+		const title = row.querySelector( '.field-kit__repeater-title' );
+
+		return title ? title.textContent.trim() : '';
+	},
+
+	/**
+	 * Show the "nothing here" message while the list is empty, and only
+	 * then.
+	 *
+	 * @param {Element} wrap The repeater.
+	 */
+	empties( wrap ) {
+		const list = Repeater.own( wrap, '.field-kit__repeater-rows' );
+		const empty = Repeater.own( wrap, '.field-kit__repeater-empty' );
+
+		if ( list && empty ) {
+			empty.hidden = list.children.length > 0;
+		}
+	},
+
+	/**
+	 * Take a row into another list of the same name (`connect`): its
+	 * names, and the names of the lists inside it, move from the list it
+	 * left to the one it is now in, ready for that list's renumbering.
+	 *
+	 * @param {Element} row  The row, already in its new list.
+	 * @param {Element} from The list it left.
+	 * @param {Element} to   The list it is now in.
+	 */
+	adopt( row, from, to ) {
+		const left = from.closest( '.field-kit__repeater' );
+		const joined = to.closest( '.field-kit__repeater' );
+
+		if ( ! left || ! joined || left === joined ) {
+			return;
+		}
+
+		const pattern = new RegExp(
+			'^' +
+				( left.dataset.fieldName || '' ).replace(
+					/[.*+?^${}()|[\]\\]/g,
+					'\\$&'
+				) +
+				'\\[-?\\d*\\]'
+		);
+		const prefix = ( joined.dataset.fieldName || '' ) + '[-1]';
+
+		row.querySelectorAll( '[name]' ).forEach( function ( input ) {
+			input.name = input.name.replace( pattern, prefix );
+		} );
+
+		Repeater.rename( row, pattern, prefix );
+		Repeater.empties( left );
+		Repeater.empties( joined );
 	},
 
 	/**

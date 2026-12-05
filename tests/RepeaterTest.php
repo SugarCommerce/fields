@@ -969,4 +969,43 @@ final class RepeaterTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression( '/field-kit__repeater-empty[^>]*aria-live/', $html, $layout );
 		}
 	}
+
+	/**
+	 * A saved row says what it has behind it, for the question before it
+	 * is removed; a new row, the template and a row with nothing say
+	 * nothing. The question and the note are the list's, and `connect`
+	 * names the list that trades rows.
+	 */
+	public function test_a_row_says_what_removing_it_affects(): void {
+		$field = new Field(
+			'fields',
+			( new Registry() )->get( 'repeater' ),
+			[
+				'label'           => 'Fields',
+				'input_name'      => 'fields',
+				'collapsible'     => true,
+				'row_title'       => 'country',
+				'connect'         => 'spec_fields',
+				'remove_question' => 'Delete the field?',
+				'remove_note'     => 'Their values stay.',
+				'remove_confirm'  => static fn( array $row ): string => 'GB' === ( $row['country'] ?? '' ) ? '27 products have a value for GB.' : '',
+				'fields'          => self::SUB_FIELDS,
+			],
+			null
+		);
+
+		$html = ( new Renderer() )->render(
+			$field->with_value(
+				[
+					[ 'country' => 'GB', 'rate' => '20' ],
+					[ 'country' => 'FR', 'rate' => '20' ],
+				]
+			)
+		);
+
+		$this->assertSame( 1, substr_count( $html, 'data-remove-confirm="27 products have a value for GB."' ) );
+		$this->assertStringContainsString( 'data-remove-question="Delete the field?"', $html );
+		$this->assertStringContainsString( 'data-remove-note="Their values stay."', $html );
+		$this->assertMatchesRegularExpression( '/<ol class="field-kit__repeater-rows" data-empty="false" data-connect="spec_fields">/', $html );
+	}
 }
