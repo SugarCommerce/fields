@@ -1351,7 +1351,9 @@ An action button with `unsaved` (a message) says it instead of running
 while anything in its settings card -- or its form, outside a card -- differs
 from what was there on load: for a button that checks what is saved ("Save
 first, then check"). A handler may answer with `data.status` (`label`,
-`tone`), and the pill beside the card's title says it.
+`tone`), and the pill beside the card's title says it. Any field's
+`description` may be a closure, asked when the field is drawn -- for a line
+read from what the screen itself stores ("Checked 5 minutes ago").
 * `wpflyout:dirty` -- listened for natively on the document. The flyouts
   package fires it on a panel with `{ dirty }` as the detail; `dirty: false`
   means the panel saved, and a guarded form in it starts again from what it

@@ -406,10 +406,20 @@ final class Field {
 	/**
 	 * The field's description.
 	 *
+	 * A closure is asked when the field is drawn, for a line read from
+	 * what the screen itself stores -- which cannot be read while the
+	 * screen's own configuration is being built.
+	 *
 	 * @return string
 	 */
 	public function description(): string {
-		return (string) $this->get( 'description', '' );
+		$description = $this->get( 'description', '' );
+
+		if ( $description instanceof \Closure ) {
+			$description = $description( $this );
+		}
+
+		return is_scalar( $description ) ? (string) $description : '';
 	}
 
 	/**
