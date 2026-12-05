@@ -1351,7 +1351,11 @@ An action button with `unsaved` (a message) says it instead of running
 while anything in its settings card -- or its form, outside a card -- differs
 from what was there on load: for a button that checks what is saved ("Save
 first, then check"). A handler may answer with `data.status` (`label`,
-`tone`), and the pill beside the card's title says it. Any field's
+`tone`), and the pill beside the card's title says it; `data.tone`
+(`warning` for "worked, but") and `data.note`, a quiet line under the
+message ("Checked just now"). `result` (`message`, `tone`, `note`, or a
+closure giving them) is what the button said last time, shown until it is
+pressed again -- once, never beside the new answer. Any field's
 `description` may be a closure, asked when the field is drawn -- for a line
 read from what the screen itself stores ("Checked 5 minutes ago").
 * `wpflyout:dirty` -- listened for natively on the document. The flyouts

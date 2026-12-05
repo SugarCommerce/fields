@@ -2359,6 +2359,17 @@ select.field-kit__select[multiple] {
 	flex-basis: 100%;
 }
 
+/* When it was last asked, under what it said: a line of its own, quiet. */
+.field-kit__action-note {
+	flex-basis: 100%;
+	color: #646970;
+	font-size: 12px;
+}
+
+.field-kit__action-note[hidden] {
+	display: none;
+}
+
 .field-kit__license-status {
 	margin: 0;
 }
@@ -2403,6 +2414,10 @@ select.field-kit__select[multiple] {
 
 .field-kit__status--error {
 	color: #b32d2e;
+}
+
+.field-kit__status--warning {
+	color: #996800;
 }
 
 .field-kit__action-preview {

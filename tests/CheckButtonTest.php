@@ -38,6 +38,35 @@ final class CheckButtonTest extends TestCase {
 	}
 
 	/**
+	 * What it said last time is shown until it is pressed again, with when
+	 * as a quiet line of its own; with nothing to show, nothing is drawn.
+	 */
+	public function test_the_last_result_is_shown_once_with_its_note(): void {
+		$button = static fn( array $config ): string => ( new Renderer() )->render(
+			new Field( 'check', ( new Registry() )->get( 'action_button' ), $config + [
+				'label' => 'Check',
+				'action' => 'check',
+			] )
+		);
+
+		$html = $button(
+			[
+				'result' => static fn(): array => [
+					'message' => 'Connected to Drum Hits (test mode).',
+					'tone'    => 'warning',
+					'note'    => 'Checked 5 minutes ago.',
+				],
+			]
+		);
+
+		$this->assertStringContainsString( '<span class="field-kit__action-status field-kit__status--warning" aria-live="polite">Connected to Drum Hits (test mode).</span>', $html );
+		$this->assertStringContainsString( '<span class="field-kit__action-note">Checked 5 minutes ago.</span>', $html );
+		$this->assertSame( 1, substr_count( $html, 'Connected to Drum Hits' ) );
+
+		$this->assertStringContainsString( '<span class="field-kit__action-status" aria-live="polite"></span><span class="field-kit__action-note" hidden></span>', $button( [] ) );
+	}
+
+	/**
 	 * A closure is asked when the field is drawn, and not before.
 	 */
 	public function test_a_description_can_be_asked_when_drawn(): void {

@@ -56,7 +56,7 @@ async function card() {
 		'<h2 class="field-kit__settings-card-title">Test keys<span class="field-kit__settings-card-status field-kit__settings-card-status--neutral">Not checked</span></h2></header>' +
 		'<div class="field-kit__field"><input name="s[key]" value="saved"></div>' +
 		'<div class="field-kit__field"><div class="field-kit__action-wrap"><button type="button" data-endpoint="https://a.test/wp-json/x/action" data-action="check" data-unsaved="Save first.">Check</button>' +
-		'<span class="spinner"></span><span class="field-kit__action-status" aria-live="polite"></span></div></div>' +
+		'<span class="spinner"></span><span class="field-kit__action-status field-kit__status--success" aria-live="polite">Connected before.</span><span class="field-kit__action-note">Checked 5 minutes ago.</span></div></div>' +
 		'</section></form>';
 
 	modules.ActionButton.init( document.body );
@@ -67,17 +67,46 @@ async function card() {
 		button: document.querySelector( 'button' ),
 		status: document.querySelector( '[aria-live]' ),
 		pill: document.querySelector( '.field-kit__settings-card-status' ),
+		note: document.querySelector( '.field-kit__action-note' ),
 	};
 }
+
+describe( 'result', () => {
+	test( 'a softer tone, and no note left from last time', async () => {
+		asked.mockResolvedValue( {
+			success: false,
+			message: 'Connected, but the webhook is not there.',
+			data: { tone: 'warning' },
+		} );
+		const { button, status, note } = await card();
+
+		button.click();
+		await tick();
+
+		expect( status.textContent ).toBe(
+			'Connected, but the webhook is not there.'
+		);
+		expect(
+			status.classList.contains( 'field-kit__status--warning' )
+		).toBe( true );
+		expect(
+			status.classList.contains( 'field-kit__status--success' )
+		).toBe( false );
+		expect( note.hidden ).toBe( true );
+	} );
+} );
 
 describe( 'unsaved', () => {
 	test( 'says it instead of asking, until the card is put back', async () => {
 		asked.mockResolvedValue( {
 			success: true,
 			message: 'Connected.',
-			data: { status: { label: 'Connected', tone: 'success' } },
+			data: {
+				status: { label: 'Connected', tone: 'success' },
+				note: 'Checked just now.',
+			},
 		} );
-		const { input, button, status, pill } = await card();
+		const { input, button, status, pill, note } = await card();
 
 		input.value = 'typed';
 		button.click();
@@ -95,6 +124,8 @@ describe( 'unsaved', () => {
 
 		expect( asked ).toHaveBeenCalledTimes( 1 );
 		expect( status.textContent ).toBe( 'Connected.' );
+		expect( note.textContent ).toBe( 'Checked just now.' );
+		expect( note.hidden ).toBe( false );
 		expect( pill.textContent ).toBe( 'Connected' );
 		expect(
 			pill.classList.contains(

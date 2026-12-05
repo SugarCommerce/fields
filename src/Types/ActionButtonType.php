@@ -25,7 +25,9 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * button's settings card (or its form) differs from what it held on load
  * -- for a button that checks what is saved ("Save first"). A handler may
  * hand back `data.status` (`label`, `tone`) for the pill beside the
- * card's title.
+ * card's title, `data.tone` (warning, say) for its message, and
+ * `data.note` for the quiet line under it. `result` is what it said last
+ * time, shown until it is pressed again (result()).
  */
 final class ActionButtonType extends AbstractType implements AdminOnly {
 
@@ -65,17 +67,49 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 			$attributes->set( 'data-unsaved', (string) $field->get( 'unsaved' ) );
 		}
 
+		$result = self::result( $field->get( 'result' ) );
+
 		// The hidden preview region is where the script puts a handler's
 		// data.html. Rendered here rather than created on demand, so the
 		// markup a handler returns has somewhere to go on every screen.
 		return sprintf(
 			'<div class="field-kit__action-wrap"' . Runtime::stamp() . '><button%s>%s</button>' .
 			'<span class="spinner field-kit__action-spinner"></span>' .
-			'<span class="field-kit__action-status" aria-live="polite"></span>' .
+			'<span class="field-kit__action-status%s" aria-live="polite">%s</span>' .
+			'<span class="field-kit__action-note"%s>%s</span>' .
 			'<div class="field-kit__action-preview" hidden></div></div>',
 			$attributes->render(),
-			esc_html( (string) $field->get( 'button_label', $field->label() ) )
+			esc_html( (string) $field->get( 'button_label', $field->label() ) ),
+			'' === $result['message'] ? '' : ' field-kit__status--' . $result['tone'],
+			esc_html( $result['message'] ),
+			'' === $result['note'] ? ' hidden' : '',
+			esc_html( $result['note'] )
 		);
+	}
+
+	/**
+	 * What the button said last time, to show until it is pressed again:
+	 * `result`, an array of `message`, `tone` (success, warning or error)
+	 * and `note` (a quiet line under it: "Checked 5 minutes ago"), or a
+	 * closure returning one, asked when the button is drawn.
+	 *
+	 * @param mixed $result The field's `result`.
+	 *
+	 * @return array{message: string, tone: string, note: string}
+	 */
+	private static function result( mixed $result ): array {
+		if ( $result instanceof \Closure ) {
+			$result = $result();
+		}
+
+		$result = is_array( $result ) ? $result : [];
+		$tone   = (string) ( $result['tone'] ?? 'success' );
+
+		return [
+			'message' => is_scalar( $result['message'] ?? null ) ? (string) $result['message'] : '',
+			'tone'    => in_array( $tone, [ 'success', 'warning', 'error' ], true ) ? $tone : 'success',
+			'note'    => is_scalar( $result['note'] ?? null ) ? (string) $result['note'] : '',
+		];
 	}
 
 	/**
@@ -110,7 +144,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'action', 'action_names', 'button_label', 'confirm', 'unsaved', 'variant' ]
+			[ 'action', 'action_names', 'button_label', 'confirm', 'result', 'unsaved', 'variant' ]
 		);
 	}
 }

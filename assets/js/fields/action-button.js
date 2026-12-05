@@ -19,11 +19,12 @@ const ActionButton = {
 	 * @param {Element} root Container.
 	 */
 	init( root ) {
+		// Every time, for buttons drawn since: one already noted is kept.
+		ActionButton.remember( root );
+
 		if ( bound( root, 'ActionButton' ) ) {
 			return;
 		}
-
-		ActionButton.remember( root );
 
 		root.addEventListener( 'click', function ( event ) {
 			const button = event.target.closest(
@@ -304,16 +305,35 @@ const ActionButton = {
 				: t( 'actionFailed', 'That did not work.' ) );
 
 		if ( status ) {
+			const data = result.data || {};
+			let tone = result.success ? 'success' : 'error';
+
+			// A handler may say it more softly: worked, with a but.
+			if ( [ 'success', 'warning', 'error' ].includes( data.tone ) ) {
+				tone = data.tone;
+			}
+
 			status.classList.remove(
 				'field-kit__status--success',
+				'field-kit__status--warning',
 				'field-kit__status--error'
 			);
-			status.classList.add(
-				result.success
-					? 'field-kit__status--success'
-					: 'field-kit__status--error'
-			);
+			status.classList.add( 'field-kit__status--' + tone );
 			announce( status, message );
+		}
+
+		// The quiet line under it ("Checked just now"): what the handler
+		// says, or nothing -- never the line from the last time.
+		const note = wrap.querySelector( '.field-kit__action-note' );
+
+		if ( note ) {
+			const said =
+				result.data && 'string' === typeof result.data.note
+					? result.data.note
+					: '';
+
+			note.textContent = said;
+			note.hidden = '' === said;
 		}
 
 		// A handler may hand back markup to show — an email preview, for
