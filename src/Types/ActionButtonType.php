@@ -20,6 +20,12 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * `type="button"`, so it never submits the surrounding form by accident —
  * the default for a button inside a form is submit, which is a common and
  * confusing bug. The result is announced through a polite live region.
+ *
+ * `unsaved`, a message: said instead of running while anything in the
+ * button's settings card (or its form) differs from what it held on load
+ * -- for a button that checks what is saved ("Save first"). A handler may
+ * hand back `data.status` (`label`, `tone`) for the pill beside the
+ * card's title.
  */
 final class ActionButtonType extends AbstractType implements AdminOnly {
 
@@ -51,6 +57,12 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 
 		if ( $field->has( 'confirm' ) ) {
 			$attributes->set( 'data-confirm', (string) $field->get( 'confirm' ) );
+		}
+
+		// Said in place of running while the card around the button holds
+		// changes not yet saved: for a button that checks what is saved.
+		if ( '' !== (string) $field->get( 'unsaved', '' ) ) {
+			$attributes->set( 'data-unsaved', (string) $field->get( 'unsaved' ) );
 		}
 
 		// The hidden preview region is where the script puts a handler's
@@ -98,7 +110,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'action', 'action_names', 'button_label', 'confirm', 'variant' ]
+			[ 'action', 'action_names', 'button_label', 'confirm', 'unsaved', 'variant' ]
 		);
 	}
 }

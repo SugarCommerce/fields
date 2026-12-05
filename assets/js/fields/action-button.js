@@ -5,7 +5,7 @@
  */
 
 import { config, t } from '../lib/config';
-import { announce, bound, mine, swapIcon } from '../lib/dom';
+import { announce, bound, mine, ours, swapIcon } from '../lib/dom';
 import { request } from '../lib/request';
 
 const ActionButton = {
@@ -22,6 +22,8 @@ const ActionButton = {
 		if ( bound( root, 'ActionButton' ) ) {
 			return;
 		}
+
+		ActionButton.remember( root );
 
 		root.addEventListener( 'click', function ( event ) {
 			const button = event.target.closest(
@@ -44,6 +46,21 @@ const ActionButton = {
 	 * @param {HTMLButtonElement} button The button.
 	 */
 	run( button ) {
+		// A button that checks what is saved says so, rather than check it,
+		// while its card holds changes that are not saved yet: the answer
+		// would be about the old values with the new ones on the screen.
+		if ( button.dataset.unsaved && ActionButton.changed( button ) ) {
+			const own =
+				button.closest( '.field-kit__field' ) || button.parentNode;
+
+			ActionButton.report( own, own.querySelector( '[aria-live]' ), {
+				success: false,
+				message: button.dataset.unsaved,
+			} );
+
+			return;
+		}
+
 		if (
 			button.dataset.confirm &&
 			// eslint-disable-next-line no-alert -- the browser asking is what the button was given.
@@ -120,6 +137,81 @@ const ActionButton = {
 					spinner.classList.remove( 'is-active' );
 				}
 			} );
+	},
+
+	/**
+	 * What each button with an `unsaved` message saw in its card on load.
+	 *
+	 * @type {WeakMap<HTMLButtonElement, string>}
+	 */
+	saved: new WeakMap(),
+
+	/**
+	 * Note what the card around each such button holds, once every field
+	 * in it has been drawn by its script (which may add inputs of its own).
+	 *
+	 * @param {Element} root Container.
+	 */
+	remember( root ) {
+		window.setTimeout( function () {
+			ours( root, '[data-endpoint][data-unsaved]' ).forEach(
+				function ( button ) {
+					if ( ! ActionButton.saved.has( button ) ) {
+						ActionButton.saved.set(
+							button,
+							ActionButton.values( button )
+						);
+					}
+				}
+			);
+		}, 0 );
+	},
+
+	/**
+	 * Whether the button's card differs from what it held on load.
+	 *
+	 * @param {HTMLButtonElement} button The button.
+	 * @return {boolean} Changed.
+	 */
+	changed( button ) {
+		return (
+			ActionButton.saved.has( button ) &&
+			ActionButton.saved.get( button ) !== ActionButton.values( button )
+		);
+	},
+
+	/**
+	 * What the button's card would send, as one string: its settings card,
+	 * or the form when it is in none. The button's own field is left out.
+	 *
+	 * @param {HTMLButtonElement} button The button.
+	 * @return {string} The values.
+	 */
+	values( button ) {
+		const scope =
+			button.closest( '.field-kit__settings-card' ) ||
+			button.closest( 'form' );
+
+		if ( ! scope ) {
+			return '';
+		}
+
+		const own = button.closest( '.field-kit__field' );
+		const parts = [];
+
+		scope.querySelectorAll( '[name]' ).forEach( function ( input ) {
+			if (
+				( own && own.contains( input ) ) ||
+				( ( input.type === 'checkbox' || input.type === 'radio' ) &&
+					! input.checked )
+			) {
+				return;
+			}
+
+			parts.push( input.name + '=' + input.value );
+		} );
+
+		return parts.join( '\n' );
 	},
 
 	/**
@@ -243,6 +335,44 @@ const ActionButton = {
 		if ( result.success && result.data && result.data.state ) {
 			ActionButton.applyState( wrap, result.data.state );
 		}
+
+		// Or how its card stands now -- a check that found the keys work
+		// -- for the pill beside the card's title.
+		if ( result.data && result.data.status && result.data.status.label ) {
+			ActionButton.cardStatus( wrap, result.data.status );
+		}
+	},
+
+	/**
+	 * Put a new state in the pill beside the title of the button's card.
+	 *
+	 * @param {Element} wrap   The field.
+	 * @param {Object}  status `label`, and `tone`: success, warning, error,
+	 *                         info or neutral.
+	 */
+	cardStatus( wrap, status ) {
+		const card = wrap.closest( '.field-kit__settings-card' );
+		const title = card
+			? card.querySelector( '.field-kit__settings-card-title' )
+			: null;
+
+		if ( ! title ) {
+			return;
+		}
+
+		const tones = [ 'success', 'warning', 'error', 'info', 'neutral' ];
+		const tone = tones.includes( status.tone ) ? status.tone : 'neutral';
+		let pill = title.querySelector( '.field-kit__settings-card-status' );
+
+		if ( ! pill ) {
+			pill = document.createElement( 'span' );
+			title.appendChild( pill );
+		}
+
+		pill.className =
+			'field-kit__settings-card-status field-kit__settings-card-status--' +
+			tone;
+		pill.textContent = String( status.label );
 	},
 
 	/**
