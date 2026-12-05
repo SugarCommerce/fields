@@ -67,6 +67,28 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 
 		add_action( 'media_buttons', $add_button, 20 );
 
+		// The theme's editor styles are written for the block editor, which
+		// defines the --wp--preset-- values they lean on. This editor does
+		// not: a theme's `::selection { background: var(--wp--preset--color--accent) }`
+		// came out transparent here, so text could be selected but not seen
+		// to be, and the field looked as if it would not select at all. A
+		// field's editor is part of the admin, not a page of the site, so it
+		// is drawn in core's own styles -- and anything a plugin added through
+		// `mce_css` stays. For this one call, like the button above.
+		$theme_styles = function_exists( 'get_editor_stylesheets' ) ? get_editor_stylesheets() : [];
+		$core_styles  = static function ( $init, $id = '' ) use ( $editor_id, $theme_styles ) {
+			if ( $id !== $editor_id || ! is_array( $init ) || empty( $init['content_css'] ) ) {
+				return $init;
+			}
+
+			$init['content_css'] = self::without_theme_styles( (string) $init['content_css'], $theme_styles );
+
+			return $init;
+		};
+
+		add_filter( 'tiny_mce_before_init', $core_styles, 10, 2 );
+		add_filter( 'teeny_mce_before_init', $core_styles, 10, 2 );
+
 		ob_start();
 
 		$settings = [
@@ -90,6 +112,8 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 		$editor = (string) ob_get_clean();
 
 		remove_action( 'media_buttons', $add_button, 20 );
+		remove_filter( 'tiny_mce_before_init', $core_styles, 10 );
+		remove_filter( 'teeny_mce_before_init', $core_styles, 10 );
 
 		// wp_editor() builds its own <textarea> and offers no way to put
 		// attributes on it, so the accessibility associations the renderer
@@ -129,6 +153,34 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 			$start->render(),
 			$editor,
 			MergeTags::modal( $modal_id, $tags )
+		);
+	}
+
+	/**
+	 * A TinyMCE `content_css` list without the theme's editor stylesheets.
+	 *
+	 * Core adds them as get_editor_stylesheets() gives them, a comma in a
+	 * URL written %2C, so they are taken out by the same spelling.
+	 *
+	 * @param string   $css   Comma-separated stylesheet URLs.
+	 * @param string[] $theme The theme's editor stylesheets.
+	 *
+	 * @return string
+	 */
+	public static function without_theme_styles( string $css, array $theme ): string {
+		$theme = array_map(
+			static fn( $url ) => str_replace( ',', '%2C', (string) $url ),
+			$theme
+		);
+
+		return implode(
+			',',
+			array_values(
+				array_filter(
+					array_map( 'trim', explode( ',', $css ) ),
+					static fn( $url ) => '' !== $url && ! in_array( $url, $theme, true )
+				)
+			)
 		);
 	}
 

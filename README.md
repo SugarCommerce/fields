@@ -479,6 +479,11 @@ Such markup is started with the kit's `init( root )` and let go of with its
 `window.SugarCommerceFields[ handle ].modules` ("Globals and events"). A visual editor core did not start is started from core's own
 defaults on the markup `wp_editor()` drew, and `destroy()` stops it, so the
 same editor drawn again is a new editor rather than the old one's ghost.
+A `wysiwyg` field's editor is drawn in core's content styles, never the
+theme's editor styles: those are written for the block editor, whose
+`--wp--preset--` values TinyMCE does not have (a theme's `::selection` in
+one drew selected text with no highlight). Stylesheets a plugin adds
+through `mce_css` stay.
 
 `AmountType::posted_unit( $field, $input )` is the unit a submission chose,
 when it is one the field offers, and `unit_key( $field )` where it goes: the

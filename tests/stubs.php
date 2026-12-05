@@ -179,6 +179,16 @@ if ( ! function_exists( 'esc_html_e' ) ) {
 
 if ( ! function_exists( 'wp_editor' ) ) {
 	function wp_editor( $content, $editor_id, $settings = [] ) {
+		// The settings core would hand TinyMCE, when a test gives the
+		// stylesheets it would start from: through the filter core runs.
+		if ( isset( $GLOBALS['fk_mce_css'] ) ) {
+			$GLOBALS['fk_mce_init'][ $editor_id ] = apply_filters(
+				empty( $settings['teeny'] ) ? 'tiny_mce_before_init' : 'teeny_mce_before_init',
+				[ 'content_css' => $GLOBALS['fk_mce_css'] ],
+				$editor_id
+			);
+		}
+
 		printf(
 			'<textarea id="%s" name="%s" rows="%d">%s</textarea>',
 			htmlspecialchars( (string) $editor_id, ENT_QUOTES ),
@@ -456,6 +466,29 @@ if ( ! function_exists( 'add_action' ) ) {
 	function add_action( $hook, $callback, $priority = 10, $args = 1 ) {
 		$GLOBALS['fk_actions'][ $hook ][] = $callback;
 		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( $hook, $callback, $priority = 10 ) {
+		if ( ! isset( $GLOBALS['fk_filters'][ $hook ] ) ) {
+			return false;
+		}
+
+		$GLOBALS['fk_filters'][ $hook ] = array_values(
+			array_filter(
+				$GLOBALS['fk_filters'][ $hook ],
+				static fn( $registered ) => $registered !== $callback
+			)
+		);
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_editor_stylesheets' ) ) {
+	function get_editor_stylesheets() {
+		return $GLOBALS['fk_editor_styles'] ?? [];
 	}
 }
 
