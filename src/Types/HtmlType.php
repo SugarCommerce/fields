@@ -11,6 +11,7 @@ namespace SugarCommerce\Fields\Types;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Support\Invokable;
 
 /**
  * Markup supplied by the consumer.
@@ -34,7 +35,9 @@ final class HtmlType extends AbstractLayoutType {
 	public function render( Field $field, Attributes $attributes ): string {
 		$content = $field->get( 'html', $field->get( 'content', '' ) );
 
-		if ( is_callable( $content ) ) {
+		// A Closure or a method, never a string: markup that happens to
+		// name a function is markup.
+		if ( Invokable::is( $content ) ) {
 			$content = $content( $field );
 		}
 

@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields;
 
 use SugarCommerce\Fields\Contracts\FieldType;
+use SugarCommerce\Fields\Support\Invokable;
 use SugarCommerce\Fields\Support\Presets;
 
 /**
@@ -461,26 +462,28 @@ final class Field {
 	/**
 	 * Choice options as value => label.
 	 *
-	 * Accepts a callable so options can be resolved at render time rather
+	 * Accepts a callback -- a Closure, a `[ class, 'method' ]` pair or an
+	 * invokable object -- so options can be resolved at render time rather
 	 * than at registration, which is what dynamic sources need. Accepts a
 	 * name, too -- `'options' => 'roles'` -- which is a preset, built in or
 	 * registered by the consumer, and resolved the same way.
 	 *
-	 * The name is checked before the callable, because a string is a
-	 * callable too whenever a function of that name exists: a preset called
-	 * `pages` must not turn into a call to some plugin's `pages()`. A
-	 * function name that is not a preset still works as it always did.
+	 * A string is only ever a preset's name, never a function's: a string
+	 * is a callable whenever a function of that name exists, and a preset
+	 * called `pages` must not turn into a call to some plugin's `pages()`
+	 * (Support\Invokable). A function is handed over as a Closure:
+	 * `'options' => my_options( ... )`.
 	 *
 	 * @return array<string, string>
 	 */
 	public function options(): array {
 		$options = $this->get( 'options', [] );
 
-		if ( is_string( $options ) && '' !== $options && ( Presets::has( $options ) || ! is_callable( $options ) ) ) {
+		if ( is_string( $options ) && '' !== $options ) {
 			return Presets::options( $options, $this );
 		}
 
-		if ( is_callable( $options ) ) {
+		if ( Invokable::is( $options ) ) {
 			$options = $options( $this );
 		}
 

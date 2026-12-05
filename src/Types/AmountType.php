@@ -11,6 +11,7 @@ namespace SugarCommerce\Fields\Types;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Support\Invokable;
 
 /**
  * A number with a unit attached to it.
@@ -201,7 +202,7 @@ final class AmountType extends AbstractType {
 	private function unit_options( Field $field ): array {
 		$options = $field->get( 'type_options', [] );
 
-		if ( is_callable( $options ) ) {
+		if ( Invokable::is( $options ) ) {
 			$options = $options( $field );
 		}
 

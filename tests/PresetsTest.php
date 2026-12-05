@@ -66,9 +66,15 @@ final class PresetsTest extends TestCase {
 	 * Roles come back keyed by role, which is what is stored on a user.
 	 */
 	public function test_roles(): void {
-		$GLOBALS['fk_roles'] = [ 'administrator' => 'Administrator', 'editor' => 'Editor' ];
+		$GLOBALS['fk_roles'] = [
+			'administrator' => 'Administrator',
+			'editor' => 'Editor',
+		];
 
-		$this->assertSame( [ 'administrator' => 'Administrator', 'editor' => 'Editor' ], Presets::options( 'roles' ) );
+		$this->assertSame( [
+			'administrator' => 'Administrator',
+			'editor' => 'Editor',
+		], Presets::options( 'roles' ) );
 	}
 
 	/**
@@ -78,12 +84,27 @@ final class PresetsTest extends TestCase {
 	 */
 	public function test_post_types(): void {
 		$GLOBALS['fk_post_types'] = [
-			'post'     => (object) [ 'name' => 'post', 'label' => 'Posts', 'public' => true ],
-			'product'  => (object) [ 'name' => 'product', 'label' => 'Products', 'public' => true ],
-			'revision' => (object) [ 'name' => 'revision', 'label' => 'Revisions', 'public' => false ],
+			'post'     => (object) [
+				'name' => 'post',
+				'label' => 'Posts',
+				'public' => true,
+			],
+			'product'  => (object) [
+				'name' => 'product',
+				'label' => 'Products',
+				'public' => true,
+			],
+			'revision' => (object) [
+				'name' => 'revision',
+				'label' => 'Revisions',
+				'public' => false,
+			],
 		];
 
-		$this->assertSame( [ 'post' => 'Posts', 'product' => 'Products' ], Presets::options( 'post_types' ) );
+		$this->assertSame( [
+			'post' => 'Posts',
+			'product' => 'Products',
+		], Presets::options( 'post_types' ) );
 	}
 
 	/**
@@ -91,8 +112,16 @@ final class PresetsTest extends TestCase {
 	 */
 	public function test_taxonomies(): void {
 		$GLOBALS['fk_taxonomies'] = [
-			'category' => (object) [ 'name' => 'category', 'label' => 'Categories', 'public' => true ],
-			'nav_menu' => (object) [ 'name' => 'nav_menu', 'label' => 'Navigation Menus', 'public' => false ],
+			'category' => (object) [
+				'name' => 'category',
+				'label' => 'Categories',
+				'public' => true,
+			],
+			'nav_menu' => (object) [
+				'name' => 'nav_menu',
+				'label' => 'Navigation Menus',
+				'public' => false,
+			],
 		];
 
 		$this->assertSame( [ 'category' => 'Categories' ], Presets::options( 'taxonomies' ) );
@@ -107,11 +136,31 @@ final class PresetsTest extends TestCase {
 	 */
 	public function test_pages_keep_their_hierarchy(): void {
 		$GLOBALS['fk_pages'] = [
-			(object) [ 'ID' => 1, 'post_title' => 'About', 'post_parent' => 0 ],
-			(object) [ 'ID' => 4, 'post_title' => 'Contact', 'post_parent' => 0 ],
-			(object) [ 'ID' => 3, 'post_title' => 'History', 'post_parent' => 2 ],
-			(object) [ 'ID' => 5, 'post_title' => 'Orphan', 'post_parent' => 99 ],
-			(object) [ 'ID' => 2, 'post_title' => 'Team', 'post_parent' => 1 ],
+			(object) [
+				'ID' => 1,
+				'post_title' => 'About',
+				'post_parent' => 0,
+			],
+			(object) [
+				'ID' => 4,
+				'post_title' => 'Contact',
+				'post_parent' => 0,
+			],
+			(object) [
+				'ID' => 3,
+				'post_title' => 'History',
+				'post_parent' => 2,
+			],
+			(object) [
+				'ID' => 5,
+				'post_title' => 'Orphan',
+				'post_parent' => 99,
+			],
+			(object) [
+				'ID' => 2,
+				'post_title' => 'Team',
+				'post_parent' => 1,
+			],
 		];
 
 		$this->assertSame(
@@ -166,8 +215,16 @@ final class PresetsTest extends TestCase {
 	 */
 	public function test_image_sizes(): void {
 		$GLOBALS['fk_image_sizes'] = [
-			'thumbnail'    => [ 'width' => 150, 'height' => 150, 'crop' => true ],
-			'medium_large' => [ 'width' => 768, 'height' => 0, 'crop' => false ],
+			'thumbnail'    => [
+				'width' => 150,
+				'height' => 150,
+				'crop' => true,
+			],
+			'medium_large' => [
+				'width' => 768,
+				'height' => 0,
+				'crop' => false,
+			],
 		];
 
 		$this->assertSame(
@@ -187,7 +244,10 @@ final class PresetsTest extends TestCase {
 		$GLOBALS['fk_page_templates'] = [ 'templates/landing.php' => 'Landing' ];
 
 		$this->assertSame(
-			[ 'default' => 'Default template', 'templates/landing.php' => 'Landing' ],
+			[
+				'default' => 'Default template',
+				'templates/landing.php' => 'Landing',
+			],
 			Presets::options( 'page_templates' )
 		);
 	}
@@ -197,11 +257,20 @@ final class PresetsTest extends TestCase {
 	 */
 	public function test_cron_schedules(): void {
 		$GLOBALS['fk_schedules'] = [
-			'hourly' => [ 'interval' => 3600, 'display' => 'Once Hourly' ],
-			'daily'  => [ 'interval' => 86400, 'display' => 'Once Daily' ],
+			'hourly' => [
+				'interval' => 3600,
+				'display' => 'Once Hourly',
+			],
+			'daily'  => [
+				'interval' => 86400,
+				'display' => 'Once Daily',
+			],
 		];
 
-		$this->assertSame( [ 'hourly' => 'Once Hourly', 'daily' => 'Once Daily' ], Presets::options( 'cron_schedules' ) );
+		$this->assertSame( [
+			'hourly' => 'Once Hourly',
+			'daily' => 'Once Daily',
+		], Presets::options( 'cron_schedules' ) );
 	}
 
 	/**
@@ -260,7 +329,10 @@ final class PresetsTest extends TestCase {
 			static function ( ?Field $field ) use ( &$calls ): array {
 				++$calls;
 
-				return [ 'vanilla' => 'Vanilla', 'pistachio' => 'Pistachio' ];
+				return [
+					'vanilla' => 'Vanilla',
+					'pistachio' => 'Pistachio',
+				];
 			}
 		);
 
@@ -268,7 +340,10 @@ final class PresetsTest extends TestCase {
 		$this->assertContains( 'fk_test_flavours', Presets::names() );
 		$this->assertSame( 0, $calls );
 
-		$this->assertSame( [ 'vanilla' => 'Vanilla', 'pistachio' => 'Pistachio' ], Presets::options( 'fk_test_flavours' ) );
+		$this->assertSame( [
+			'vanilla' => 'Vanilla',
+			'pistachio' => 'Pistachio',
+		], Presets::options( 'fk_test_flavours' ) );
 		$this->assertSame( 1, $calls );
 	}
 
@@ -289,23 +364,42 @@ final class PresetsTest extends TestCase {
 	}
 
 	/**
-	 * A string that names a function is still a callable, as it always was.
-	 *
-	 * A preset name is checked first, because a preset called `pages` must
-	 * not turn into a call to some plugin's pages() -- but a function name
-	 * that is not a preset keeps working.
+	 * A string is a preset's name and never a function's: one that names
+	 * a function is not called, whatever function it names. A function is
+	 * handed over as a Closure or a [ class, method ] pair.
 	 */
-	public function test_a_callable_string_still_resolves(): void {
+	public function test_a_string_is_never_called(): void {
 		$field = $this->field( 'select', [ 'options' => self::class . '::flavours' ] );
 
-		$this->assertSame( [ 'vanilla' => 'Vanilla' ], $field->options() );
+		$this->assertSame( [], $field->options() );
+		$this->assertCount( 1, $GLOBALS['fk_doing_it_wrong'] );
+
+		$this->assertSame( [ 'vanilla' => 'Vanilla' ], $this->field( 'select', [ 'options' => self::flavours( ... ) ] )->options() );
+		$this->assertSame( [ 'vanilla' => 'Vanilla' ], $this->field( 'select', [ 'options' => [ self::class, 'flavours' ] ] )->options() );
+	}
+
+	/**
+	 * Nor is an HTML field's markup, when it happens to name a function.
+	 */
+	public function test_html_that_names_a_function_is_markup(): void {
+		$field = $this->field( 'html', [ 'html' => self::class . '::flavours' ] );
+		$html  = $field->type()->render( $field, new \SugarCommerce\Fields\Attributes() );
+
+		$this->assertStringContainsString( self::class . '::flavours', $html );
+
+		$closure = $this->field( 'html', [ 'html' => static fn(): string => '<b>Made</b>' ] );
+
+		$this->assertStringContainsString( 'Made', $closure->type()->render( $closure, new \SugarCommerce\Fields\Attributes() ) );
 	}
 
 	/**
 	 * The options a preset resolves to pass through a filter, named per build.
 	 */
 	public function test_the_options_are_filtered(): void {
-		$GLOBALS['fk_roles'] = [ 'editor' => 'Editor', 'subscriber' => 'Subscriber' ];
+		$GLOBALS['fk_roles'] = [
+			'editor' => 'Editor',
+			'subscriber' => 'Subscriber',
+		];
 
 		$seen = [];
 
