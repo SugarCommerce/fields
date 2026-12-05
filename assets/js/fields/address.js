@@ -389,12 +389,27 @@ const Address = {
 		}
 	},
 
+	/**
+	 * Text made safe to put in markup, in an element or an attribute: the
+	 * quotes as well as the angle brackets and the ampersand. (A span's
+	 * innerHTML, which this was, leaves the quotes as they are.)
+	 *
+	 * @param {*} text The text.
+	 * @return {string} It, escaped.
+	 */
 	escape( text ) {
-		const holder = document.createElement( 'span' );
+		const entities = {
+			'&': '&amp;',
+			'<': '&lt;',
+			'>': '&gt;',
+			'"': '&quot;',
+			"'": '&#039;',
+		};
 
-		holder.textContent = text;
-
-		return holder.innerHTML;
+		return String( text ?? '' ).replace(
+			/[&<>"']/g,
+			( character ) => entities[ character ]
+		);
 	},
 };
 
