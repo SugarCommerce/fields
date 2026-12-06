@@ -57,6 +57,7 @@ import Tags from './fields/tags';
 import Toggle from './fields/toggle';
 import Tooltip from './fields/tooltip';
 import Wysiwyg from './fields/wysiwyg';
+import WordsBy from './fields/words-by';
 import FrontForm from './forms/front-form';
 import Guard from './forms/guard';
 import { config, icon, t } from './lib/config';
@@ -105,6 +106,7 @@ Object.assign( kit, {
 	PasswordReveal,
 	PasswordRemove,
 	OptionsBy,
+	WordsBy,
 	Counter,
 	Accordion,
 	SettingsBar,

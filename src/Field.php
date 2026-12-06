@@ -84,6 +84,9 @@ final class Field {
 		'depends',
 		'keep_when_hidden',
 
+		// Words that follow another field (Renderer, assets/js/fields/words-by.js).
+		'words_by',
+
 		// Handled outside the type: search endpoints, row actions, badges,
 		// storage and REST exposure.
 		'search_source',

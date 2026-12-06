@@ -108,6 +108,13 @@ can follow another field the same way: `'options_by' => [ 'field' =>
 swaps its list as that field changes, keeping the choice where the new
 list has it -- or, `creatable`, as typed.
 
+Any field's words can follow another field the same way: `'words_by' => [
+'field' => 'provider', 'label' => [ 'aws' => 'Access key ID', 'b2' => 'Key
+ID' ], 'placeholder' => [ … ], 'description' => [ … ] ]` changes its label,
+its box's placeholder and its description as that field changes. Give a
+value for every choice (an empty string for "none"): a value the map does
+not name gets the words the field was drawn with.
+
 A field hidden by its `show_when` is not stored, so a stale value does not
 linger behind a switch that is off. `'keep_when_hidden' => true` keeps what it
 holds instead -- the keys under a "Use this service" toggle survive switching

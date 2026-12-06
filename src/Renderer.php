@@ -431,6 +431,39 @@ final class Renderer {
 			$attributes->add_class( 'field-kit__field--conditional' );
 		}
 
+		$words = self::words_by( $field->get( 'words_by' ) );
+
+		if ( null !== $words ) {
+			$attributes->set( 'data-words-by', $words );
+		}
+
 		return sprintf( '<div%s>%s</div>', $attributes->render(), $inner );
+	}
+
+	/**
+	 * A field's `words_by`, as its wrapper carries it: `field`, the key of
+	 * the field whose value decides, and `label`, `placeholder` and
+	 * `description`, each a map of that field's values to the words to show
+	 * (assets/js/fields/words-by.js). What is drawn is the field's own words,
+	 * for the value saved; the script swaps them as the other field changes.
+	 *
+	 * @param mixed $by The field's `words_by`.
+	 *
+	 * @return array<string, mixed>|null Null when there is nothing to follow.
+	 */
+	private static function words_by( mixed $by ): ?array {
+		if ( ! is_array( $by ) || '' === (string) ( $by['field'] ?? '' ) ) {
+			return null;
+		}
+
+		$words = [ 'field' => (string) $by['field'] ];
+
+		foreach ( [ 'label', 'placeholder', 'description' ] as $kind ) {
+			if ( isset( $by[ $kind ] ) && is_array( $by[ $kind ] ) ) {
+				$words[ $kind ] = (object) array_map( 'strval', array_filter( $by[ $kind ], 'is_scalar' ) );
+			}
+		}
+
+		return $words;
 	}
 }
