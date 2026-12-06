@@ -56,7 +56,7 @@ final class FileUrlType extends FileType {
 		$wrapper->set_if( $field->has( 'accept' ), 'data-accept', implode( ',', array_map( 'strval', (array) $field->get( 'accept', [] ) ) ) );
 
 		$input   = sprintf( '<input%s />', $attributes->render() );
-		$sources = $this->source_buttons( $field );
+		$sources = self::source_buttons( $field );
 		$sources = '' === $sources ? '' : '<p class="field-kit__media-sources">' . $sources . '</p>';
 
 		if ( ! $field->get( 'inline', false ) ) {
@@ -141,7 +141,7 @@ final class FileUrlType extends FileType {
 	 * @return string
 	 * @since 1.0.0
 	 */
-	protected function source_buttons( Field $field ): string {
+	public static function source_buttons( Field $field ): string {
 		$html = '';
 
 		foreach ( self::sources( $field ) as $id => $source ) {

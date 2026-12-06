@@ -91,6 +91,7 @@ final class Registry {
 		'repeater'        => Types\RepeaterType::class,
 		'flexible'        => Types\FlexibleType::class,
 		'files'           => Types\FilesType::class,
+		'attachments'     => Types\AttachmentsType::class,
 		'list'            => Types\ListType::class,
 		'key_value'       => Types\KeyValueType::class,
 		'card_choice'     => Types\CardChoiceType::class,

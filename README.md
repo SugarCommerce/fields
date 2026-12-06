@@ -83,7 +83,7 @@ Relational — one search endpoint behind all of them
 : `post` `page` `user` `taxonomy` `ajax` `tags`
 
 Media
-: `image` `file` `file_url` `files` `gallery` `embed` (also `video`)
+: `image` `file` `file_url` `files` `attachments` `gallery` `embed` (also `video`)
 
 Compound
 : `group` `repeater` `flexible` `list` `key_value` `sortable` `amount_type` `money`
@@ -1049,6 +1049,54 @@ Any media field (`image`, `file`, `file_url`, ...) takes `upload_params`:
 names and plain values every upload from its picker carries, read by the
 server's upload handler -- `[ 'my_plugin_private' => 1 ]` lets an
 `upload_dir` filter put those uploads in a folder of their own.
+
+## Attachments
+
+`attachments` is a list of files drawn as tiles, two across: each row one
+path -- a link, an address in a bucket, a path on the server -- shown as
+what the file is (an icon tinted by its kind, or the picture itself), its
+name cut short in the middle so the end that tells two apart is kept, and
+its size or where it is kept. The remove button sits on a tile's corner,
+shown when the tile is pointed at or tabbed into. Under the list are "Add
+file" (the media library), a button for each file source a `file_url` would
+offer, and "Insert from URL", which opens an input in place. Pressing a tile
+changes its file: one a picker could have chosen asks Replace… or Edit,
+one that was typed is typed again. Rows are a repeater's -- reordered by
+dragging or the arrow keys, removed with undo -- and are stored as
+`[ [ 'path' => … ], … ]`.
+
+```php
+'files' => [
+	'type'          => 'attachments',
+	'label'         => __( 'Files', 'my-plugin' ),
+	'locations'     => [ // first match wins; `link` for any other link
+		'bucket' => [ 'label' => 'Bucket', 'prefixes' => [ 's3://' ] ],
+		'server' => [ 'label' => 'This server', 'plain' => true ], // a path with no scheme
+		'media'  => [ 'label' => 'Media library', 'prefixes' => [ $uploads . '/' ], 'pictures' => true ],
+		'link'   => [ 'label' => 'Link' ],
+	],
+	'media'         => 'media',            // Replace… through the media library
+	'paths'         => true,               // a plain path may be typed
+	'protocols'     => [ 's3' ],           // and an s3://bucket/key
+	'upload_params' => [ 'my_private' => 1 ],
+	'describe'      => fn( string $path ): array => [ 'meta' => my_size( $path ) ], // name, kind, source, meta, picture
+	'below'         => fn( string $path ): string => my_note( $path ), // inside the tile, under it
+	'sanitize_path' => 'my_sanitize_path',
+	'strings'       => [ 'placeholder' => 'https://… or s3://bucket/key' ],
+],
+```
+
+`kinds` (extensions by kind) and `icons` (an icon by kind, `file` for the
+rest) have defaults for archives, audio, video, images, PDFs, documents,
+code and text. A tile carries `data-kind`, `data-source` and `data-name`,
+so a stylesheet can show a plugin's own markup under some tiles only; a
+kind's tint is `--fk-attachment-tint` and `--fk-attachment-ink` on its
+`.field-kit__attachment-icon`. Whatever is chosen or typed is drawn in the
+browser by the same rules, and the tile's hidden
+`.field-kit__attachment-path` sends `change` when it is given another file.
+A value is kept when it is a link on the web, an address in one of
+`protocols` or a source's, or -- with `paths` -- a plain path; the same one
+twice is kept once.
 
 ## Unsaved changes
 

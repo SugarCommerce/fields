@@ -18,6 +18,7 @@ export const ORDER = [
 	'Reorder',
 	'Repeater',
 	'Media',
+	'Attachments',
 	'Gallery',
 	'Tags',
 	'CodeEditor',

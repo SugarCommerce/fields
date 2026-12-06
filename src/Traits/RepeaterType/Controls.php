@@ -210,7 +210,7 @@ trait Controls {
 	 *
 	 * @return string
 	 */
-	private function render_add_button( Field $field ): string {
+	protected function render_add_button( Field $field ): string {
 		$button = new Attributes();
 		$button->set( 'type', 'button' );
 		$button->add_class( 'button', 'field-kit__repeater-add' );

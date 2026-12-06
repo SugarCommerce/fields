@@ -431,7 +431,8 @@ final class StylesheetTest extends TestCase {
 			}
 
 			foreach ( explode( ',', $rule[1] ) as $selector ) {
-				if ( ! str_contains( $selector, 'field-kit__repeater-row' ) ) {
+				// A row's class, not the list's (`-rows`).
+				if ( ! preg_match( '/field-kit__repeater-row(?!s)/', $selector ) ) {
 					continue;
 				}
 

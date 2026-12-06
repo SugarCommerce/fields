@@ -6315,3 +6315,473 @@ body:has(.field-kit__settings-savebar) .field-kit__snackbars {
 	outline-offset: -2px;
 	opacity: .6;
 }
+
+/* -----------------------------------------------------------------------
+ * Attachments (AttachmentsType)
+ *
+ * A repeater of one path to a row, each row a tile -- what the file is,
+ * what it is called and how large -- in a grid two across, the way files
+ * sit above a message that is about to be sent. Not a one-field list
+ * (`--single`), so none of the ruled-list rules a panel has for those
+ * reach it; every rule starts from the list's two classes, which outrank
+ * the rules a panel has for a row inside a row.
+ *
+ * The neutrals are a panel's own where one is on the page, with the same
+ * values behind them where not. A kind's tint is two properties, so a
+ * plugin that adds a kind gives it a tint the same way.
+ * -------------------------------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater {
+	--fk-attachment-border: var(--wp-flyout-card-border, #e3e3e6);
+	--fk-attachment-border-strong: var(--wp-flyout-control-border, #c4c7cc);
+	--fk-attachment-border-hover: #a3a7ad;
+	--fk-attachment-hairline: #f0f0f1;
+	--fk-attachment-surface: var(--wp-flyout-surface, #f6f6f7);
+	--fk-attachment-text: var(--wp-flyout-text, #1f2124);
+	--fk-attachment-muted: var(--wp-flyout-text-muted, #5c5f66);
+	--fk-attachment-focus: var(--wp-admin-theme-color, #2271b1);
+	--fk-attachment-danger: #b32d2e;
+	--fk-attachment-shadow: rgba(17, 18, 20, 0.12);
+}
+
+/* The list ------------------------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty] {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+
+	/* The remove button sits on a tile's corner, half outside it. */
+	overflow: visible;
+}
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty="true"] {
+	display: none;
+}
+
+/* A tile ---------------------------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row {
+	position: relative;
+	display: block;
+	min-width: 0;
+	min-height: 56px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--fk-attachment-border);
+	border-radius: 10px;
+	box-sizing: border-box;
+	background: #fff;
+}
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row:hover {
+	border-color: var(--fk-attachment-border-strong);
+	background: #fff;
+}
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.is-dragging {
+	opacity: 0.5;
+}
+
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-fields,
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-fields > .field-kit__field {
+	display: block;
+	width: auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* The whole tile is the button that changes the file, so it gives up
+   everything a button is drawn with and keeps only being one. */
+.field-kit__attachment-body {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-width: 0;
+	height: 54px;
+	margin: 0;
+	padding: 0 12px 0 8px;
+	border: 0;
+	border-radius: 9px;
+	box-sizing: border-box;
+	background: none;
+	box-shadow: none;
+	color: var(--fk-attachment-text, #1f2124);
+	font: inherit;
+	text-align: start;
+}
+
+.field-kit__attachments .field-kit__repeater-row button.field-kit__attachment-body {
+	cursor: pointer;
+}
+
+button.field-kit__attachment-body:focus-visible {
+	outline: 2px solid var(--fk-attachment-focus, #2271b1);
+	outline-offset: 1px;
+}
+
+.field-kit__attachment-icon {
+	--fk-attachment-tint: var(--fk-attachment-surface, #f6f6f7);
+	--fk-attachment-ink: var(--fk-attachment-muted, #5c5f66);
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 8px;
+	background: var(--fk-attachment-tint);
+	color: var(--fk-attachment-ink);
+	overflow: hidden;
+}
+
+.field-kit__attachment-icon .sugarcommerce-icon {
+	width: 20px;
+	height: 20px;
+	font-size: 20px;
+}
+
+/* A picture is its own icon. */
+.field-kit__attachment-icon img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* A tint to a kind, so a list of eight is not eight grey squares: what a
+   file is can be read from across the screen before any name is. */
+.field-kit__attachment[data-kind="archive"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #fdf3e1;
+	--fk-attachment-ink: #9a5b00;
+}
+
+.field-kit__attachment[data-kind="audio"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #f1ecfd;
+	--fk-attachment-ink: #6a3fc7;
+}
+
+.field-kit__attachment[data-kind="video"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #fde9ef;
+	--fk-attachment-ink: #b3264f;
+}
+
+.field-kit__attachment[data-kind="image"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #e6f6ee;
+	--fk-attachment-ink: #1b7a4a;
+}
+
+.field-kit__attachment[data-kind="pdf"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #fde8e6;
+	--fk-attachment-ink: #b42318;
+}
+
+.field-kit__attachment[data-kind="document"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #e8f0fe;
+	--fk-attachment-ink: #1d4fc4;
+}
+
+.field-kit__attachment[data-kind="code"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #e6f6f8;
+	--fk-attachment-ink: #0b6b7a;
+}
+
+.field-kit__attachment[data-kind="text"] .field-kit__attachment-icon {
+	--fk-attachment-tint: #f0f0f1;
+	--fk-attachment-ink: #4a4d53;
+}
+
+.field-kit__attachment-text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* Two parts on one line. The first gives way and ends in an ellipsis; the
+   second -- the extension, or the last few characters -- is never cut, so a
+   long name loses its middle and keeps the end that tells it apart. */
+.field-kit__attachment-name {
+	display: flex;
+	min-width: 0;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.field-kit__attachment-name-start {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+
+	/* pre, not nowrap: a space where the name is split is part of it. */
+	white-space: pre;
+}
+
+.field-kit__attachment-name-end {
+	flex: none;
+	white-space: pre;
+}
+
+.field-kit__attachment-meta {
+	min-height: 16px;
+	overflow: hidden;
+	color: var(--fk-attachment-muted, #5c5f66);
+	font-size: 12px;
+	line-height: 16px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Remove and reorder ---------------------------------------------------- */
+
+/* On the corner, and only when the tile is pointed at or tabbed into. Not
+   display: none -- a control that is not rendered cannot be tabbed to, and
+   then nothing would ever bring it back for a keyboard. */
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	display: flex;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+}
+
+.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row:hover > .field-kit__repeater-actions,
+.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row:focus-within > .field-kit__repeater-actions {
+	opacity: 1;
+}
+
+/* Nothing to hover with: always there. */
+@media (hover: none) {
+
+	.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {
+		opacity: 1;
+	}
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	min-width: 0;
+	height: 20px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--fk-attachment-border-strong);
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 2px var(--fk-attachment-shadow);
+	color: var(--fk-attachment-muted);
+	line-height: 1;
+	text-decoration: none;
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:hover {
+	border-color: var(--fk-attachment-border-hover);
+	color: var(--fk-attachment-text);
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-remove:hover,
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-remove:focus {
+	border-color: var(--fk-attachment-danger);
+	color: var(--fk-attachment-danger);
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:focus-visible {
+	outline: 2px solid var(--fk-attachment-focus);
+	outline-offset: 1px;
+	box-shadow: none;
+}
+
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-handle {
+	cursor: grab;
+}
+
+/* The buttons under the list ------------------------------------------- */
+
+.field-kit__attachments-bar {
+	margin-top: 10px;
+}
+
+.field-kit__attachments-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.field-kit__attachments-buttons[hidden] {
+	display: none;
+}
+
+/* "Add file" and a source's button, in a line with "Insert from URL":
+   the picker is only a way in, and draws nothing of its own. */
+.field-kit__attachments-picker {
+	display: contents;
+}
+
+.wp-core-ui .field-kit__attachments-picker .field-kit__media-source {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+}
+
+.wp-core-ui .field-kit__attachments-picker .field-kit__media-source[hidden] {
+	display: none;
+}
+
+/* With nothing in the list a panel draws it as one dashed slot, the
+   message on one side and the way to add on the other. The buttons are
+   that other side. */
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) {
+	flex-wrap: wrap;
+}
+
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) > .field-kit__attachments-bar {
+	margin-top: 0;
+}
+
+/* And the input, once asked for, takes the slot's whole width. */
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) > .field-kit__attachments-bar:has(.field-kit__attachments-editor) {
+	flex: 1 1 100%;
+}
+
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]):has(.field-kit__attachments-editor) {
+	padding: 6px;
+}
+
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]):has(.field-kit__attachments-editor) > .field-kit__repeater-empty {
+	display: none;
+}
+
+/* The inline input ------------------------------------------------------ */
+
+.field-kit__attachments-editor-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.field-kit__attachments-editor .field-kit__attachments-editor-input {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+	min-height: 38px;
+	margin: 0;
+	padding: 0 10px;
+	border: 1px solid var(--fk-attachment-border-strong, #c4c7cc);
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+	color: var(--fk-attachment-text, #1f2124);
+	font-size: 13px;
+}
+
+.field-kit__attachments-editor .field-kit__attachments-editor-input[aria-invalid="true"] {
+	border-color: var(--fk-attachment-danger, #b32d2e);
+}
+
+.field-kit__attachments-editor .field-kit__attachments-editor-submit {
+	flex: none;
+}
+
+.wp-core-ui .field-kit__attachments-editor .field-kit__attachments-editor-cancel {
+	flex: none;
+	padding: 0 4px;
+	color: var(--fk-attachment-muted, #5c5f66);
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.wp-core-ui .field-kit__attachments-editor .field-kit__attachments-editor-cancel:hover {
+	color: var(--fk-attachment-text, #1f2124);
+}
+
+.field-kit__attachments-editor .field-kit__attachments-editor-error {
+	margin: 6px 2px 0;
+	color: var(--fk-attachment-danger, #b32d2e);
+	font-size: 12px;
+}
+
+.field-kit__attachments-editor-error[hidden] {
+	display: none;
+}
+
+/* A tile being changed is the input, the full width of the list: half a
+   screen is not room for a path and two buttons. */
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.is-editing {
+	grid-column: 1 / -1;
+	padding: 8px;
+	border-color: var(--fk-attachment-border-strong);
+}
+
+.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row.is-editing > .field-kit__repeater-fields,
+.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row.is-editing > .field-kit__repeater-actions {
+	display: none;
+}
+
+/* The menu on a tile ---------------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.has-menu {
+	z-index: 20;
+	border-color: var(--fk-attachment-border-strong);
+}
+
+.field-kit__attachments-menu {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	z-index: 20;
+	min-width: 160px;
+	padding: 4px;
+	border: 1px solid var(--fk-attachment-border, #e3e3e6);
+	border-radius: 8px;
+	box-sizing: border-box;
+	background: #fff;
+	box-shadow: 0 6px 20px var(--fk-attachment-shadow, rgba(17, 18, 20, 0.12));
+}
+
+.field-kit__attachments-menu .field-kit__attachments-menu-item {
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 7px 10px;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	box-shadow: none;
+	color: var(--fk-attachment-text, #1f2124);
+	font-size: 13px;
+	line-height: 18px;
+	text-align: start;
+	cursor: pointer;
+}
+
+.field-kit__attachments-menu .field-kit__attachments-menu-item:hover,
+.field-kit__attachments-menu .field-kit__attachments-menu-item:focus {
+	outline: 0;
+	background: var(--fk-attachment-surface, #f6f6f7);
+}
+
+/* One to a row where two would each be too narrow to read. */
+@media (max-width: 600px) {
+
+	.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -66,8 +66,9 @@ use SugarCommerce\Fields\Traits\RepeaterType\Controls;
  */
 /*
  * Not final: FilesType is a repeater whose two columns are already decided,
- * and expressing that as a subclass is what stops it being a second copy of
- * the row, template and reindex logic.
+ * and AttachmentsType one whose rows are tiles; expressing each as a
+ * subclass is what stops it being a second copy of the row, template and
+ * reindex logic.
  */
 class RepeaterType extends AbstractNestedType {
 
@@ -143,9 +144,12 @@ class RepeaterType extends AbstractNestedType {
 		// A one-column row is a single line rather than a card of fields, and
 		// is laid out as one: its controls sit on the line's middle instead
 		// of floating above the input they act on.
-		if ( ! $this->is_table( $field ) && ! $this->labels_rows( $field ) ) {
+		if ( $this->is_single_line( $field ) ) {
 			$wrapper->add_class( 'field-kit__repeater--single' );
 		}
+
+		// A type drawn from a repeater says so in a class of its own.
+		$wrapper->add_class( ...$this->modifiers( $field ) );
 
 		if ( $this->is_table( $field ) ) {
 			$wrapper->add_class( 'field-kit__repeater--table' );
@@ -201,6 +205,30 @@ class RepeaterType extends AbstractNestedType {
 	#[\Override]
 	protected function child_config_extras(): array {
 		return [ 'inline' => true ];
+	}
+
+	/**
+	 * Whether each row is one line: one field, in a card layout.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return bool
+	 */
+	protected function is_single_line( Field $field ): bool {
+		return ! $this->is_table( $field ) && ! $this->labels_rows( $field );
+	}
+
+	/**
+	 * Classes a type built on this one adds to the wrapper.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string[]
+	 */
+	protected function modifiers( Field $field ): array {
+		unset( $field );
+
+		return [];
 	}
 
 	/**

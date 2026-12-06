@@ -26,6 +26,7 @@ import domReady from '@wordpress/dom-ready';
 import Accordion from './fields/accordion';
 import ActionButton from './fields/action-button';
 import Address from './fields/address';
+import Attachments from './fields/attachments';
 import Clipboard from './fields/clipboard';
 import CodeEditor from './fields/code-editor';
 import CodeGenerator from './fields/code-generator';
@@ -96,6 +97,7 @@ Object.assign( kit, {
 	ActionButton,
 	Repeater,
 	Media,
+	Attachments,
 	Gallery,
 	Tags,
 	Money,
