@@ -1319,101 +1319,6 @@ smoke( 'A reveal button shows what has been typed, and says so.', () => {
 } );
 
 /*
- * A count follows what is typed.
- *
- * Rendered by PHP with the saved value's length and then left to the
- * script, which is the half the PHP suite cannot reach. It also has to find
- * its control through the wrapper an affix puts round the input, or every
- * adorned field with a limit has a count that never moves.
- */
-smoke( 'A count follows what is typed.', () => {
-	const control = recorder();
-	const counter = recorder();
-	const listeners = [];
-
-	control.tagName = 'INPUT';
-	control.value = 'hello';
-	control.setAttribute( 'maxlength', '8' );
-	control.addEventListener = ( type, handler ) =>
-		listeners.push( [ type, handler ] );
-	counter.textContent = '5 / 8';
-	counter.previousElementSibling = control;
-
-	modules.Counter.init(
-		Object.assign( makeElement(), {
-			querySelectorAll: ( selector ) =>
-				'[data-counter]' === selector ? [ counter ] : [],
-		} )
-	);
-
-	const bound = listeners.find( ( [ type ] ) => 'input' === type );
-
-	if ( ! bound ) {
-		complain(
-			'  Counter: nothing listens to the control, so the count never moves'
-		);
-
-		return;
-	}
-
-	const update = bound[ 1 ];
-
-	control.value = 'hello wor';
-	update();
-
-	if (
-		'9 / 8' !== counter.textContent ||
-		! counter.classList.contains( 'field-kit__count--over' )
-	) {
-		complain(
-			`  Counter: reads "${ counter.textContent }" for nine of eight, over: ${ counter.classList.contains( 'field-kit__count--over' ) }`
-		);
-	}
-
-	control.value = 'hi';
-	update();
-
-	if (
-		'2 / 8' !== counter.textContent ||
-		counter.classList.contains( 'field-kit__count--over' )
-	) {
-		complain( '  Counter: does not come back under the limit' );
-	}
-
-	// Characters, as PHP counted them, not code units.
-	control.value = '\u{1F600}\u{1F600}';
-	update();
-
-	if ( '2 / 8' !== counter.textContent ) {
-		complain( `  Counter: two emoji read as "${ counter.textContent }"` );
-	}
-
-	// Through the wrapper an affix puts round the input.
-	const wrapped = recorder();
-	const second = recorder();
-	const found = [];
-
-	wrapped.tagName = 'SPAN';
-	wrapped.querySelector = ( selector ) =>
-		'input, textarea' === selector ? control : null;
-	second.previousElementSibling = wrapped;
-	control.addEventListener = ( type ) => found.push( type );
-
-	modules.Counter.init(
-		Object.assign( makeElement(), {
-			querySelectorAll: ( selector ) =>
-				'[data-counter]' === selector ? [ second ] : [],
-		} )
-	);
-
-	if ( ! found.includes( 'input' ) ) {
-		complain(
-			'  Counter: cannot find its control through an affix wrapper'
-		);
-	}
-} );
-
-/*
  * A region follows the country beside it.
  *
  * PHP draws a text input, live, and a select, empty and disabled, because
@@ -2530,15 +2435,16 @@ smoke(
 			'Slug: hyphens alone are no slug'
 		);
 		check(
-			'5 / 200' === modules.Counter.text( 5, 200, 0 ),
+			'5 of 200 characters' === modules.Counter.text( 5, 200, 0 ),
 			'Counter: a hard limit alone'
 		);
 		check(
-			'5 / 60' === modules.Counter.text( 5, 0, 60 ),
+			'5 of 60 characters suggested' === modules.Counter.text( 5, 0, 60 ),
 			'Counter: a soft limit alone'
 		);
 		check(
-			'5 / 60 (up to 160)' === modules.Counter.text( 5, 160, 60 ),
+			'5 of 60 characters suggested, 160 at most' ===
+				modules.Counter.text( 5, 160, 60 ),
 			'Counter: both limits'
 		);
 		check(

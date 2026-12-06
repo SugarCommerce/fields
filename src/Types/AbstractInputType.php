@@ -60,7 +60,11 @@ abstract class AbstractInputType extends AbstractType {
 
 		$this->apply_constraints( $field, $attributes );
 
-		return $this->control( $field, $attributes ) . $this->counter( $field, $value );
+		// The count first: it puts its bar on the input, so the input has to
+		// be drawn after it.
+		$count = $this->counter( $field, $value, $attributes );
+
+		return $this->control( $field, $attributes ) . $count;
 	}
 
 	/**
@@ -68,8 +72,8 @@ abstract class AbstractInputType extends AbstractType {
 	 *
 	 * Separate from render() so a subclass can put something beside the
 	 * input -- a password puts a reveal button there -- without also taking
-	 * in the count that follows. The count belongs under the whole control,
-	 * not between the input and its button.
+	 * in the count's words that follow. They come after the whole control,
+	 * where the script looks for it, not between the input and its button.
 	 *
 	 * An affix is text in the input's own padding, the way the money field
 	 * draws its symbol, and for the same reason: a unit set beside a
@@ -175,30 +179,31 @@ abstract class AbstractInputType extends AbstractType {
 	/**
 	 * A running count of characters, where there is a limit to count against.
 	 *
-	 * Only with a `maxlength`: a count with no limit is a number with nothing
-	 * to compare it to. `counter => false` turns it off on a field that has
-	 * a limit but no use for one -- a postcode is not something anyone runs
-	 * out of room in.
+	 * Only with a `maxlength` or a `soft_limit`: a count with no limit is a
+	 * number with nothing to compare it to. `counter => false` turns it off
+	 * on a field that has a limit but no use for one -- a postcode is not
+	 * something anyone runs out of room in.
 	 *
 	 * Counted from what the input is rendered with rather than the stored
 	 * value, so a password -- which never renders its value -- starts at
 	 * nought and gives nothing away about the length of what is saved.
 	 *
-	 * @param Field  $field The field.
-	 * @param string $value The value as rendered into the input.
+	 * @param Field      $field      The field.
+	 * @param string     $value      The value as rendered into the input.
+	 * @param Attributes $attributes The input's attributes, given the bar.
 	 *
-	 * @return string
+	 * @return string The count's words for assistive technology.
 	 */
-	protected function counter( Field $field, string $value ): string {
+	protected function counter( Field $field, string $value, Attributes $attributes ): string {
 		if ( 'hidden' === $this->input_type() ) {
 			return '';
 		}
 
 		return Markup::counter(
+			$attributes,
 			mb_strlen( $value ),
 			(int) $field->get( 'maxlength', 0 ),
 			(bool) $field->get( 'counter', true ),
-			$this->width_class( $field ),
 			(int) $field->get( 'soft_limit', 0 )
 		);
 	}

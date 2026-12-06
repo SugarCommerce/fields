@@ -94,7 +94,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 		// Changed marks from the guard.
 		check(await page.$$eval(O + ' .field-kit__field--changed', (l) => l.length) >= 4, w + ' guard marks changed fields');
 		await page.type(O + ' #sc_playground_order_note_', 'Happy birthday from all of us at the lab, with love and a very long note indeed that goes on past the soft limit of one hundred and twenty.');
-		check(await page.$eval(O + ' [data-field-key="note"] .field-kit__count', (e) => e.classList.contains('field-kit__count--soft')), w + ' soft limit warns');
+		check(await page.$eval(O + ' [data-field-key="note"] .field-kit__counted', (e) => 'soft' === e.dataset.countState), w + ' soft limit warns');
 		await page.click(O + ' #sc_playground_order_terms_');
 		await page.$eval(O, (f) => { f.noValidate = false; });
 		await page.click(O + ' .sugarcommerce-form__submit');

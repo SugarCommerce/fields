@@ -100,7 +100,7 @@ Sanitising coerces; it does not refuse. `required` and `validate` do the
 refusing on the server: a value that fails is left where it was, every other
 field is saved, and the message is kept for the next render. Options can name
 a preset instead of listing choices. Any single-line input takes a `prefix`
-or a `suffix`, a password can offer a reveal, and a `maxlength` shows a count. A
+or a `suffix`, a password can offer a reveal, and a `maxlength` fills a bar. A
 `region` follows the country beside it, starts again when the country changes,
 and with `'searchable' => true` has a search box over its list. Any select
 can follow another field the same way: `'options_by' => [ 'field' =>
@@ -710,9 +710,16 @@ player small at the start of the line instead, a picture of what the link is
 
 **Character counts** -- every text input and textarea counts against its
 `maxlength`, which is now refused on the server too ("Title can be at most 60
-characters long."), not only stopped by the browser. `soft_limit` is a
-length to aim for: counted against, warned past (`5 / 60 (up to 160)` with
-both), never refused.
+characters long."), not only stopped by the browser. The count is a thin bar
+along the control's bottom edge, filled to the share of the limit typed: the
+admin colour scheme's (`--fk-count-color`), a warning near the limit
+(`--fk-count-warning`, from 85%) and the error colour at it
+(`--fk-count-error`). No number is shown and nothing sits between the control
+and its description; a visually hidden live region the control is described
+by says "12 of 40 characters" (and "Limit reached.") once typing pauses.
+`soft_limit` is a length to aim for: the bar fills towards it and warns past
+it ("5 of 60 characters suggested, 160 at most" with both), never refused.
+`'counter' => false` turns it off.
 
 ```php
 'meta_description' => [ 'type' => 'textarea', 'label' => __( 'Meta description', 'my-plugin' ), 'soft_limit' => 155, 'maxlength' => 320 ],

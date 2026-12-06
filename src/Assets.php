@@ -292,8 +292,15 @@ final class Assets {
 				'changed'          => __( 'Changed', 'sugarcommerce' ),
 				'requiredWord'     => __( '(required)', 'sugarcommerce' ),
 				'leaveChanges'     => __( 'You have changes that have not been saved. Leave anyway?', 'sugarcommerce' ),
+				/* translators: 1: characters typed, 2: the most allowed */
+				'countOf'          => __( '%1$d of %2$d characters', 'sugarcommerce' ),
+				/* translators: 1: characters typed, 2: the length to aim for */
+				'countSuggested'   => __( '%1$d of %2$d characters suggested', 'sugarcommerce' ),
 				/* translators: 1: characters typed, 2: the length to aim for, 3: the most allowed */
-				'countUpTo'        => __( '%1$d / %2$d (up to %3$d)', 'sugarcommerce' ),
+				'countUpTo'        => __( '%1$d of %2$d characters suggested, %3$d at most', 'sugarcommerce' ),
+				'countOver'        => __( 'Over the limit.', 'sugarcommerce' ),
+				'countFull'        => __( 'Limit reached.', 'sugarcommerce' ),
+				'countSoft'        => __( 'Longer than suggested.', 'sugarcommerce' ),
 				'slugChecking'     => __( 'Checking…', 'sugarcommerce' ),
 				'slugFree'         => __( 'Available.', 'sugarcommerce' ),
 				'finding'          => __( 'Finding…', 'sugarcommerce' ),

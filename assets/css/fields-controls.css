@@ -379,12 +379,77 @@
 }
 
 /* -----------------------------------------------------------------------
- * A count past its soft limit: a warning, not a refusal.
+ * A count: a bar along the bottom edge of the control, as wide as the share
+ * of the limit that is typed.
+ *
+ * Painted as the control's own background rather than drawn as an element
+ * of its own: it takes no room, so the description sits straight under the
+ * control, and it is as wide as the control wherever and however wide the
+ * control is drawn. Inside the border and clipped to its corners. On a
+ * textarea the background stays where it is while the text scrolls, so the
+ * bar stays on the bottom edge.
+ *
+ * Markup::counter() sets --field-kit-fill (0 to 1) and data-count-state;
+ * the script moves both as somebody types. Nothing is drawn at nought. The
+ * words are in a visually hidden live region beside the control.
+ *
+ * Colours are custom properties: --fk-count-color for the fill (the admin
+ * colour scheme's, or a form's accent), --fk-count-warning near the limit
+ * and past a length to aim for, --fk-count-error at the limit.
  * -------------------------------------------------------------------- */
 
-.field-kit__count--soft {
-	color: #996800;
-	font-weight: 600;
+:is(input, textarea).field-kit__counted {
+	--fk-count-tint: var(--fk-count-color, var(--fk-accent, var(--wp-admin-theme-color, #2271b1)));
+	background-image: linear-gradient(to right, color-mix(in srgb, var(--fk-count-tint) 25%, transparent), var(--fk-count-tint));
+	background-repeat: no-repeat;
+	background-clip: padding-box;
+	background-origin: padding-box;
+	background-position: left bottom;
+	background-size: calc(var(--field-kit-fill, 0) * 100%) 2px;
+}
+
+:is(input, textarea).field-kit__counted:dir(rtl) {
+	background-image: linear-gradient(to left, color-mix(in srgb, var(--fk-count-tint) 25%, transparent), var(--fk-count-tint));
+	background-position: right bottom;
+}
+
+:is(input, textarea).field-kit__counted:is([data-count-state="near"], [data-count-state="soft"]) {
+	--fk-count-tint: var(--fk-count-warning, #dba617);
+}
+
+:is(input, textarea).field-kit__counted:is([data-count-state="full"], [data-count-state="over"]) {
+	--fk-count-tint: var(--fk-count-error, var(--fk-error, #d63638));
+}
+
+/* The class twice: a settings card, a panel or a theme states a transition
+   for every input, more specifically than this, and the fill's went with
+   it. Theirs are restated here. */
+@media (prefers-reduced-motion: no-preference) {
+	:is(input, textarea).field-kit__counted.field-kit__counted {
+		transition: border-color .12s, box-shadow .12s, background-size .18s ease-out;
+	}
+}
+
+/* Forced colours drop a gradient, so the bar is a plain one in the
+   system's own colours, which the control is restated in so nothing else
+   about it changes. */
+@media (forced-colors: active) {
+	:is(input, textarea).field-kit__counted {
+		--fk-count-tint: Highlight;
+		forced-color-adjust: none;
+		border-color: CanvasText;
+		background-color: Field;
+		background-image: linear-gradient(var(--fk-count-tint), var(--fk-count-tint));
+		color: FieldText;
+	}
+
+	:is(input, textarea).field-kit__counted:is([data-count-state="full"], [data-count-state="over"]) {
+		--fk-count-tint: CanvasText;
+	}
+
+	:is(input, textarea).field-kit__counted::placeholder {
+		color: GrayText;
+	}
 }
 
 /* -----------------------------------------------------------------------

@@ -48,18 +48,21 @@ class TextareaType extends AbstractType {
 		// A count against the limit, where there is one. A textarea is the
 		// control most likely to have a limit worth watching -- a meta
 		// description, an excerpt -- and the one where a person is furthest
-		// from the end of what they have typed.
+		// from the end of what they have typed. Its bar is on the textarea,
+		// so it is worked out before the textarea is drawn.
+		$count = Markup::counter(
+			$attributes,
+			mb_strlen( $value ),
+			(int) $field->get( 'maxlength', 0 ),
+			(bool) $field->get( 'counter', true ),
+			(int) $field->get( 'soft_limit', 0 )
+		);
+
 		return sprintf(
 			'<textarea%s>%s</textarea>',
 			$attributes->render(),
 			esc_textarea( $value )
-		) . Markup::counter(
-			mb_strlen( $value ),
-			(int) $field->get( 'maxlength', 0 ),
-			(bool) $field->get( 'counter', true ),
-			'large-text',
-			(int) $field->get( 'soft_limit', 0 )
-		);
+		) . $count;
 	}
 
 	/**

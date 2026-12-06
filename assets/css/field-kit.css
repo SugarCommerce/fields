@@ -4150,49 +4150,6 @@ body.term-php .field-kit__accordion {
 	background: #f0f6fc;
 }
 
-/* -----------------------------------------------------------------------
- * Character count
- * -------------------------------------------------------------------- */
-
-/* Under the control, at its end -- which is why it borrows the control's
-   own width class: core's regular-text is 25em wherever it is written, so
-   the count is as wide as the input and its number sits under the input's
-   end rather than at the far edge of a settings-page cell. The field's
-   own .description rule supplies the spacing. */
-.field-kit__count {
-	display: block;
-	color: #646970;
-	font-size: 12px;
-	text-align: end;
-	font-variant-numeric: tabular-nums;
-}
-
-/* Where the control is given the whole line -- a repeater row, a card --
-   the count is as well, or its number stops under the middle of the box
-   it is counting: the borrowed width class is still core's 25em. Closer
-   to the box than a description is, since it is part of the control. */
-.field-kit__repeater-fields .field-kit__field > .field-kit__count,
-.field-kit__settings-card-fields > .field-kit__field > .field-kit__count {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: none;
-	margin-top: 4px;
-	line-height: 1.3;
-}
-
-/* Core scopes large-text to the input and the textarea, so on a span the
-   class does nothing until it is restated. */
-.field-kit__count.large-text {
-	width: 99%;
-}
-
-/* A value saved before the limit was lowered. The browser stops anyone
-   typing past a maxlength; it does not truncate what was there. */
-.field-kit__count--over {
-	color: #d63638;
-	font-weight: 600;
-}
-
 /* A region is drawn twice -- a text input for a country whose subdivisions
    are not on file and a select for one whose are -- and only the script
    knows which. The wrapper sits inline like the select it stands in for,
@@ -5664,7 +5621,14 @@ a.field-kit__settings-title-section:focus {
 	font-size: 14px;
 	line-height: 1.5;
 	color: var(--fk-card-text);
-	transition: border-color 0.12s, box-shadow 0.12s;
+	/* background-size is a character count's bar (fields-controls.css). */
+	transition: border-color 0.12s, box-shadow 0.12s, background-size 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.field-kit__settings--modern .field-kit__field :is(input, textarea).field-kit__counted {
+		transition: none;
+	}
 }
 
 .field-kit__settings--modern .field-kit__field select {

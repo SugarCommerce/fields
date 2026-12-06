@@ -394,22 +394,8 @@
 }
 
 /* -----------------------------------------------------------------------
- * A count, a range, a searchable list, chips
+ * A range, a searchable list, chips
  * -------------------------------------------------------------------- */
-
-:where(.sugarcommerce-form) :where(.field-kit__count) {
-	display: block;
-	margin-top: .25rem;
-	color: var(--fk-muted);
-	font-size: .8125em;
-	text-align: end;
-	font-variant-numeric: tabular-nums;
-}
-
-:where(.sugarcommerce-form) :where(.field-kit__count--over) {
-	color: var(--fk-error);
-	font-weight: 600;
-}
 
 :where(.sugarcommerce-form) :where(input[type="range"]) {
 	width: 100%;
