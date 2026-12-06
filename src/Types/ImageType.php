@@ -13,6 +13,7 @@ use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Contracts\Companions;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
+use SugarCommerce\Text\Text;
 
 /**
  * A single image from the media library.
@@ -218,7 +219,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 			$label = (string) ( $size['label'] ?? '' );
 
 			$sizes[ $name ] = [
-				'label'  => '' !== $label ? $label : ucfirst( str_replace( [ '_', '-' ], ' ', $name ) ),
+				'label'  => '' !== $label ? $label : Text::humanize( (string) $name ),
 				'height' => $height,
 			];
 		}

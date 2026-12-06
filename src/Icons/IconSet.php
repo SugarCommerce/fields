@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Icons;
 
 use SugarCommerce\Security\Svg;
+use SugarCommerce\Text\Text;
 
 /**
  * Class IconSet
@@ -363,7 +364,7 @@ final class IconSet {
 			return $this->labels[ $name ];
 		}
 
-		return ucfirst( trim( str_replace( [ '-', '_' ], ' ', $name ) ) );
+		return Text::humanize( $name );
 	}
 
 	/**
