@@ -1478,7 +1478,11 @@ cross, each with its word for screen readers), a short label in bold, the
 detail beside it, and `code` (an address, a command) in code with a Copy
 button -- in a block tinted by the worst row, from `result['rows']` on load
 and `data.rows` after. The button, its spinner and the note run along the
-foot, and the block is dimmed while it asks. Any field's
+foot, and the block is dimmed while it asks. A check's `html` (in `result`
+on load, `data.html` after) goes under the rows -- the rules to paste, a
+button that applies a fix -- and each answer replaces it, one without any
+clearing it. A button in it with `data-endpoint` and `data-action` runs
+like any action button, and its answer lands in the same check. Any field's
 `description` may be a closure, asked when the field is drawn -- for a line
 read from what the screen itself stores ("Checked 5 minutes ago").
 * `wpflyout:dirty` -- listened for natively on the document. The flyouts

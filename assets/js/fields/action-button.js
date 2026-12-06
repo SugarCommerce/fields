@@ -356,14 +356,17 @@ const ActionButton = {
 
 		// A handler may hand back markup to show — an email preview, for
 		// instance — which goes in a region of its own rather than into
-		// the live region, where it would be read out in full.
-		if ( result.data && result.data.html ) {
-			const preview = wrap.querySelector( '.field-kit__action-preview' );
+		// the live region, where it would be read out in full. A check's
+		// is about the answer it came with, so a new answer without any
+		// takes the old away.
+		const preview = wrap.querySelector( '.field-kit__action-preview' );
 
-			if ( preview ) {
-				preview.innerHTML = result.data.html;
-				preview.hidden = false;
-			}
+		if ( preview && result.data && result.data.html ) {
+			preview.innerHTML = result.data.html;
+			preview.hidden = false;
+		} else if ( preview && check ) {
+			preview.replaceChildren();
+			preview.hidden = true;
 		}
 
 		// Or the new state of the field it acted on, which is what a

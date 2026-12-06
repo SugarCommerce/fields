@@ -167,6 +167,59 @@ describe( 'rows', () => {
 	} );
 } );
 
+describe( 'html', () => {
+	test( 'a check shows its markup, runs a button in it, and loses it with the next answer', async () => {
+		asked.mockResolvedValueOnce( {
+			success: true,
+			message: 'Set up.',
+			data: {
+				rows: [
+					{ tone: 'success', label: 'Uploads', detail: 'Allowed.' },
+				],
+				html: '<p class="still">Still here</p>',
+			},
+		} );
+		asked.mockResolvedValueOnce( {
+			success: true,
+			message: 'Fine.',
+			data: {
+				rows: [ { tone: 'success', label: 'All', detail: 'Fine.' } ],
+			},
+		} );
+
+		document.body.innerHTML =
+			'<div class="field-kit__field"><div class="field-kit__action-wrap field-kit__check field-kit__check--warning">' +
+			'<div class="field-kit__action-status field-kit__check-result" aria-live="polite"><ul><li>Old</li></ul></div>' +
+			'<div class="field-kit__check-foot"><button type="button" class="run" data-endpoint="https://a.test/x" data-action="check">Check</button>' +
+			'<span class="spinner"></span><span class="field-kit__action-note" hidden></span></div>' +
+			'<div class="field-kit__action-preview"><button type="button" class="fix" data-endpoint="https://a.test/x" data-action="fix">Fix it</button></div></div></div>';
+
+		modules.ActionButton.init( document.body );
+		await tick();
+
+		const check = document.querySelector( '.field-kit__check' );
+		const preview = check.querySelector( '.field-kit__action-preview' );
+
+		document.querySelector( '.fix' ).click();
+		await tick();
+
+		expect( asked ).toHaveBeenCalledTimes( 1 );
+		expect( JSON.parse( asked.mock.calls[ 0 ][ 0 ].body ).action ).toBe(
+			'fix'
+		);
+		expect( check.textContent ).toContain( 'Allowed.' );
+		expect( preview.hidden ).toBe( false );
+		expect( preview.innerHTML ).toBe( '<p class="still">Still here</p>' );
+
+		document.querySelector( '.run' ).click();
+		await tick();
+
+		expect( check.textContent ).toContain( 'Fine.' );
+		expect( preview.hidden ).toBe( true );
+		expect( preview.innerHTML ).toBe( '' );
+	} );
+} );
+
 describe( 'unsaved', () => {
 	test( 'says it instead of asking, until the card is put back', async () => {
 		asked.mockResolvedValue( {

@@ -34,7 +34,9 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * (CheckRows) in a block tinted by the worst of them, from `result` on
  * load and a handler's `data.rows` after, with the button, its spinner
  * and the note ("Checked 5 minutes ago") along the foot; the block is
- * dimmed while it asks.
+ * dimmed while it asks. A check's `html` -- in `result`, or a handler's
+ * `data.html` -- is shown under the rows (what to paste, a button for the
+ * fix), and each answer replaces it: one without any clears it.
  */
 final class ActionButtonType extends AbstractType implements AdminOnly {
 
@@ -105,7 +107,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 *
 	 * @param Attributes                                                                                   $attributes The button's.
 	 * @param string                                                                                       $label      Its words.
-	 * @param array{message: string, tone: string, note: string, rows: array<int, array<string, string>>} $result     What it said last.
+	 * @param array{message: string, tone: string, note: string, rows: array<int, array<string, string>>, html: string} $result     What it said last.
 	 *
 	 * @return string
 	 */
@@ -118,13 +120,15 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 			'<div class="field-kit__action-status field-kit__check-result" aria-live="polite">%2$s</div>' .
 			'<div class="field-kit__check-foot"><button%3$s>%4$s</button><span class="spinner field-kit__action-spinner"></span>' .
 			'<span class="field-kit__action-note"%5$s>%6$s</span></div>' .
-			'<div class="field-kit__action-preview" hidden></div></div>',
+			'<div class="field-kit__action-preview"%7$s>%8$s</div></div>',
 			'' === $worst ? '' : ' field-kit__check--' . $worst,
 			CheckRows::render( $rows ),
 			$attributes->render(),
 			esc_html( $label ),
 			'' === $result['note'] ? ' hidden' : '',
-			esc_html( $result['note'] )
+			esc_html( $result['note'] ),
+			'' === $result['html'] ? ' hidden' : '',
+			$result['html']
 		);
 	}
 
@@ -132,12 +136,13 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * What the button said last time, to show until it is pressed again:
 	 * `result`, an array of `message`, `tone` (success, warning or error)
 	 * and `note` (a quiet line under it: "Checked 5 minutes ago"), and for
-	 * a button with `'report' => 'rows'`, `rows` (CheckRows); or a closure
-	 * returning one, asked when the button is drawn.
+	 * a button with `'report' => 'rows'`, `rows` (CheckRows) and `html`
+	 * (markup under them, through wp_kses_post()); or a closure returning
+	 * one, asked when the button is drawn.
 	 *
 	 * @param mixed $result The field's `result`.
 	 *
-	 * @return array{message: string, tone: string, note: string, rows: array<int, array{tone: string, label: string, detail: string, code: string}>}
+	 * @return array{message: string, tone: string, note: string, rows: array<int, array{tone: string, label: string, detail: string, code: string}>, html: string}
 	 */
 	private static function result( mixed $result ): array {
 		if ( $result instanceof \Closure ) {
@@ -152,6 +157,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 			'tone'    => in_array( $tone, [ 'success', 'warning', 'error' ], true ) ? $tone : 'success',
 			'note'    => is_scalar( $result['note'] ?? null ) ? (string) $result['note'] : '',
 			'rows'    => CheckRows::clean( $result['rows'] ?? [] ),
+			'html'    => is_string( $result['html'] ?? null ) ? wp_kses_post( $result['html'] ) : '',
 		];
 	}
 

@@ -127,6 +127,44 @@ final class CheckButtonTest extends TestCase {
 	}
 
 	/**
+	 * A check's markup is drawn under its rows, filtered, and its region is
+	 * hidden when there is none.
+	 */
+	public function test_a_check_draws_its_html_under_the_rows(): void {
+		$draw = static fn( array $result ): string => ( new Renderer() )->render(
+			new Field(
+				'check',
+				( new Registry() )->get( 'action_button' ),
+				[
+					'label'  => 'Check',
+					'action' => 'check',
+					'report' => 'rows',
+					'result' => $result,
+				]
+			)
+		);
+
+		$html = $draw(
+			[
+				'rows' => [
+					[
+						'tone'   => 'warning',
+						'label'  => 'Uploads',
+						'detail' => 'Not allowed.',
+					],
+				],
+				'html' => '<pre>[ rules ]</pre><button type="button" data-endpoint="https://a.test/x" data-action="fix">Fix it</button><script>alert(1)</script>',
+			]
+		);
+
+		// Through wp_kses_post() (stubbed here as strip_tags(); WordPress's
+		// keeps the button and its data attributes).
+		$this->assertMatchesRegularExpression( '#<div class="field-kit__action-preview">[^<]*\[ rules \]#', $html );
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertStringContainsString( '<div class="field-kit__action-preview" hidden></div>', $draw( [ 'rows' => [] ] ) );
+	}
+
+	/**
 	 * A closure is asked when the field is drawn, and not before.
 	 */
 	public function test_a_description_can_be_asked_when_drawn(): void {
