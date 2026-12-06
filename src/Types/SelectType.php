@@ -59,7 +59,7 @@ class SelectType extends AbstractType {
 
 		if ( is_array( $by ) && '' !== (string) ( $by['field'] ?? '' ) ) {
 			$attributes->set( 'data-options-by', (string) $by['field'] );
-			$attributes->set( 'data-options', (string) wp_json_encode( (object) array_map( static fn( $list ): object => (object) (array) $list, (array) ( $by['options'] ?? [] ) ) ) );
+			$attributes->set( 'data-options', (string) wp_json_encode( (object) array_map( static fn( $choices ): object => (object) (array) $choices, (array) ( $by['options'] ?? [] ) ) ) );
 		}
 
 		return sprintf(
