@@ -1080,7 +1080,7 @@ dragging or the arrow keys, removed with undo -- and are stored as
 	'protocols'     => [ 's3' ],           // and an s3://bucket/key
 	'upload_params' => [ 'my_private' => 1 ],
 	'describe'      => fn( string $path ): array => [ 'meta' => my_size( $path ) ], // name, kind, source, meta, picture
-	'below'         => fn( string $path ): string => my_note( $path ), // inside the tile, under it
+	'below'         => fn( string $path, $field, array $about ): string => my_note( $path ), // inside the tile; $about is describe's answer
 	'sanitize_path' => 'my_sanitize_path',
 	'strings'       => [ 'placeholder' => 'https://… or s3://bucket/key' ],
 ],

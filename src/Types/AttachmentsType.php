@@ -54,9 +54,11 @@ use SugarCommerce\Fields\Icons\Icons;
  * - `describe` -- `( string $path, Field $field ): array` with any of
  *   `name`, `kind`, `source`, `meta` and `picture` (a URL), for a file the
  *   plugin knows more about than its path says.
- * - `below` -- `( string $path, Field $field ): string`, markup a plugin
- *   puts inside a tile, under its body: a note, a box of its own. Also
- *   called with '' for the template a new row is cloned from.
+ * - `below` -- `( string $path, Field $field, array $about ): string`,
+ *   markup a plugin puts inside a tile, under its body: a note, a box of
+ *   its own. `$about` is what `describe` said, any key of the plugin's own
+ *   included, so a file looked up once is not looked up again. Also called
+ *   with '' for the template a new row is cloned from.
  * - `sanitize_path` -- `( mixed $value ): string`, a path as it may be
  *   stored; '' drops the row.
  * - `strings` -- the words the script says, over the defaults.
@@ -239,7 +241,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 		$about  = self::describe( $field, $path );
 		$parts  = self::split_name( $about['name'] );
 		$below  = $field->get( 'below' );
-		$extras = is_callable( $below ) ? (string) $below( $path, $field ) : '';
+		$extras = is_callable( $below ) ? (string) $below( $path, $field, $about ) : '';
 
 		return sprintf(
 			'<div class="field-kit__attachment" data-kind="%1$s" data-source="%2$s" data-name="%3$s">%4$s' .
@@ -270,7 +272,8 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field  $field The list.
 	 * @param string $path  The path.
 	 *
-	 * @return array{name: string, kind: string, source: string, meta: string, picture: string}
+	 * @return array{name: string, kind: string, source: string, meta: string, picture: string} And
+	 *         any other key the plugin's answer had, for its `below`.
 	 */
 	public static function describe( Field $field, string $path ): array {
 		if ( '' === $path ) {
@@ -298,7 +301,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			// out, where the file is kept is the next best thing to say.
 			'meta'    => (string) ( $given['meta'] ?? '' ) ?: ( $labels[ $source ] ?? '' ),
 			'picture' => (string) ( $given['picture'] ?? '' ),
-		];
+		] + $given;
 	}
 
 	/**

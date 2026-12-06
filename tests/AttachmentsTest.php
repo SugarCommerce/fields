@@ -155,14 +155,15 @@ final class AttachmentsTest extends TestCase {
 				'describe' => static fn( string $path ): array => [
 					'meta'    => '245 MB',
 					'picture' => 'https://shop.test/cover.jpg',
+					'row'     => 7,
 				],
-				'below'    => static fn( string $path ): string => '<p class="mine">' . ( '' === $path ? 'blank' : $path ) . '</p>',
+				'below'    => static fn( string $path, Field $field, array $about ): string => '<p class="mine">' . ( '' === $path ? 'blank' : $path . ' #' . $about['row'] ) . '</p>',
 			]
 		);
 
 		$this->assertStringContainsString( '<span class="field-kit__attachment-meta">245 MB</span>', $html );
 		$this->assertStringContainsString( '<span class="field-kit__attachment-icon"><img src="https://shop.test/cover.jpg" alt="" loading="lazy" /></span>', $html );
-		$this->assertStringContainsString( '<p class="mine">packs/kit.zip</p></div>', $html );
+		$this->assertStringContainsString( '<p class="mine">packs/kit.zip #7</p></div>', $html );
 
 		// The template has it too, so a new row does.
 		$this->assertStringContainsString( '<p class="mine">blank</p>', $html );
