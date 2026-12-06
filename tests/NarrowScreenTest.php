@@ -98,6 +98,15 @@ final class NarrowScreenTest extends TestCase {
 		}
 
 		$this->assertTrue( $cards, 'The card grid no longer counts its own columns; revisit this test.' );
+
+		// Nor from a cap set on it in a rule of its own.
+		preg_match_all( '/([^{}]*\.field-kit__cards(?![\w-])[^{}]*)\{([^{}]*)\}/', $this->css(), $caps, PREG_SET_ORDER );
+
+		foreach ( $caps as [ , $selector, $body ] ) {
+			if ( preg_match( '/(?:^|;|\s)max-(?:width|inline-size)\s*:\s*([^;]+)/', $body, $cap ) ) {
+				$this->assertStringContainsString( '%', $cap[1], trim( $selector ) . ' caps the card grid at a fixed width.' );
+			}
+		}
 	}
 
 	/**

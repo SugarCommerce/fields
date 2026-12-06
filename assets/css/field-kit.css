@@ -951,14 +951,20 @@ li.field-kit__repeater-row {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 	gap: .75rem;
+}
 
-	/* Not a bare 45rem. auto-fit counts its columns from a definite max-width
-	   when the width itself is not known yet, which is exactly the question a
-	   table cell asks while it sizes itself: 45rem said three cards, three
-	   cards are 564px of min-content, and the post and profile tables grew to
-	   that on a 390px screen. With a percentage in the cap the browser has no
-	   number to count from while it measures, settles on one card, and lays
-	   out as many as fit once the cell has a width. */
+/* Capped in a form table's cell, where a row of cards beside its label is
+   as wide as anybody reads; a settings card or a panel is the grid's room,
+   and the cards take all of it.
+
+   Not a bare 45rem. auto-fit counts its columns from a definite max-width
+   when the width itself is not known yet, which is exactly the question a
+   table cell asks while it sizes itself: 45rem said three cards, three
+   cards are 564px of min-content, and the post and profile tables grew to
+   that on a 390px screen. With a percentage in the cap the browser has no
+   number to count from while it measures, settles on one card, and lays
+   out as many as fit once the cell has a width. */
+.form-table .field-kit__cards {
 	max-width: min(45rem, 100%);
 }
 
