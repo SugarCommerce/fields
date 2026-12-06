@@ -62,6 +62,8 @@ final class Glyphs {
 		'success'   => 'heroicons-outline:check-circle',
 		'warning'   => 'heroicons-outline:exclamation-triangle',
 		'error'     => 'heroicons-outline:x-circle',
+		// A fact a facts field calls out (and the three above).
+		'info'      => 'heroicons-outline:information-circle',
 	];
 
 	/**

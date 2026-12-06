@@ -6791,3 +6791,226 @@ button.field-kit__attachment-body:focus-visible {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* -----------------------------------------------------------------------
+ * Facts
+ *
+ * How something works, to scan: small headings over rows of an icon, a
+ * short title in bold and one sentence beside it. Two columns where the
+ * card is wide enough for the titles to line up, one under the other
+ * where it is not. A callout is tinted in core's notice colours; chips are
+ * the short lists, folded behind "Show all" when long.
+ * -------------------------------------------------------------------- */
+
+.field-kit__facts {
+	container-type: inline-size;
+	display: grid;
+	gap: 22px;
+}
+
+.field-kit__facts-section {
+	margin: 0;
+}
+
+.field-kit__facts .field-kit__facts-heading {
+	margin: 0 0 10px;
+	padding: 0;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--fk-card-muted, #6d7175);
+}
+
+.field-kit__facts-rows {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.field-kit__fact {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	gap: 10px;
+	align-items: start;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--fk-card-text, #1f2124);
+}
+
+.field-kit__fact--plain {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.field-kit__fact-icon {
+	display: inline-flex;
+	padding-top: 1px;
+	color: var(--fk-card-muted, #6d7175);
+}
+
+.field-kit__fact-icon .sugarcommerce-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.field-kit__fact-body {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.field-kit__fact-title {
+	font-weight: 600;
+}
+
+.field-kit__facts .field-kit__fact-text {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+	color: #50575e;
+	overflow-wrap: anywhere;
+}
+
+.field-kit__fact-link {
+	white-space: nowrap;
+}
+
+/* Wide enough: the titles in a column of their own, so the eye runs down
+   them and reads across only where it wants to. */
+@container (min-width: 560px) {
+
+	.field-kit__fact:not(.field-kit__fact--callout) .field-kit__fact-body {
+		grid-template-columns: 168px minmax(0, 1fr);
+		column-gap: 16px;
+	}
+
+	.field-kit__fact:not(.field-kit__fact--callout) .field-kit__fact-body > :not(.field-kit__fact-title) {
+		grid-column: 2;
+	}
+
+	.field-kit__fact:not(.field-kit__fact--callout) .field-kit__fact-body:not(:has(> .field-kit__fact-title)) > * {
+		grid-column: 1 / -1;
+	}
+}
+
+.field-kit__fact--callout {
+	padding: 10px 12px;
+	border: 1px solid #dcdcde;
+	border-left-width: 3px;
+	border-radius: 4px;
+}
+
+.field-kit__fact--info {
+	border-left-color: #72aee6;
+	background: #f0f6fc;
+}
+
+.field-kit__fact--info .field-kit__fact-icon {
+	color: #2271b1;
+}
+
+.field-kit__fact--success {
+	border-left-color: #00a32a;
+	background: #f6fbf7;
+}
+
+.field-kit__fact--success .field-kit__fact-icon {
+	color: #00a32a;
+}
+
+.field-kit__fact--warning {
+	border-left-color: #dba617;
+	background: #fefcf3;
+}
+
+.field-kit__fact--warning .field-kit__fact-icon {
+	color: #bd8600;
+}
+
+.field-kit__fact--error {
+	border-left-color: #d63638;
+	background: #fdf6f6;
+}
+
+.field-kit__fact--error .field-kit__fact-icon {
+	color: #d63638;
+}
+
+.field-kit__fact--callout .field-kit__fact-text {
+	color: var(--fk-card-text, #1f2124);
+}
+
+.field-kit__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.field-kit__fact-body > .field-kit__chips:first-child {
+	margin-top: 0;
+}
+
+.field-kit__chip {
+	margin: 0;
+	padding: 1px 9px;
+	border: 1px solid #e0e0e3;
+	border-radius: 999px;
+	background: #f6f7f7;
+	font-size: 12px;
+	line-height: 20px;
+	color: #3c434a;
+	white-space: nowrap;
+}
+
+.field-kit__facts-fold {
+	margin: 2px 0 0;
+}
+
+.field-kit__facts-fold > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--wp-admin-theme-color, #2271b1);
+	cursor: pointer;
+	list-style: none;
+}
+
+.field-kit__facts-fold > summary::-webkit-details-marker {
+	display: none;
+}
+
+.field-kit__facts-fold > summary::after {
+	content: "";
+	width: 6px;
+	height: 6px;
+	margin-top: -3px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(45deg);
+}
+
+.field-kit__facts-fold[open] > summary::after {
+	margin-top: 3px;
+	transform: rotate(-135deg);
+}
+
+.field-kit__facts-fold > summary:hover {
+	text-decoration: underline;
+}
+
+.field-kit__facts-fold > summary:focus-visible {
+	outline: var(--wp-admin-border-width-focus, 2px) solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.field-kit__facts-fold[open] > .field-kit__chips {
+	margin-top: 8px;
+}

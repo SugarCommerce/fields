@@ -89,7 +89,7 @@ Compound
 : `group` `repeater` `flexible` `list` `key_value` `sortable` `amount_type` `money`
 
 Layout and display
-: `heading` `separator` `message` `html` `clipboard` `custom` `tab` `accordion` `icon`
+: `heading` `separator` `message` `html` `facts` `clipboard` `custom` `tab` `accordion` `icon`
 
 Purpose-built
 : `license` `email_editor` `action_button`
@@ -860,6 +860,56 @@ what it holds while it is hidden.
 
 ```php
 'to' => [ 'kind' => 'site', 'label' => __( 'To you', 'my-plugin' ), 'field' => 'recipient', 'address' => __( 'To %s', 'my-plugin' ) ],
+```
+
+## Facts
+
+**`facts`** -- how something works, as short facts to scan instead of
+paragraphs to read: "How Mollie works here" on a payment gateway's settings
+page. It draws and stores nothing. `sections` is a list, or a Closure or a
+method that returns one when the field is drawn (so a live answer -- the
+payment methods an account has on -- is asked only on the page that shows
+it). Each section is a small `title` over its `rows`; a row is
+
+- `icon` -- a `set:name` value (Heroicons, or a set of yours)
+- `title` -- a few words in bold; beside the text where the card is wide,
+  above it where it is not
+- `text` -- one plain sentence
+- `link` -- `url`, `label`, and `external` for a new tab; only `http`,
+  `https` or a relative address
+- `chips` -- a short list (methods, currencies) drawn as pills, folded
+  behind a disclosure when `fold` is `true` ("Show all") or the words to
+  show
+- `tone` -- `info`, `success`, `warning` or `error`: a callout, tinted in
+  core's notice colours, for something to act on; with no `icon` it takes
+  the tone's own
+
+Every word is text and is escaped; no markup goes in. A row with nothing to
+say, and a section with no rows, are left out.
+
+```php
+'how_it_works' => [
+	'type'     => 'facts',
+	'label'    => __( 'How it works', 'my-plugin' ),
+	'sections' => fn(): array => [
+		[
+			'title' => __( 'Payment methods', 'my-plugin' ),
+			'rows'  => [
+				[ 'icon' => 'heroicons-outline:credit-card', 'title' => __( 'On offer', 'my-plugin' ), 'chips' => [ 'Card', 'PayPal' ] ],
+				[
+					'tone'  => 'warning',
+					'title' => __( 'Subscriptions are off', 'my-plugin' ),
+					'text'  => __( 'Switch on card payments to offer them.', 'my-plugin' ),
+					'link'  => [ 'url' => 'https://example.com/dashboard', 'label' => __( 'Open dashboard', 'my-plugin' ), 'external' => true ],
+				],
+			],
+		],
+		[
+			'title' => __( 'Currencies', 'my-plugin' ),
+			'rows'  => [ [ 'title' => __( '3 currencies', 'my-plugin' ), 'chips' => [ 'EUR', 'GBP', 'USD' ], 'fold' => true ] ],
+		],
+	],
+],
 ```
 
 ## Flexible content

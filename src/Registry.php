@@ -119,6 +119,7 @@ final class Registry {
 		'accordion'       => Types\AccordionType::class,
 		'message'         => Types\MessageType::class,
 		'html'            => Types\HtmlType::class,
+		'facts'           => Types\FactsType::class,
 	];
 
 	/**
