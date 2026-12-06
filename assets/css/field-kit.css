@@ -2593,6 +2593,16 @@ select.field-kit__select[multiple] {
 	background: #fff;
 }
 
+/* A check's markup sits in its tinted block, under the foot: no box of
+   its own inside the block's, which would be a frame within a frame. */
+.field-kit__check .field-kit__action-preview {
+	margin-top: 12px;
+	padding: 12px 0 0;
+	border: 0;
+	border-top: 1px solid rgba( 0, 0, 0, .08 );
+	background: none;
+}
+
 /* An icon inside a button.
 
    Core has no rule for this, which is why every library that puts one there
