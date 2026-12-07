@@ -915,6 +915,18 @@ dot and a word beside the label, so a set not on screen still says how it
 stands; `description` is a line atop its panel. An accordion marker takes
 `open` and `endpoint`.
 
+Among a card repeater's fields, one `accordion` marker is enough: it folds
+the fields after it (up to an `endpoint`) behind a heading in each row --
+the optional fields most rows never need. The fold starts closed unless it
+is marked `open` or something in it is filled in, and lays its fields out
+as the row does.
+
+```php
+'wires'   => [ 'type' => 'accordion', 'label' => 'International wires (optional)' ],
+'wire'    => [ 'type' => 'text', 'label' => 'Wire routing number', 'width' => 'half' ],
+'address' => [ 'type' => 'textarea', 'label' => 'Bank address' ],
+```
+
 ## Facts
 
 **`facts`** -- how something works, as short facts to scan instead of

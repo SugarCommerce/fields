@@ -3975,6 +3975,80 @@ body.term-php .field-kit__accordion {
 	flex: 0 1 calc( 25% - .5625rem );
 }
 
+/* A fold in a row: the optional fields most rows never need, behind a
+   quiet heading -- core's accordion, without its frame, so it reads as
+   part of the card rather than a box dropped in it. The panel lays its
+   fields out as the row does, halves and all. */
+.field-kit__repeater-fields > .field-kit__repeater-fold {
+	flex: 1 1 100%;
+	width: 100%;
+	margin: 0;
+	border: 0;
+	border-top: 1px solid var(--fk-card-border, #dcdcde);
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger {
+	min-height: 0;
+	padding: 12px 28px 0 0;
+	background: transparent;
+	font-size: 13px;
+	color: var(--fk-card-text, #1d2327);
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:hover,
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:active,
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:focus {
+	background: transparent;
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:focus {
+	outline: 0;
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #2271b1);
+	outline-offset: 2px;
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger .icon {
+	right: 6px;
+	top: calc(50% + 6px);
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger[aria-expanded="true"] .icon {
+	transform: translateY(-30%) rotate(-135deg);
+}
+
+.field-kit__repeater-fold > .field-kit__repeater-fold-panel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px 12px;
+	padding: 16px 0 0;
+	background: transparent;
+}
+
+.field-kit__repeater-fold > .field-kit__repeater-fold-panel[hidden] {
+	display: none;
+}
+
+.field-kit__repeater-fold-panel > .field-kit__field {
+	flex: 1 1 100%;
+	width: 100%;
+	margin: 0;
+}
+
+.field-kit__repeater-fold-panel > .field-kit__field--half {
+	flex: 0 1 calc(50% - 6px);
+}
+
+@media screen and (max-width: 600px) {
+
+	.field-kit__repeater-fold-panel > .field-kit__field--half {
+		flex-basis: 100%;
+	}
+}
+
 /* Controls fill the field they sit in. A 20rem default width inside a panel
    narrower than that overflows it, and inside a wider one leaves the field
    looking half-finished. */

@@ -1008,4 +1008,102 @@ final class RepeaterTest extends TestCase {
 		$this->assertStringContainsString( 'data-remove-note="Their values stay."', $html );
 		$this->assertMatchesRegularExpression( '/<ol class="field-kit__repeater-rows" data-empty="false" data-connect="spec_fields">/', $html );
 	}
+
+	/**
+	 * A repeater whose rows fold their optional fields away.
+	 *
+	 * @param array<int, array<string, mixed>> $value Stored rows.
+	 * @param array<string, mixed>             $fold  The marker's own keys.
+	 *
+	 * @return string
+	 */
+	private function folded( array $value, array $fold = [] ): string {
+		$field = new Field(
+			'accounts',
+			( new Registry() )->get( 'repeater' ),
+			[
+				'label'      => 'Accounts',
+				'input_name' => 'accounts',
+				'direction'  => 'column',
+				'fields'     => [
+					'name'  => [ 'type' => 'text', 'label' => 'Holder' ],
+					'wires' => [ 'type' => 'accordion', 'label' => 'International wires (optional)' ] + $fold,
+					'wire'  => [ 'type' => 'text', 'label' => 'Wire routing number', 'width' => 'half' ],
+					'place' => [ 'type' => 'textarea', 'label' => 'Bank address' ],
+					'done'  => [ 'type' => 'accordion', 'endpoint' => true ],
+					'note'  => [ 'type' => 'text', 'label' => 'Note' ],
+				],
+			],
+			null
+		);
+
+		return ( new Renderer() )->render( $field->with_value( $value ) );
+	}
+
+	/**
+	 * An accordion marker among a row's fields folds what follows it, up
+	 * to the endpoint, behind a heading the accordion script opens -- one
+	 * marker is enough in a row -- and the rest are drawn after it.
+	 *
+	 * @return void
+	 */
+	public function test_a_row_folds_the_fields_after_an_accordion_marker(): void {
+		$html = $this->folded( [ [ 'name' => 'Northwind' ] ] );
+
+		// The saved row and the template.
+		$this->assertSame( 2, substr_count( $html, 'field-kit__repeater-fold"' ) );
+		$this->assertStringContainsString( '<span class="title">International wires (optional)</span>', $html );
+		$this->assertMatchesRegularExpression( '/<button aria-expanded="false" class="privacy-settings-accordion-trigger" aria-controls="accounts_row0_wires" type="button">/', $html );
+		$this->assertMatchesRegularExpression( '/<div id="accounts_row0_wires" class="field-kit__accordion-panel field-kit__repeater-fold-panel" hidden>.*name="accounts\[0\]\[wire\]".*name="accounts\[0\]\[place\]".*<\/div><\/div>/s', $html );
+
+		// Before the fold, and after its endpoint, not inside it.
+		$fold = (int) strpos( $html, 'accounts_row0_wires' );
+		$this->assertLessThan( $fold, (int) strpos( $html, 'name="accounts[0][name]"' ) );
+		$this->assertMatchesRegularExpression( '/<\/textarea>.*?<\/div><\/div>.*name="accounts\[0\]\[note\]"/s', $html );
+	}
+
+	/**
+	 * A fold with something saved in it is drawn open: what was saved is
+	 * never hidden. One marked `open` is too.
+	 *
+	 * @return void
+	 */
+	public function test_a_fold_holding_something_is_drawn_open(): void {
+		$html = $this->folded( [ [ 'name' => 'Northwind', 'place' => "1 Churchill Place\nLondon" ], [ 'name' => 'Other' ] ] );
+
+		$this->assertMatchesRegularExpression( '/aria-expanded="true" class="privacy-settings-accordion-trigger" aria-controls="accounts_row0_wires"/', $html );
+		$this->assertMatchesRegularExpression( '/aria-expanded="false" class="privacy-settings-accordion-trigger" aria-controls="accounts_row1_wires"/', $html );
+		$this->assertStringContainsString( '<div id="accounts_row0_wires" class="field-kit__accordion-panel field-kit__repeater-fold-panel">', $html );
+
+		$open = $this->folded( [ [ 'name' => 'Northwind' ] ], [ 'open' => true ] );
+
+		$this->assertStringContainsString( '<div id="accounts_row0_wires" class="field-kit__accordion-panel field-kit__repeater-fold-panel">', $open );
+	}
+
+	/**
+	 * A marker is no value: the row saves the fields in the fold, and
+	 * nothing under the marker's key.
+	 *
+	 * @return void
+	 */
+	public function test_a_fold_saves_its_fields_and_no_marker(): void {
+		$field = new Field(
+			'accounts',
+			( new Registry() )->get( 'repeater' ),
+			[
+				'label'      => 'Accounts',
+				'input_name' => 'accounts',
+				'fields'     => [
+					'name'  => [ 'type' => 'text', 'label' => 'Holder' ],
+					'wires' => [ 'type' => 'accordion', 'label' => 'Wires' ],
+					'wire'  => [ 'type' => 'text', 'label' => 'Wire routing number' ],
+				],
+			],
+			null
+		);
+
+		$saved = $field->type()->sanitize( [ [ 'name' => 'Northwind', 'wire' => '026009593', 'wires' => 'x' ] ], $field );
+
+		$this->assertSame( [ [ 'name' => 'Northwind', 'wire' => '026009593' ] ], $saved );
+	}
 }

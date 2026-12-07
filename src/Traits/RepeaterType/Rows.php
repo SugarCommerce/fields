@@ -12,6 +12,7 @@ namespace SugarCommerce\Fields\Traits\RepeaterType;
 use SugarCommerce\Fields\Conditions;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
+use SugarCommerce\Fields\Utils\Runtime;
 
 /**
  * A repeater's rows: plain, or collapsible with a title drawn from what they hold.
@@ -62,14 +63,7 @@ trait Rows {
 
 		// Scoped by row: without it every row reuses the same child ids and
 		// each label after the first points at the wrong control.
-		$fields = $this->render_children(
-			$field,
-			$row,
-			$field->input_name() . '[' . $index . ']',
-			'row' . $index,
-			$children,
-			$this->labels_rows( $field )
-		);
+		$fields = $this->render_row_fields( $field, $index, $row, $children );
 
 		// A row the plugin keeps has nothing to remove it with -- and an
 		// empty space the bin's size in its place, so every row's
@@ -94,6 +88,121 @@ trait Rows {
 			$fields,
 			$actions
 		);
+	}
+
+	/**
+	 * A card row's fields, with any folded behind an `accordion` marker.
+	 *
+	 * A marker among a row's fields opens a fold holding every field after
+	 * it, up to the next marker; one with `endpoint` closes the fold, and
+	 * what follows is drawn under it. Unlike a field set's accordion, one
+	 * marker is enough: a row's fold is a disclosure -- the optional fields
+	 * most rows never need -- not a layout. It starts closed, unless it is
+	 * marked `open` or something in it is filled in: what was saved is
+	 * never hidden. Core's accordion markup, as Sections draws it, so the
+	 * one script opens both, a row added on the page included.
+	 *
+	 * @param Field                               $field    The repeater.
+	 * @param int                                 $index    Row index.
+	 * @param array<string, mixed>                $row      Row values.
+	 * @param array<string, array<string, mixed>> $children Its fields.
+	 *
+	 * @return string
+	 */
+	private function render_row_fields( Field $field, int $index, array $row, array $children ): string {
+		$prefix = $field->input_name() . '[' . $index . ']';
+		$scope  = 'row' . $index;
+		$labels = $this->labels_rows( $field );
+		$markup = '';
+
+		foreach ( $this->folds( $children ) as $group ) {
+			$inside = $this->render_children( $field, $row, $prefix, $scope, $group['fields'], $labels );
+
+			if ( null === $group['marker'] ) {
+				$markup .= $inside;
+
+				continue;
+			}
+
+			[ $key, $marker ] = $group['marker'];
+
+			$open  = ! empty( $marker['open'] ) || $this->holds_any( $row, array_keys( $group['fields'] ) );
+			$panel = sanitize_key( $field->input_id() . '_' . $scope . '_' . $key );
+
+			$markup .= sprintf(
+				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold"%1$s>' .
+				'<h4 class="privacy-settings-accordion-heading">' .
+				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button">' .
+				'<span class="title">%4$s</span><span class="icon"></span></button></h4>' .
+				'<div id="%3$s" class="field-kit__accordion-panel field-kit__repeater-fold-panel"%5$s>%6$s</div></div>',
+				Runtime::stamp(),
+				$open ? 'true' : 'false',
+				esc_attr( $panel ),
+				esc_html( (string) ( $marker['label'] ?? '' ) ),
+				$open ? '' : ' hidden',
+				$inside
+			);
+		}
+
+		return $markup;
+	}
+
+	/**
+	 * A row's fields split on `accordion` markers: the fields before the
+	 * first, then a group for each marker, then what follows an endpoint.
+	 * A marker with nothing after it is no fold.
+	 *
+	 * @param array<string, array<string, mixed>> $children The row's fields.
+	 *
+	 * @return array<int, array{marker: array{0: string, 1: array<string, mixed>}|null, fields: array<string, array<string, mixed>>}>
+	 */
+	private function folds( array $children ): array {
+		$groups = [
+			[
+				'marker' => null,
+				'fields' => [],
+			],
+		];
+
+		foreach ( $children as $key => $config ) {
+			if ( 'accordion' !== ( $config['type'] ?? '' ) ) {
+				$groups[ array_key_last( $groups ) ]['fields'][ $key ] = $config;
+
+				continue;
+			}
+
+			$groups[] = [
+				'marker' => ! empty( $config['endpoint'] ) ? null : [ (string) $key, (array) $config ],
+				'fields' => [],
+			];
+		}
+
+		return array_values(
+			array_filter(
+				$groups,
+				static fn( array $group ): bool => [] !== $group['fields']
+			)
+		);
+	}
+
+	/**
+	 * Whether a row holds anything in any of some of its fields.
+	 *
+	 * @param array<string, mixed> $row  Row values.
+	 * @param array<int, string>   $keys The fields.
+	 *
+	 * @return bool
+	 */
+	private function holds_any( array $row, array $keys ): bool {
+		foreach ( $keys as $key ) {
+			$value = $row[ $key ] ?? null;
+
+			if ( is_array( $value ) ? [] !== array_filter( $value ) : '' !== trim( (string) $value ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
