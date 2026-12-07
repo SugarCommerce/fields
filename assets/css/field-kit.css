@@ -3338,6 +3338,14 @@ body.term-php .field-kit__accordion {
 	outline-offset: 6px;
 }
 
+/* In a settings card, what follows an endpoint is shared by every set:
+   set apart from the panel above by a rule. */
+.field-kit__panel-tabs--switch + .field-kit__settings-card-fields {
+	margin-top: 24px;
+	padding-top: 20px;
+	border-top: 1px solid var(--fk-card-border, #dcdcde);
+}
+
 .field-kit__panel-heading {
 	display: flex;
 	flex-wrap: wrap;
