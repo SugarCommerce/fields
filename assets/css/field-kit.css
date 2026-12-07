@@ -4997,7 +4997,7 @@ li.field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-indicator
    and they had three different wrapper classes. */
 .form-table > tbody > tr.field-kit__spans-row > td {
 	/* Both sides by name: zero is zero in either direction, and
-	   tests/SpanningRowTest.php reads the two physical properties. */
+	   tests/Types/Layout/SpanningRowTest.php reads the two physical properties. */
 	padding-left: 0;
 	padding-right: 0;
 }
