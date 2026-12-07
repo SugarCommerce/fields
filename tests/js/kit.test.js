@@ -367,7 +367,7 @@ describe( 'native events the kit fires', () => {
 describe( 'the jQuery adapter', () => {
 	test( 'without jQuery or the plugin, nothing happens and the input stays', async () => {
 		const { colorPicker, hasColorPicker } =
-			await import( '../../assets/js/lib/jquery' );
+			await import( '../../assets/js/lib/wp-color-picker' );
 		const input = document.createElement( 'input' );
 
 		expect( hasColorPicker() ).toBe( false );
@@ -387,7 +387,8 @@ describe( 'the jQuery adapter', () => {
 	} );
 
 	test( 'with it, the picker is started on the input with the options', async () => {
-		const { colorPicker } = await import( '../../assets/js/lib/jquery' );
+		const { colorPicker } =
+			await import( '../../assets/js/lib/wp-color-picker' );
 		const input = document.createElement( 'input' );
 		const started = [];
 

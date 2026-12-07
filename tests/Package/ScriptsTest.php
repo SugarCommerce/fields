@@ -121,6 +121,6 @@ final class ScriptsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame( [ 'lib/jquery.js' ], $touching );
+		$this->assertSame( [ 'lib/wp-color-picker.js' ], $touching );
 	}
 }

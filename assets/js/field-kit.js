@@ -27,7 +27,7 @@ import Accordion from './fields/structure/accordion';
 import ActionButton from './fields/actions/action-button';
 import Address from './fields/choices/address';
 import Attachments from './fields/media/attachments';
-import Clipboard from './fields/actions/clipboard';
+import Clipboard from './fields/actions/copy-button';
 import CodeEditor from './fields/inputs/code-editor';
 import CodeGenerator from './fields/inputs/code-generator';
 import ColorField from './fields/inputs/color-field';

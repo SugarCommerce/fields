@@ -1552,7 +1552,7 @@ read from what the screen itself stores ("Checked 5 minutes ago").
   means the panel saved, and a guarded form in it starts again from what it
   holds.
 
-`lib/jquery.js` is the one module that touches jQuery, and only to start core's
+`lib/wp-color-picker.js` is the one module that touches jQuery, and only to start core's
 colour picker (`wp-color-picker` is a jQuery plugin with no other way in) for a
 colour field that asked for it -- which brings jQuery as its own dependency.
 Without it the field is the plain input it was drawn as. The media frame is

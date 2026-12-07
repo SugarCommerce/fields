@@ -1,11 +1,11 @@
 /**
  * Colour: core's own picker (Iris), for a field that asked for it.
  *
- * A jQuery plugin, reached through lib/jquery.js -- the one module that
+ * A jQuery plugin, reached through lib/wp-color-picker.js -- the one module that
  * touches jQuery, and only when the page has it.
  */
 
-import { colorPicker, hasColorPicker } from '../../lib/jquery';
+import { colorPicker, hasColorPicker } from '../../lib/wp-color-picker';
 import { ours } from '../../lib/dom';
 
 const ColorPicker = {
