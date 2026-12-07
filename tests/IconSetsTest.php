@@ -133,6 +133,48 @@ final class IconSetsTest extends TestCase {
 	}
 
 	/**
+	 * A callback may give a file in place of the markup; it is read only
+	 * when that icon is drawn, through the set's filter, and cleaned.
+	 */
+	public function test_a_callback_may_give_files_read_when_drawn(): void {
+		$dir  = sys_get_temp_dir() . '/iconset-' . uniqid();
+		$seen = [];
+
+		mkdir( $dir );
+		file_put_contents( $dir . '/heart.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path class="fill" d="M1 1h2v2z"/><script>x()</script></svg>' );
+
+		Icons::register(
+			'own',
+			[
+				'source'  => static fn(): array => [
+					'heart'   => $dir . '/heart.svg',
+					'missing' => $dir . '/missing.svg',
+				],
+				'classes' => true,
+				'picker'  => false,
+				'filter'  => static function ( string $markup, string $name ) use ( &$seen ): string {
+					$seen[] = $name;
+
+					return str_replace( 'M1 1', 'M2 2', $markup );
+				},
+			]
+		);
+
+		$set = Icons::get( 'own' );
+
+		$this->assertSame( [ 'heart', 'missing' ], $set->names() );
+		$this->assertSame( [], $seen, 'Listing the set read a file.' );
+		$this->assertFalse( $set->in_picker() );
+		$this->assertTrue( Icons::get( 'heroicons-outline' )->in_picker() );
+		$this->assertSame( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path class="fill" d="M2 2h2v2z"/></svg>', $set->svg( 'heart' ) );
+		$this->assertSame( '', $set->svg( 'missing' ) );
+		$this->assertSame( [ 'heart', 'missing' ], $seen );
+
+		unlink( $dir . '/heart.svg' );
+		rmdir( $dir );
+	}
+
+	/**
 	 * A set's id has to be one a value can carry.
 	 */
 	public function test_a_bad_id_is_refused(): void {

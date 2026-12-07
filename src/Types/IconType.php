@@ -79,7 +79,7 @@ final class IconType extends AbstractType implements AdminOnly {
 		$offered = [];
 
 		foreach ( Icons::sets() as $set ) {
-			if ( [] === $sets || in_array( $set->id(), $sets, true ) ) {
+			if ( ( [] === $sets && $set->in_picker() ) || in_array( $set->id(), $sets, true ) ) {
 				$offered[] = $set->describe();
 
 				// An icon font draws in the picker's grid only with its

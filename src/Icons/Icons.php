@@ -101,7 +101,9 @@ final class Icons {
 	 *     @type string          $label      What the picker's tab says.
 	 *     @type string|callable $source     A directory of `.svg` files, each
 	 *                                       named for its icon; or a callable
-	 *                                       returning `name => svg markup`.
+	 *                                       returning `name => svg markup`, or
+	 *                                       `name => path` to an `.svg` file,
+	 *                                       read only when the icon is drawn.
 	 *     @type string          $prefix     For an icon font with no SVGs: the
 	 *                                       classes an icon is drawn with, up
 	 *                                       to its name (`dashicons dashicons-`).
@@ -120,6 +122,16 @@ final class Icons {
 	 *     @type string          $version    Changes when the icons do; the
 	 *                                       picker's cache keys on it. Worked
 	 *                                       out from the names when absent.
+	 *     @type bool            $picker     False to keep it out of a picker
+	 *                                       that offers every set: icons a
+	 *                                       plugin draws its own interface
+	 *                                       with. Default true.
+	 *     @type bool            $classes    Whether the shapes keep their
+	 *                                       class names, for a stylesheet
+	 *                                       that colours a part. Default false.
+	 *     @type callable        $filter     Given an icon's markup and its
+	 *                                       name before it is cleaned; returns
+	 *                                       the markup to clean.
 	 * }
 	 *
 	 * @return bool False when the id is not a valid one.

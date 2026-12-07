@@ -133,6 +133,28 @@ final class IconSet {
 	private string $version;
 
 	/**
+	 * Whether a picker offers the set.
+	 *
+	 * @var bool
+	 */
+	private bool $picker;
+
+	/**
+	 * Whether the shapes keep their class names (Svg::sanitize()).
+	 *
+	 * @var bool
+	 */
+	private bool $classes;
+
+	/**
+	 * A callable given an icon's markup and its name before it is cleaned,
+	 * returning the markup to clean; or null.
+	 *
+	 * @var callable|null
+	 */
+	private $filter;
+
+	/**
 	 * Raw markup by name for a callable source, or a path by name for a
 	 * directory -- read once, on first use.
 	 *
@@ -171,6 +193,9 @@ final class IconSet {
 		$this->listed     = array_values( array_filter( array_map( 'strval', (array) ( $args['names'] ?? [] ) ), [ self::class, 'valid_name' ] ) );
 		$this->capability = '' !== (string) ( $args['capability'] ?? '' ) ? (string) $args['capability'] : 'edit_posts';
 		$this->version    = (string) ( $args['version'] ?? '' );
+		$this->picker     = (bool) ( $args['picker'] ?? true );
+		$this->classes    = (bool) ( $args['classes'] ?? false );
+		$this->filter     = is_callable( $args['filter'] ?? null ) ? $args['filter'] : null;
 	}
 
 	/**
@@ -258,6 +283,19 @@ final class IconSet {
 	}
 
 	/**
+	 * Whether a picker offers the set.
+	 *
+	 * A set registered to draw a plugin's own interface -- its close
+	 * buttons and chevrons -- is not something an owner chooses from.
+	 *
+	 * @return bool
+	 * @since 1.7.0
+	 */
+	public function in_picker(): bool {
+		return $this->picker;
+	}
+
+	/**
 	 * Every icon name in the set, sorted.
 	 *
 	 * @return string[]
@@ -310,13 +348,19 @@ final class IconSet {
 
 		$raw = $index[ $name ];
 
-		// A directory's index holds the path; the file is read now, when
-		// the icon is wanted, and not when the set was listed.
-		if ( '' !== $this->directory ) {
+		// A directory's index holds the path, and a callback may give one
+		// in place of the markup; the file is read now, when the icon is
+		// wanted, and not when the set was listed.
+		if ( '' !== $this->directory || self::is_file( $raw ) ) {
 			$raw = is_readable( $raw ) ? (string) file_get_contents( $raw ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
 		}
 
-		$this->clean[ $name ] = '' === $raw ? '' : Svg::sanitize( $raw );
+		if ( null !== $this->filter ) {
+			$raw = call_user_func( $this->filter, $raw, $name );
+			$raw = is_string( $raw ) ? $raw : '';
+		}
+
+		$this->clean[ $name ] = '' === $raw ? '' : Svg::sanitize( $raw, $this->classes );
 
 		return $this->clean[ $name ];
 	}
@@ -504,6 +548,17 @@ final class IconSet {
 		$this->index = $index;
 
 		return $this->index;
+	}
+
+	/**
+	 * Whether a callback's value is a file to read rather than markup.
+	 *
+	 * @param string $value What the callback gave for an icon.
+	 *
+	 * @return bool
+	 */
+	private static function is_file( string $value ): bool {
+		return '' !== $value && ! str_starts_with( ltrim( $value ), '<' ) && str_ends_with( strtolower( $value ), '.svg' );
 	}
 
 	/**
