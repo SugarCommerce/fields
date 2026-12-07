@@ -111,7 +111,8 @@ list has it -- or, `creatable`, as typed.
 Any field's words can follow another field the same way: `'words_by' => [
 'field' => 'provider', 'label' => [ 'aws' => 'Access key ID', 'b2' => 'Key
 ID' ], 'placeholder' => [ … ], 'description' => [ … ] ]` changes its label,
-its box's placeholder and its description as that field changes. Give a
+its box's placeholder and its description to that field's value's -- when
+the form loads (each repeater row its own row's) and as it changes. Give a
 value for every choice (an empty string for "none"): a value the map does
 not name gets the words the field was drawn with.
 

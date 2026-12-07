@@ -5,7 +5,11 @@
  * its description changed as that field changes -- a storage provider's
  * own name for its keys, say, and the shape they come in.
  *
- * A value the map does not name gets the words the field was drawn with.
+ * They are put on at once for the value the other field holds now, not
+ * only when it changes: each repeater row is drawn with the field's own
+ * words, whatever its row says (a euro account's row drawn with the
+ * pound's example). A value the map does not name gets the words the
+ * field was drawn with.
  */
 
 import { ours, sibling } from '../lib/dom';
@@ -40,6 +44,8 @@ const WordsBy = {
 				wrap.dataset.fkWordsBound = '1';
 
 				const drawn = WordsBy.read( wrap );
+
+				WordsBy.apply( wrap, words, source.value, drawn );
 
 				source.addEventListener( 'change', function () {
 					WordsBy.apply( wrap, words, source.value, drawn );

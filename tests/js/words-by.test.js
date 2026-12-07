@@ -36,9 +36,10 @@ beforeAll( async () => {
 /**
  * A form with a provider select and a key box that follows it.
  *
+ * @param {string} chosen The provider chosen when the form loads.
  * @return {Object} Its parts.
  */
-function form() {
+function form( chosen = 'aws' ) {
 	const words = {
 		field: 'provider',
 		label: { aws: 'Access key ID', b2: 'Key ID', do: 'Access key' },
@@ -53,6 +54,8 @@ function form() {
 		JSON.stringify( words ) +
 		'\'><label for="key">Access key ID<span class="req">*</span></label>' +
 		'<input id="key" name="s[key]" placeholder="AKIA…"></div></form>';
+
+	document.querySelector( 'select' ).value = chosen;
 
 	WordsBy.init( document );
 
@@ -102,5 +105,44 @@ describe( 'WordsBy', () => {
 
 		expect( label.firstChild.nodeValue ).toBe( 'Access key ID' );
 		expect( box.getAttribute( 'placeholder' ) ).toBe( 'AKIA…' );
+	} );
+
+	test( 'the value held when the form loads has its words at once', () => {
+		const { label, box, wrap } = form( 'do' );
+
+		expect( label.firstChild.nodeValue ).toBe( 'Access key' );
+		expect( box.hasAttribute( 'placeholder' ) ).toBe( false );
+		expect( wrap.querySelector( 'p.description' ) ).toBeNull();
+
+		const b2 = form( 'b2' );
+
+		expect( b2.box.getAttribute( 'placeholder' ) ).toBe( 'K005…' );
+		expect( b2.wrap.querySelector( 'p.description' ).textContent ).toBe(
+			'Shown once.'
+		);
+	} );
+
+	test( 'each repeater row follows its own row', () => {
+		const words = {
+			field: 'currency',
+			placeholder: { GBP: '20-20-15', EUR: '' },
+		};
+		const row = ( index ) =>
+			'<div class="field-kit__repeater-row">' +
+			`<select name="s[accounts][${ index }][currency]"><option value="GBP">GBP</option><option value="EUR">EUR</option></select>` +
+			`<div class="field-kit__field" data-words-by='${ JSON.stringify(
+				words
+			) }'><label for="code${ index }">Sort code</label>` +
+			`<input id="code${ index }" name="s[accounts][${ index }][code]" placeholder="20-20-15"></div></div>`;
+
+		document.body.innerHTML = '<form>' + row( 0 ) + row( 1 ) + '</form>';
+		document.querySelectorAll( 'select' )[ 1 ].value = 'EUR';
+
+		WordsBy.init( document );
+
+		const [ pound, euro ] = document.querySelectorAll( 'input' );
+
+		expect( pound.getAttribute( 'placeholder' ) ).toBe( '20-20-15' );
+		expect( euro.hasAttribute( 'placeholder' ) ).toBe( false );
 	} );
 } );
