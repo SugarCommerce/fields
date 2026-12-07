@@ -22,6 +22,7 @@
 
 # The scripts' toolchain. The sources (assets/js) and the build (assets/build)
 # ship; what builds and tests them does not.
+/bin export-ignore
 /node_modules export-ignore
 /package-lock.json export-ignore
 /vitest.config.mjs export-ignore

@@ -1357,9 +1357,12 @@ echo Glyphs::get( 'drag', [ 'size' => 16 ] ); // any Icons::render() argument
 | `dashicons` | Dashicons, read from core's own `wp-includes/fonts/dashicons.svg` | core's | GPL-2.0-or-later | 342 |
 
 Heroicons come from the v2.2.0 release with its MIT licence beside them in
-`assets/icons/heroicons/LICENSE`. Every file was written through the same
-cleaning an icon gets before it is printed, by `bin/build-icons.php`, which is
-also how a new release is brought in. Heroicons are not registered with core's
+`assets/icons/heroicons/LICENSE`. Each style is one PHP file returning its
+icons' markup by name (`outline.php`, `solid.php`) -- one file, not 324, as a
+plugin bundling the kit ships to WordPress.org as a zip with a size limit.
+Every icon was written through the same cleaning an icon gets before it is
+printed, by `bin/build-icons.php`, which is also how a new release is brought
+in. Heroicons are not registered with core's
 Icons API: its kses allow-list has no `stroke-*` attributes, so an outline icon
 would lose its lines and fill solid.
 

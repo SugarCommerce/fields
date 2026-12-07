@@ -454,23 +454,24 @@ final class Icons {
 	private static function builtin(): array {
 		$icons = dirname( __DIR__, 2 ) . '/assets/icons';
 
-		// Heroicons stay files of this library's own, drawn through
-		// Svg::sanitize(), and are not registered with core's Icons API: the
-		// registry runs every icon through kses with an allow-list that has
-		// no stroke, stroke-width, stroke-linecap or stroke-linejoin, so an
-		// outline icon would lose its lines and fill solid.
+		// Heroicons stay this library's own, drawn through Svg::sanitize(),
+		// and are not registered with core's Icons API: the registry runs
+		// every icon through kses with an allow-list that has no stroke,
+		// stroke-width, stroke-linecap or stroke-linejoin, so an outline icon
+		// would lose its lines and fill solid. Each style is one file of
+		// markup by name (bin/build-icons.php), read on first use.
 		return [
 			'heroicons-outline' => [
 				'label'   => 'Heroicons',
 				'style'   => 'outline',
-				'source'  => $icons . '/heroicons/outline',
+				'source'  => static fn(): array => require $icons . '/heroicons/outline.php',
 				'license' => 'Heroicons ' . self::HEROICONS_VERSION . ' · MIT · Tailwind Labs',
 				'version' => self::HEROICONS_VERSION,
 			],
 			'heroicons-solid'   => [
 				'label'   => 'Heroicons',
 				'style'   => 'solid',
-				'source'  => $icons . '/heroicons/solid',
+				'source'  => static fn(): array => require $icons . '/heroicons/solid.php',
 				'license' => 'Heroicons ' . self::HEROICONS_VERSION . ' · MIT · Tailwind Labs',
 				'version' => self::HEROICONS_VERSION,
 			],

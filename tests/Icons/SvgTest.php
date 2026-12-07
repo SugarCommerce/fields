@@ -70,14 +70,18 @@ final class SvgTest extends TestCase {
 	 * a file by hand, or the cleaning changes, this says so.
 	 */
 	public function test_the_shipped_icons_are_already_clean(): void {
-		$files = glob( dirname( __DIR__, 2 ) . '/assets/icons/*/{,*/}*.svg', GLOB_BRACE ) ?: [];
+		$icons = dirname( __DIR__, 2 ) . '/assets/icons';
+		$count = 0;
 
-		$this->assertSame( 648, count( $files ), 'Heroicons outline and solid, and nothing else.' );
+		$this->assertSame( [], glob( $icons . '/*/{,*/}*.svg', GLOB_BRACE ) ?: [], 'Icons ship packed, one file a style.' );
 
-		foreach ( $files as $file ) {
-			$markup = (string) file_get_contents( $file );
-
-			$this->assertSame( $markup, Svg::sanitize( $markup ), basename( $file ) . ' is not as sanitize() writes it.' );
+		foreach ( glob( $icons . '/*/*.php' ) ?: [] as $file ) {
+			foreach ( require $file as $name => $markup ) {
+				$this->assertSame( $markup, Svg::sanitize( $markup ), basename( $file ) . ' ' . $name . ' is not as sanitize() writes it.' );
+				++$count;
+			}
 		}
+
+		$this->assertSame( 648, $count, 'Heroicons outline and solid, and nothing else.' );
 	}
 }
