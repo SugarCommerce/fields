@@ -14,7 +14,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
-use SugarCommerce\Fields\Types\AddressType;
+use SugarCommerce\Fields\Types\Choice\AddressType;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -16,7 +16,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Screens\Errors;
-use SugarCommerce\Fields\Types\AmountType;
+use SugarCommerce\Fields\Types\Composite\AmountType;
 
 /**
  * Saving a term's fields, only the ones the user may see and change.

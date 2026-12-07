@@ -13,8 +13,8 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Support;
 
 use SugarCommerce\Fields\Field;
-use SugarCommerce\Fields\Types\AccordionType;
-use SugarCommerce\Fields\Types\TabType;
+use SugarCommerce\Fields\Types\Layout\AccordionType;
+use SugarCommerce\Fields\Types\Layout\TabType;
 use SugarCommerce\Fields\Utils\Runtime;
 
 /**

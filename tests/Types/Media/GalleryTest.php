@@ -17,7 +17,7 @@ use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
 use SugarCommerce\Fields\Support\Dependencies;
-use SugarCommerce\Fields\Types\GalleryType;
+use SugarCommerce\Fields\Types\Media\GalleryType;
 
 /**
  * A grid of pictures from the media library: what it stores, the limits it

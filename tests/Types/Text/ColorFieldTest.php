@@ -14,7 +14,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
 use SugarCommerce\Text\Display\Color;
-use SugarCommerce\Fields\Types\ColorType;
+use SugarCommerce\Fields\Types\Text\ColorType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

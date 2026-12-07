@@ -1052,7 +1052,7 @@ callable, or a template part named for it -- and `FlexibleType::rows_of()`
 is the stored value cleaned to that shape for a loop of your own:
 
 ```php
-use SugarCommerce\Fields\Types\FlexibleType;
+use SugarCommerce\Fields\Types\Nested\FlexibleType;
 
 echo FlexibleType::display( get_post_meta( get_the_ID(), 'sections', true ), [
 	'hero' => fn( array $values ) => sprintf( '<h2 class="hero">%s</h2>', esc_html( $values['heading'] ?? '' ) ),
@@ -1102,7 +1102,7 @@ On the front of the site, through `wp_get_attachment_image()` -- the
 attachment's alt text, `srcset` and lazy loading as core draws them:
 
 ```php
-use SugarCommerce\Fields\Types\GalleryType;
+use SugarCommerce\Fields\Types\Media\GalleryType;
 
 echo GalleryType::images( $ids, 'large', [ 'class' => 'product-gallery' ] ); // <ul> of <li><img></li>
 GalleryType::alt( 128 ); // the alt text the library holds

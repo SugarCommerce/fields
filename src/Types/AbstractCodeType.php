@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Types;
 
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Types\Choice\SelectType;
 
 /**
  * A select whose values are ISO codes.

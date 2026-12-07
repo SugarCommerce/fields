@@ -11,7 +11,7 @@ namespace SugarCommerce\Fields\Tests\Types\Text;
 
 use SugarCommerce\Fields\Context\ArrayContext;
 use SugarCommerce\Fields\FieldSet;
-use SugarCommerce\Fields\Types\WysiwygType;
+use SugarCommerce\Fields\Types\Text\WysiwygType;
 use PHPUnit\Framework\TestCase;
 
 /**

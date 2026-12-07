@@ -13,7 +13,7 @@ use SugarCommerce\Fields\Context\ArrayContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
-use SugarCommerce\Fields\Types\NumberType;
+use SugarCommerce\Fields\Types\Text\NumberType;
 use PHPUnit\Framework\TestCase;
 
 /**

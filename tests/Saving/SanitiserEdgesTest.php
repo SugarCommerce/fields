@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use SugarCommerce\Fields\Context\ArrayContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
-use SugarCommerce\Fields\Types\CheckboxType;
+use SugarCommerce\Fields\Types\Choice\CheckboxType;
 use SugarCommerce\Fields\Value;
 
 /**

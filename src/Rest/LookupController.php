@@ -13,8 +13,8 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Rest;
 
 use SugarCommerce\Fields\Support\Lookups;
-use SugarCommerce\Fields\Types\AddressType;
-use SugarCommerce\Fields\Types\EmbedType;
+use SugarCommerce\Fields\Types\Choice\AddressType;
+use SugarCommerce\Fields\Types\Media\EmbedType;
 use SugarCommerce\Fields\Utils\Runtime;
 use WP_Error;
 use WP_REST_Request;

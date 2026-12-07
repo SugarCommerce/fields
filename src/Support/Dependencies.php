@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Support;
 
 use SugarCommerce\Fields\Registry;
-use SugarCommerce\Fields\Types\FlexibleType;
+use SugarCommerce\Fields\Types\Nested\FlexibleType;
 
 /**
  * What a list of field configurations needs loaded on the page: script and

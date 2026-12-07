@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Fields\Tests\Saving;
 
-use SugarCommerce\Fields\Types\GalleryType;
+use SugarCommerce\Fields\Types\Media\GalleryType;
 use SugarCommerce\Fields\Value;
 use PHPUnit\Framework\TestCase;
 

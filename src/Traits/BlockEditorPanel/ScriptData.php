@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Traits\BlockEditorPanel;
 
 use SugarCommerce\Fields\Field;
-use SugarCommerce\Fields\Types\ColorType;
+use SugarCommerce\Fields\Types\Text\ColorType;
 use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Plugin\Assets as PackageAssets;
 

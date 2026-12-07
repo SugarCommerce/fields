@@ -15,11 +15,11 @@ use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
 use SugarCommerce\Fields\Support\Lookups;
-use SugarCommerce\Fields\Types\DimensionType;
-use SugarCommerce\Fields\Types\EmbedType;
-use SugarCommerce\Fields\Types\LocationType;
-use SugarCommerce\Fields\Types\RatingType;
-use SugarCommerce\Fields\Types\SlugType;
+use SugarCommerce\Fields\Types\Text\DimensionType;
+use SugarCommerce\Fields\Types\Media\EmbedType;
+use SugarCommerce\Fields\Types\Choice\LocationType;
+use SugarCommerce\Fields\Types\Text\RatingType;
+use SugarCommerce\Fields\Types\Text\SlugType;
 use PHPUnit\Framework\TestCase;
 use WP_Error;
 

@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
-use SugarCommerce\Fields\Types\FileUrlType;
+use SugarCommerce\Fields\Types\Media\FileUrlType;
 use SugarCommerce\Fields\Utils\Runtime;
 
 /**

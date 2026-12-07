@@ -14,7 +14,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Icons\Icons;
 use SugarCommerce\Fields\Registry;
-use SugarCommerce\Fields\Types\AttachmentsType;
+use SugarCommerce\Fields\Types\Nested\AttachmentsType;
 use SugarCommerce\Fields\Utils\Runtime;
 use PHPUnit\Framework\TestCase;
 

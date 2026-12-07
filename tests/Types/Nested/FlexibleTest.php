@@ -17,7 +17,7 @@ use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Renderer;
 use SugarCommerce\Fields\Support\Dependencies;
-use SugarCommerce\Fields\Types\FlexibleType;
+use SugarCommerce\Fields\Types\Nested\FlexibleType;
 
 /**
  * Rows that are each one of several layouts: the shape they are stored in,
