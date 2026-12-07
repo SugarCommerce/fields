@@ -40,6 +40,13 @@ final class OptionContext implements Context, Flushable {
 	private ?array $pending = null;
 
 	/**
+	 * The stored string last decoded, and what it decoded to.
+	 *
+	 * @var array{0: string, 1: array<string, mixed>}|null
+	 */
+	private ?array $decoded = null;
+
+	/**
 	 * Store a settings page's values in one option.
 	 *
 	 * @param string $option The option name.
@@ -134,9 +141,47 @@ final class OptionContext implements Context, Flushable {
 			return $this->pending;
 		}
 
+		// Every field read reads the set: a settings page's fifty, a shop's
+		// pages two thousand. An autoloaded option is held as the string it
+		// is stored as, and get_option() decodes it again for each; the
+		// same string is decoded once. Not while anything filters what the
+		// option reads, which get_option() would apply.
+		$raw = $this->autoloaded();
+
+		if ( null !== $raw ) {
+			if ( null === $this->decoded || $raw !== $this->decoded[0] ) {
+				$stored        = maybe_unserialize( $raw );
+				$this->decoded = [ $raw, is_array( $stored ) ? $stored : [] ];
+			}
+
+			return $this->decoded[1];
+		}
+
 		$stored = get_option( $this->option, [] );
 
 		return is_array( $stored ) ? $stored : [];
+	}
+
+	/**
+	 * The option as it is stored, from the options every request loads;
+	 * null when it is not among them, or something filters its reading.
+	 *
+	 * @return string|null
+	 */
+	private function autoloaded(): ?string {
+		if ( ! function_exists( 'wp_load_alloptions' ) || ! function_exists( 'has_filter' ) || ( function_exists( 'wp_installing' ) && wp_installing() ) ) {
+			return null;
+		}
+
+		foreach ( [ 'pre_option_' . $this->option, 'pre_option', 'option_' . $this->option ] as $hook ) {
+			if ( has_filter( $hook ) ) {
+				return null;
+			}
+		}
+
+		$all = wp_load_alloptions();
+
+		return isset( $all[ $this->option ] ) && is_string( $all[ $this->option ] ) ? $all[ $this->option ] : null;
 	}
 
 	/**
