@@ -151,6 +151,12 @@ function prices( values ) {
 	return wrap;
 }
 
+/**
+ * What a closed row's summary says.
+ *
+ * @param {number} nth Which row's summary.
+ * @return {string} Its text.
+ */
 function said( nth = 0 ) {
 	return document.querySelectorAll( '.field-kit__repeater-summary' )[ nth ]
 		.textContent;

@@ -37,6 +37,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * dimmed while it asks. A check's `html` -- in `result`, or a handler's
  * `data.html` -- is shown under the rows (what to paste, a button for the
  * fix), and each answer replaces it: one without any clears it.
+ *
+ * @since 1.0.0
  */
 final class ActionButtonType extends AbstractType implements AdminOnly {
 
@@ -47,6 +49,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -110,6 +113,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * @param array{message: string, tone: string, note: string, rows: array<int, array<string, string>>, html: string} $result     What it said last.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function check( Attributes $attributes, string $label, array $result ): string {
 		$rows  = $result['rows'];
@@ -143,6 +147,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * @param mixed $result The field's `result`.
 	 *
 	 * @return array{message: string, tone: string, note: string, rows: array<int, array{tone: string, label: string, detail: string, code: string}>, html: string}
+	 * @since 1.0.0
 	 */
 	private static function result( mixed $result ): array {
 		if ( $result instanceof \Closure ) {
@@ -165,6 +170,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * A button stores nothing.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function stores_value(): bool {
@@ -178,6 +184,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return null
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -188,6 +195,7 @@ final class ActionButtonType extends AbstractType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

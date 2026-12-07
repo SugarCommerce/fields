@@ -55,6 +55,7 @@ final class FactsType extends AbstractLayoutType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -80,6 +81,7 @@ final class FactsType extends AbstractLayoutType {
 	 * @param array<string, mixed> $section The section.
 	 *
 	 * @return string Safe markup; '' when it has no rows.
+	 * @since 1.0.0
 	 */
 	public static function section( array $section ): string {
 		$rows = '';
@@ -107,6 +109,7 @@ final class FactsType extends AbstractLayoutType {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return string Safe markup; '' when it says nothing.
+	 * @since 1.0.0
 	 */
 	public static function row( array $row ): string {
 		$title = self::text( $row['title'] ?? '' );
@@ -157,6 +160,7 @@ final class FactsType extends AbstractLayoutType {
 	 * @param mixed $link `url`, `label`, `external`.
 	 *
 	 * @return string Safe markup; '' without a URL and a label.
+	 * @since 1.0.0
 	 */
 	private static function link( mixed $link ): string {
 		if ( ! is_array( $link ) ) {
@@ -192,6 +196,7 @@ final class FactsType extends AbstractLayoutType {
 	 *                     to show them as they are.
 	 *
 	 * @return string Safe markup; '' for none.
+	 * @since 1.0.0
 	 */
 	private static function chips( mixed $chips, mixed $fold ): string {
 		$items = '';
@@ -226,6 +231,7 @@ final class FactsType extends AbstractLayoutType {
 	 * @param mixed $value The value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function text( mixed $value ): string {
 		return is_scalar( $value ) ? trim( (string) $value ) : '';
@@ -235,6 +241,7 @@ final class FactsType extends AbstractLayoutType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

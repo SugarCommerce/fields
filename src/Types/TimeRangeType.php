@@ -11,6 +11,8 @@ namespace SugarCommerce\Fields\Types;
 
 /**
  * A start and end time.
+ *
+ * @since 1.0.0
  */
 final class TimeRangeType extends AbstractRangePairType {
 
@@ -18,6 +20,7 @@ final class TimeRangeType extends AbstractRangePairType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {

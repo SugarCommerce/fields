@@ -16,6 +16,8 @@ use SugarCommerce\Fields\Contracts\Action;
 
 /**
  * The actions a field's button may run.
+ *
+ * @since 1.0.0
  */
 final class Actions {
 
@@ -41,6 +43,7 @@ final class Actions {
 	 * The shared registry.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function shared(): self {
 		if ( null === self::$shared ) {
@@ -56,6 +59,7 @@ final class Actions {
 	 * @param Action $action The action.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function register( Action $action ): self {
 		$this->actions[ $action->name() ] = $action;
@@ -69,6 +73,7 @@ final class Actions {
 	 * @param string $name Action name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $name ): bool {
 		return isset( $this->actions[ $name ] );
@@ -80,6 +85,7 @@ final class Actions {
 	 * @param string $name Action name.
 	 *
 	 * @return Action|null
+	 * @since 1.0.0
 	 */
 	public function get( string $name ): ?Action {
 		return $this->actions[ $name ] ?? null;
@@ -89,6 +95,7 @@ final class Actions {
 	 * Every registered action name.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function names(): array {
 		return array_keys( $this->actions );

@@ -34,6 +34,8 @@ use SugarCommerce\Fields\Support\Resolve;
  * is gathered here and handed back through values() for the caller's own save
  * to deal with. That is also what makes this safe to use for a form that may
  * be cancelled.
+ *
+ * @since 1.0.0
  */
 final class ObjectContext implements Context {
 
@@ -52,10 +54,12 @@ final class ObjectContext implements Context {
 	private array $written = [];
 
 	/**
-	 * Construct.
+	 * Read values off an object, or none for a new record.
 	 *
 	 * @param object|null $subject The object to read from, or null for a new
 	 *                             record, where every field takes its default.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( ?object $subject = null ) {
 		$this->subject = $subject;
@@ -68,6 +72,7 @@ final class ObjectContext implements Context {
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -90,6 +95,7 @@ final class ObjectContext implements Context {
 	 * @param mixed      $value     Sanitized value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -109,6 +115,7 @@ final class ObjectContext implements Context {
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {
@@ -119,6 +126,7 @@ final class ObjectContext implements Context {
 	 * Everything the field set wrote.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function values(): array {
 		return $this->written;
@@ -128,6 +136,7 @@ final class ObjectContext implements Context {
 	 * The object being read.
 	 *
 	 * @return object|null
+	 * @since 1.0.0
 	 */
 	public function subject(): ?object {
 		return $this->subject;
@@ -143,6 +152,7 @@ final class ObjectContext implements Context {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function key( Field $field ): string {
 		return (string) $field->get( 'meta_key', $field->key() );

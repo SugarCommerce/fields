@@ -37,6 +37,8 @@ use SugarCommerce\Fields\Traits\UserFields\Saving;
  * object being edited may be the person editing it, and a field that is
  * fine for an administrator to set on someone else is not always one the
  * subject should set on themselves.
+ *
+ * @since 1.0.0
  */
 class UserFields {
 
@@ -92,10 +94,13 @@ class UserFields {
 	private string $id;
 
 	/**
-	 * Construct.
+	 * Add the fields to the profile screens under a heading, stored as user
+	 * meta through the encrypting context.
 	 *
 	 * @param array<string, array<string, mixed>> $fields        Field configuration.
 	 * @param string                              $section_title Heading above the fields.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $fields, string $section_title = '' ) {
 		self::declare_config_keys();
@@ -138,6 +143,7 @@ class UserFields {
 	 * Declare these meta keys to WordPress.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_meta(): void {
 		$this->set->register_meta();
@@ -147,6 +153,7 @@ class UserFields {
 	 * Attach the profile screens' hooks.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function load_hooks(): void {
 		// Your own profile, and someone else's.
@@ -166,6 +173,7 @@ class UserFields {
 	 * Enqueue the kit on the user screens only.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -181,6 +189,7 @@ class UserFields {
 	 * Get the field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function get_fields(): array {
 		return $this->fields;
@@ -192,6 +201,7 @@ class UserFields {
 	 * @param string $meta_key The meta key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function get_field( string $meta_key ): ?array {
 		return $this->fields[ $meta_key ] ?? null;
@@ -205,6 +215,7 @@ class UserFields {
 	 *                                                           "Additional Information" when empty.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function register( array $fields, string $section_title = '' ): self {
 		return new self( $fields, $section_title );
@@ -221,6 +232,7 @@ class UserFields {
 	 * @param mixed  $fallback Returned when the field is unknown or unset.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public static function value( int $user_id, string $key, mixed $fallback = null ): mixed {
 		$fields = self::get_instance_for( $key );
@@ -231,6 +243,7 @@ class UserFields {
 	 * Get every registered field, across every instance.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_all_fields(): array {
 		$fields = [];
@@ -248,6 +261,7 @@ class UserFields {
 	 * @param string $meta_key The meta key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function get_field_by_key( string $meta_key ): ?array {
 		return self::get_all_fields()[ $meta_key ] ?? null;
@@ -263,6 +277,7 @@ class UserFields {
 	 * @param string $meta_key The meta key.
 	 *
 	 * @return self|null
+	 * @since 1.0.0
 	 */
 	public static function get_instance_for( string $meta_key ): ?self {
 		foreach ( self::$instances as $instance ) {
@@ -284,6 +299,7 @@ class UserFields {
 	 * give, aimed at the wrong thing.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function declare_config_keys(): void {
 		static $declared = false;
@@ -311,6 +327,7 @@ class UserFields {
 	 * @param mixed  $fallback  Returned when the field is unknown or unset.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get_value( int $user_id, string $key, mixed $fallback = null ): mixed {
 		$field = $this->set->field( $key, $user_id );

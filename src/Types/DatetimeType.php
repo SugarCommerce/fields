@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A native date and time input.
+ *
+ * @since 1.0.0
  */
 final class DatetimeType extends AbstractInputType {
 
@@ -20,6 +22,7 @@ final class DatetimeType extends AbstractInputType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -33,6 +36,7 @@ final class DatetimeType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -43,6 +47,7 @@ final class DatetimeType extends AbstractInputType {
 	 * The config spelling is "datetime"; the HTML type is "datetime-local".
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {

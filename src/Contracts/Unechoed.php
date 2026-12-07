@@ -31,6 +31,8 @@ namespace SugarCommerce\Fields\Contracts;
  *
  * A contract and not a method on FieldType, so a type written elsewhere
  * against that interface does not stop loading the day this was added.
+ *
+ * @since 1.0.0
  */
 interface Unechoed {
 }

@@ -63,6 +63,8 @@ use SugarCommerce\Fields\Icons\Icons;
  *   stored; '' drops the row.
  * - `strings` -- the words the script says, over the defaults.
  * - `upload_params`, `sources`, `accept` -- as on `file_url`.
+ *
+ * @since 1.0.0
  */
 final class AttachmentsType extends RepeaterType implements AdminOnly {
 
@@ -75,6 +77,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -85,6 +88,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * Wording about files, and the kinds a tile tells apart.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -114,6 +118,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * The kinds of file a tile tells apart, and the extensions of each.
 	 *
 	 * @return array<string, string[]>
+	 * @since 1.0.0
 	 */
 	public static function default_kinds(): array {
 		return [
@@ -132,6 +137,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * The icon each kind is drawn with.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function default_icons(): array {
 		return [
@@ -154,6 +160,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -166,6 +173,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return Field
+	 * @since 1.0.0
 	 */
 	private function prepared( Field $field ): Field {
 		return $field->with_config(
@@ -187,6 +195,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function is_single_line( Field $field ): bool {
@@ -199,6 +208,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function modifiers( Field $field ): array {
@@ -212,6 +222,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $child The row's path field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function tile_for( Field $field, Field $child ): string {
 		$path = is_scalar( $child->value() ) ? trim( (string) $child->value() ) : '';
@@ -236,6 +247,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $input The hidden input carrying it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function tile( Field $field, string $path, string $input ): string {
 		$about  = self::describe( $field, $path );
@@ -274,6 +286,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 *
 	 * @return array{name: string, kind: string, source: string, meta: string, picture: string} And
 	 *         any other key the plugin's answer had, for its `below`.
+	 * @since 1.0.0
 	 */
 	public static function describe( Field $field, string $path ): array {
 		if ( '' === $path ) {
@@ -310,6 +323,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $path The path.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function name_of( string $path ): string {
 		$path = (string) preg_replace( '/[?#].*$/', '', $path );
@@ -325,6 +339,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $name  The name.
 	 *
 	 * @return string A kind, or `file`.
+	 * @since 1.0.0
 	 */
 	public static function kind_of( Field $field, string $name ): string {
 		$extension = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
@@ -345,6 +360,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $path  The path.
 	 *
 	 * @return string A key of `locations`, or `link`.
+	 * @since 1.0.0
 	 */
 	public static function location_of( Field $field, string $path ): string {
 		$plain = ! preg_match( '/^[a-z][a-z0-9+.-]*:/i', $path );
@@ -371,6 +387,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $url A link or a prefix of one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function bare( string $url ): string {
 		return (string) preg_replace( '#^https?://#i', '', $url );
@@ -382,6 +399,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The list.
 	 *
 	 * @return array<string, array{label: string, prefixes: string[], plain: bool, pictures: bool}>
+	 * @since 1.0.0
 	 */
 	private static function locations( Field $field ): array {
 		$locations = [];
@@ -408,6 +426,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The list.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function location_labels( Field $field ): array {
 		return array_map( static fn( array $location ): string => $location['label'], self::locations( $field ) );
@@ -420,6 +439,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param string $kind  The kind.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function icon( Field $field, string $kind ): string {
 		$icons = (array) $field->get( 'icons', [] );
@@ -439,6 +459,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 *
 	 * @return array{0: string, 1: string} The part that may be cut, and the
 	 *                                     part that is kept.
+	 * @since 1.0.0
 	 */
 	public static function split_name( string $name ): array {
 		$length = mb_strlen( $name );
@@ -463,6 +484,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_add_button( Field $field ): string {
@@ -506,6 +528,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function script_config( Field $field ): array {
 		$icons = [];
@@ -540,6 +563,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function protocols( Field $field ): array {
 		$protocols = array_map( 'strval', (array) $field->get( 'protocols', [] ) );
@@ -559,6 +583,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function sources( Field $field ): array {
 		return false === $field->get( 'sources', true ) ? [] : FileUrlType::sources( $field );
@@ -570,6 +595,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function strings( Field $field ): array {
 		$defaults = [
@@ -607,6 +633,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<int, array<string, string>>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -642,6 +669,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string The path, or '' for something that is not one.
+	 * @since 1.0.0
 	 */
 	private function sanitize_path( mixed $value, Field $field ): string {
 		$callback = $field->get( 'sanitize_path' );
@@ -667,6 +695,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * Media and the file sources' scripts, as a file field has.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -682,6 +711,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -700,6 +730,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

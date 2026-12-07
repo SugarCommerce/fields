@@ -14,6 +14,19 @@
  *
  *   php bin/build-icons.php heroicons /path/to/heroicons-2.2.0
  *
+ * Arguments:
+ *
+ *   <set>      the set to bring in: `heroicons`, the only one it knows
+ *   <release>  the unpacked upstream release
+ *
+ * It empties each of the set's folders under assets/icons first, so an
+ * icon upstream removed goes too, prints how many icons and bytes it wrote
+ * to each, and copies the licence in beside them. An icon the cleaning
+ * leaves nothing of is skipped and named on standard error.
+ *
+ * Exit status: 0 when the icons are written; 1, with the usage, when the
+ * set is not one it knows or the release folder does not exist.
+ *
  * Heroicons comes from https://github.com/tailwindlabs/heroicons/releases
  * (`optimized/24/outline` and `optimized/24/solid`). Update
  * Icons\Icons::HEROICONS_VERSION and the README's table when a release

@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Screens\Errors;
  * Saving a user's fields, only the ones the editor may see and change.
  *
  * Part of UserFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Saving {
 
@@ -29,6 +31,7 @@ trait Saving {
 	 * @param int $user_id The user id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save( int $user_id ): void {
 		if ( ! current_user_can( 'edit_user', $user_id ) ) {
@@ -57,6 +60,7 @@ trait Saving {
 	 * @param int $user_id The user being edited.
 	 *
 	 * @return FieldSet
+	 * @since 1.0.0
 	 */
 	private function restricted( int $user_id ): FieldSet {
 		$allowed = array_filter(
@@ -76,6 +80,7 @@ trait Saving {
 	 * @param string $screen  Which screen: profile or add.
 	 *
 	 * @return \SugarCommerce\Fields\Field[]
+	 * @since 1.0.0
 	 */
 	private function visible_fields( int $user_id, string $screen ): array {
 		$fields = [];
@@ -117,6 +122,7 @@ trait Saving {
 	 * @param int                  $user_id The user being edited.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function permitted( array $config, int $user_id ): bool {
 		$editing_self = $user_id > 0 && get_current_user_id() === $user_id;

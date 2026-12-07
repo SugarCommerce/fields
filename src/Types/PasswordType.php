@@ -38,6 +38,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * it sends nothing: it marks the field, says so in the box, and turns into
  * Undo. The removal rides the form's own save, with the form's own nonce
  * and capability, as the field set's CLEAR_KEY.
+ *
+ * @since 1.0.0
  */
 final class PasswordType extends AbstractInputType implements Unechoed {
 
@@ -45,6 +47,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -61,6 +64,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function control( Field $field, Attributes $attributes ): string {
@@ -115,6 +119,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function remove( Field $field ): string {
 		$name   = (string) $field->get( 'clear_name', '' );
@@ -159,6 +164,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -171,6 +177,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_value( Field $field ): string {
@@ -181,6 +188,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

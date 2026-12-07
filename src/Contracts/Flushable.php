@@ -23,6 +23,8 @@ namespace SugarCommerce\Fields\Contracts;
  * routinely wrapped — in encryption, in a constant override — and a wrapped
  * store that never gets flushed stages a whole page of values and silently
  * discards them at the end of the request.
+ *
+ * @since 1.0.0
  */
 interface Flushable {
 
@@ -32,6 +34,7 @@ interface Flushable {
 	 * Must be safe to call when nothing is staged.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save(): void;
 }

@@ -27,6 +27,8 @@ use SugarCommerce\Fields\Support\Lookups;
  * The searches, buttons and lookups a set's fields call, registered under the names the fields emit.
  *
  * Part of FieldSet: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Endpoints {
 
@@ -40,6 +42,7 @@ trait Endpoints {
 	 * so several field sets on one screen is not a problem.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function boot_endpoints(): void {
 		static $booted = false;
@@ -64,6 +67,7 @@ trait Endpoints {
 	 * the handler on a later request, when nothing has rendered.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function register_lookups(): void {
 		foreach ( $this->configs as $key => $config ) {
@@ -96,6 +100,7 @@ trait Endpoints {
 	 * meaningless to anyone who has not registered it.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function register_search_sources(): void {
 		$sources = Sources::shared();
@@ -141,6 +146,7 @@ trait Endpoints {
 	 * map as well as from a single `action_callback`.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function register_actions(): void {
 		$actions = Actions::shared();
@@ -185,6 +191,7 @@ trait Endpoints {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function rich_inputs( array $config ): array {
 		$rich = array_map( 'strval', (array) ( $config['action_rich'] ?? [] ) );
@@ -209,6 +216,7 @@ trait Endpoints {
 	 * @param string $name Action name within the field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function action_name( string $key, string $name ): string {
 		return sanitize_key(
@@ -222,6 +230,7 @@ trait Endpoints {
 	 * @param string $key Field key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function source_name( string $key ): string {
 		return sanitize_key( ( '' === $this->input_prefix ? '' : $this->input_prefix . '_' ) . $key );
@@ -234,6 +243,7 @@ trait Endpoints {
 	 * @param string $key Field key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function lookup_name( string $key ): string {
 		$named = (string) ( $this->configs[ $key ]['lookup_name'] ?? '' );
@@ -255,6 +265,7 @@ trait Endpoints {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function source_name_for( string $key, array $config ): string {
 		$named = (string) ( $config['search_source'] ?? '' );
@@ -269,6 +280,7 @@ trait Endpoints {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function action_names_for( string $key, array $config ): array {
 		$names    = [];

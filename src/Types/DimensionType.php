@@ -29,6 +29,8 @@ use SugarCommerce\Fields\Field;
  * rather than a choice of one. A unit that is not offered is read as the
  * default, so a stored "pt" on a field that has since dropped points comes
  * back as something the select can show.
+ *
+ * @since 1.0.0
  */
 final class DimensionType extends AbstractType {
 
@@ -44,9 +46,10 @@ final class DimensionType extends AbstractType {
 	];
 
 	/**
-	 * Defaults.
+	 * Configuration defaults: a length, in any step.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -63,6 +66,7 @@ final class DimensionType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -127,6 +131,7 @@ final class DimensionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array{value?: int|float, unit?: string}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -150,6 +155,7 @@ final class DimensionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array{value: int|float|string, unit: string}
+	 * @since 1.0.0
 	 */
 	private function read( mixed $value, Field $field ): array {
 		$units = self::units( $field );
@@ -202,6 +208,7 @@ final class DimensionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function units( Field $field ): array {
 		$units = $field->get( 'units', 'length' );
@@ -234,6 +241,7 @@ final class DimensionType extends AbstractType {
 	 * @param mixed $value A stored dimension.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function format( mixed $value ): string {
 		if ( ! is_array( $value ) || ! is_numeric( $value['value'] ?? null ) ) {
@@ -252,6 +260,7 @@ final class DimensionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -271,6 +280,7 @@ final class DimensionType extends AbstractType {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

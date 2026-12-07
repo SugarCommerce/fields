@@ -27,6 +27,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * Keyed by the user as well as the object, because the messages are about
  * the values this person posted. Another editor opening the same post a
  * moment later has done nothing wrong and should not be told otherwise.
+ *
+ * @since 1.0.0
  */
 final class Errors {
 
@@ -43,6 +45,7 @@ final class Errors {
 	 * @param array<string, string> $errors    Messages keyed by field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function remember( string $type, int $object_id, string $set, array $errors ): void {
 		$key = self::key( $type, $object_id, $set );
@@ -68,6 +71,7 @@ final class Errors {
 	 *
 	 * @return array<string, string> Messages keyed by field. Empty when
 	 *                               nothing is waiting.
+	 * @since 1.0.0
 	 */
 	public static function recall( string $type, int $object_id, string $set ): array {
 		$key    = self::key( $type, $object_id, $set );
@@ -103,6 +107,7 @@ final class Errors {
 	 * @param array<string, string> $errors Messages keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function notice( array $errors ): string {
 		if ( [] === $errors ) {
@@ -141,6 +146,7 @@ final class Errors {
 	 * @param string $set       The set.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function key( string $type, int $object_id, string $set ): string {
 		return Runtime::key(

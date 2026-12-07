@@ -30,6 +30,8 @@ use SugarCommerce\Fields\Support\Invokable;
  *
  * `unit_position` puts either on the left instead, which is what a currency
  * wants in most of the world's locales.
+ *
+ * @since 1.0.0
  */
 final class AmountType extends AbstractType {
 
@@ -37,6 +39,7 @@ final class AmountType extends AbstractType {
 	 * The config spelling keeps the `_type` suffix both predecessors used.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -47,6 +50,7 @@ final class AmountType extends AbstractType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -70,6 +74,7 @@ final class AmountType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -104,6 +109,7 @@ final class AmountType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function unit_select( Field $field ): string {
 		$unit_id = $field->input_id() . '_unit';
@@ -141,6 +147,7 @@ final class AmountType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function unit_name( Field $field ): string {
 		$key  = $this->unit_key( $field );
@@ -198,6 +205,7 @@ final class AmountType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function unit_options( Field $field ): array {
 		$options = $field->get( 'type_options', [] );
@@ -224,6 +232,7 @@ final class AmountType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return float|string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): float|string {
@@ -250,6 +259,7 @@ final class AmountType extends AbstractType {
 	 * Takes a placeholder on the amount box.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -262,6 +272,7 @@ final class AmountType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -274,6 +285,7 @@ final class AmountType extends AbstractType {
 	 * A number and a unit: two controls on one line.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -284,6 +296,7 @@ final class AmountType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

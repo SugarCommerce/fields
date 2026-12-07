@@ -32,6 +32,8 @@ use Exception;
  *
  * Everything else — rendering, sanitizing, accessibility — comes from
  * the engine.
+ *
+ * @since 1.0.0
  */
 class QuickEditFields {
 
@@ -88,12 +90,14 @@ class QuickEditFields {
 	private bool $rendered = false;
 
 	/**
-	 * Construct.
+	 * Add the fields to a post type's quick edit, and hook in at admin_init.
 	 *
 	 * @param array<string, array<string, mixed>> $fields    Field configuration.
 	 * @param string                              $post_type The post type.
 	 *
 	 * @throws Exception If the post type is empty.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $fields, string $post_type ) {
 		self::declare_config_keys();
@@ -132,6 +136,7 @@ class QuickEditFields {
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function inline_only( array $fields ): array {
 		return Inline::fields( $fields );
@@ -141,6 +146,7 @@ class QuickEditFields {
 	 * Attach the hooks.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function load_hooks(): void {
 		add_action( 'quick_edit_custom_box', [ $this, 'render' ], 10, 2 );
@@ -162,6 +168,7 @@ class QuickEditFields {
 	 * @param string $hook_suffix The current screen's hook.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue( string $hook_suffix ): void {
 		if ( 'edit.php' !== $hook_suffix ) {
@@ -187,6 +194,7 @@ class QuickEditFields {
 	 * @param string $post_type   The post type.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render( string $column_name, string $post_type ): void {
 		// An instance property, not a static. A static inside a method lives
@@ -228,6 +236,7 @@ class QuickEditFields {
 	 * @param int      $post_id The post id.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function add_row_values( array $classes, array $css, int $post_id ): array {
 		// Only a row this user can quick edit, and only the fields they may
@@ -267,6 +276,7 @@ class QuickEditFields {
 	 * @param int $post_id The post id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save( int $post_id ): void {
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -313,6 +323,7 @@ class QuickEditFields {
 	 * @param int $post_id The post being saved.
 	 *
 	 * @return FieldSet
+	 * @since 1.0.0
 	 */
 	private function permitted_set( int $post_id ): FieldSet {
 		$keys = [];
@@ -335,6 +346,7 @@ class QuickEditFields {
 	 * kit on the same list neither prints nor accepts it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function nonce_action(): string {
 		return Runtime::key( 'quick_edit_' . sanitize_key( $this->post_type ) );
@@ -344,6 +356,7 @@ class QuickEditFields {
 	 * The nonce field's name: this build's own.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function nonce_name(): string {
 		return Runtime::key( 'quick_edit_' . sanitize_key( $this->post_type ) . '_nonce' );
@@ -356,6 +369,7 @@ class QuickEditFields {
 	 * @param int   $post_id The post, or 0 for the panel as a whole.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function permitted( Field $field, int $post_id = 0 ): bool {
 		return Inline::permitted( $field, $post_id );
@@ -369,6 +383,8 @@ class QuickEditFields {
 	 *
 	 * @return self[] One instance per post type.
 	 * @throws Exception If a post type is empty.
+	 *
+	 * @since 1.0.0
 	 */
 	public static function register( string|array $post_types, array $fields ): array {
 		$instances = [];
@@ -385,6 +401,7 @@ class QuickEditFields {
 	 * @param string $post_type The post type.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_fields_for( string $post_type ): array {
 		return isset( self::$instances[ $post_type ] ) ? self::$instances[ $post_type ]->fields : [];
@@ -394,6 +411,7 @@ class QuickEditFields {
 	 * Get this instance's field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function get_fields(): array {
 		return $this->fields;
@@ -405,6 +423,7 @@ class QuickEditFields {
 	 * @param string $key Field key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function get_field( string $key ): ?array {
 		return $this->fields[ $key ] ?? null;
@@ -419,6 +438,7 @@ class QuickEditFields {
 	 * the warning it exists to give, aimed at the wrong thing.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function declare_config_keys(): void {
 		static $declared = false;
@@ -449,6 +469,7 @@ class QuickEditFields {
 	 * @param array<string, string> $columns The list table's columns.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function ensure_column( array $columns ): array {
 		// Core's own, which the hook is never fired for.
@@ -469,6 +490,7 @@ class QuickEditFields {
 	 * @param string $column The column being rendered.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_column( string $column ): void {
 	}

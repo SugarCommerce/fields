@@ -35,6 +35,8 @@ use WP_Error;
  * numbers do. A site with a content security policy allows
  * `https://www.openstreetmap.org` in `frame-src`; `map => false` leaves the
  * map off.
+ *
+ * @since 1.0.0
  */
 final class LocationType extends AbstractType implements Lookup {
 
@@ -45,9 +47,10 @@ final class LocationType extends AbstractType implements Lookup {
 	private const int PLACES = 7;
 
 	/**
-	 * Defaults.
+	 * Configuration defaults: a map under the coordinates.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -61,6 +64,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -136,6 +140,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param string $address What the point is, for the map's title.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function map( float $lat, float $lng, string $address = '' ): string {
 		return sprintf(
@@ -162,6 +167,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param float $delta Half the box's side, in degrees.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function map_url( float $lat, float $lng, float $delta = 0.005 ): string {
 		$box = [
@@ -188,6 +194,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param Field $field The field.
 	 *
 	 * @return array{address?: string, lat?: float, lng?: float}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -219,6 +226,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -243,6 +251,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return callable|null
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function lookup_handler( array $config ): ?callable {
@@ -262,6 +271,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param string          $query    What was typed.
 	 *
 	 * @return array{lat: float, lng: float, address: string}|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function locate( callable|object $geocoder, string $query ): array|WP_Error {
 		$query = trim( $query );
@@ -309,6 +319,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function lookup_capability( array $config ): string {
@@ -321,6 +332,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param float $value A coordinate.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function number( float $value ): string {
 		$written = rtrim( rtrim( number_format( $value, self::PLACES, '.', '' ), '0' ), '.' );
@@ -334,6 +346,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -351,6 +364,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * A box and a button, which a placeholder suits.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -361,6 +375,7 @@ final class LocationType extends AbstractType implements Lookup {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

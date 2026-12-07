@@ -16,6 +16,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
 
 /**
  * The core visual editor.
+ *
+ * @since 1.0.0
  */
 final class WysiwygType extends AbstractType implements AdminOnly {
 
@@ -23,6 +25,7 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -45,6 +48,7 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -166,6 +170,7 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 	 * @param string[] $theme The theme's editor stylesheets.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function without_theme_styles( string $css, array $theme ): string {
 		$theme = array_map(
@@ -215,6 +220,7 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -225,6 +231,7 @@ final class WysiwygType extends AbstractType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

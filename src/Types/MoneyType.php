@@ -34,6 +34,8 @@ use SugarCommerce\Fields\Field;
  * puts spinners in a control this narrow, refuses a pasted "1,999.00"
  * outright, and reports a value the browser has already reformatted; money is
  * typed, and what was typed is what the caller parses.
+ *
+ * @since 1.0.0
  */
 final class MoneyType extends AbstractType {
 
@@ -41,6 +43,7 @@ final class MoneyType extends AbstractType {
 	 * The type id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -51,6 +54,7 @@ final class MoneyType extends AbstractType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -69,6 +73,7 @@ final class MoneyType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -123,6 +128,7 @@ final class MoneyType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function symbol( Field $field ): string {
 		$symbol = (string) $field->get( 'symbol', '' );
@@ -149,6 +155,7 @@ final class MoneyType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -165,6 +172,7 @@ final class MoneyType extends AbstractType {
 	 * It has a placeholder like any other text input.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -175,6 +183,7 @@ final class MoneyType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

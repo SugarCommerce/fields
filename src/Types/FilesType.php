@@ -30,6 +30,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * The columns are defaults rather than fixtures. A caller who passes `fields`
  * gets theirs — a third column for a download limit, say — and still gets the
  * table layout and the wording.
+ *
+ * @since 1.0.0
  */
 final class FilesType extends RepeaterType implements AdminOnly {
 
@@ -37,6 +39,7 @@ final class FilesType extends RepeaterType implements AdminOnly {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -47,6 +50,7 @@ final class FilesType extends RepeaterType implements AdminOnly {
 	 * Two columns, a table, and wording about files rather than rows.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {

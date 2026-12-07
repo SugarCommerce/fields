@@ -23,6 +23,8 @@ namespace SugarCommerce\Fields\Types;
  * currencies has no use for a list of a hundred and thirty-six, and passes
  * its own `options` map instead -- which works without the package, since
  * the option list is the allow-list and nothing else is consulted.
+ *
+ * @since 1.0.0
  */
 final class CurrencyType extends AbstractCodeType {
 
@@ -30,6 +32,7 @@ final class CurrencyType extends AbstractCodeType {
 	 * Options come from the currencies preset.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {

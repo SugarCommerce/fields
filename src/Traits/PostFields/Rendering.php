@@ -26,6 +26,8 @@ use WP_Post;
  * Drawing a metabox's fields: in sections, in a table, or behind the panel tabs.
  *
  * Part of PostFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
@@ -35,6 +37,7 @@ trait Rendering {
 	 * @param WP_Post $post The post being edited.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render( WP_Post $post ): void {
 		wp_nonce_field( 'save_' . $this->id, $this->id . '_nonce' );
@@ -79,6 +82,7 @@ trait Rendering {
 	 * @param string[]              $skip   Fields drawn somewhere else.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_panels( WP_Post $post, array $errors, array $skip = [] ): string {
 		$visible = [];
@@ -128,6 +132,7 @@ trait Rendering {
 	 * @param array<string, string> $errors Messages from the last save, keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_sections( array $fields, array $errors ): string {
 		$layout = Sections::split( $fields );
@@ -152,6 +157,7 @@ trait Rendering {
 	 * @param array<string, string> $errors Messages from the last save, keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_table( array $fields, array $errors ): string {
 		ob_start();
@@ -178,6 +184,7 @@ trait Rendering {
 	 * @param array<string, string> $errors Messages from the last save, keyed by field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_row( Field $field, array $errors ): void {
 		$type = $field->type();

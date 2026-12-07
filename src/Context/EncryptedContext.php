@@ -48,6 +48,8 @@ use SugarCommerce\Fields\Traits\EncryptedContext\Sealing;
  * trade for a credential — it is why a leaked database alone is not enough to
  * use one — but it means an encrypted field is not something to put in a
  * migration and expect to survive.
+ *
+ * @since 1.0.0
  */
 final class EncryptedContext implements Context, Flushable, Registrable, Sealer {
 
@@ -115,7 +117,8 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	private string $purpose;
 
 	/**
-	 * Construct.
+	 * Wrap a context so encrypted fields are sealed on the way in and opened
+	 * on the way out.
 	 *
 	 * @param Context     $inner   The context to wrap.
 	 * @param string|null $purpose What the values are, such as
@@ -123,6 +126,8 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 *                             under a key of its own. A field naming
 	 *                             its own (`'encrypted' => 'my-plugin/stripe'`)
 	 *                             wins. DEFAULT_PURPOSE when left out.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( Context $inner, ?string $purpose = null ) {
 		$this->inner   = $inner;
@@ -136,6 +141,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -176,6 +182,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param mixed      $value     Sanitized value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -220,6 +227,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param string $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function opens( Field $field, string $value ): bool {
@@ -241,6 +249,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param mixed $value The value about to be stored.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function worth_encrypting( mixed $value ): bool {
 		if ( null === $value || '' === $value || [] === $value ) {
@@ -257,6 +266,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {
@@ -278,6 +288,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function applies( Field $field ): bool {
 		return $this->wants( $field ) && self::available();
@@ -289,6 +300,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function wants( Field $field ): bool {
 		return (bool) $field->get( 'encrypted', false );
@@ -303,6 +315,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function purpose_of( Field $field ): string {
 		$named = $field->get( 'encrypted', false );
@@ -317,6 +330,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param string $purpose As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function clean_purpose( string $purpose ): string {
 		return strtolower( trim( $purpose ) );
@@ -329,6 +343,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param string $purpose The purpose it was sealed for.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function unreadable( mixed $stored, string $purpose ): bool {
 		return self::is_ciphertext( $stored ) && ( ! self::available() || null === self::decrypt( (string) $stored, $purpose ) );
@@ -340,6 +355,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * @param Field $field The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function refuse( Field $field ): void {
 		_doing_it_wrong(
@@ -360,6 +376,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * an option-backed set behind one would stage every value and write none.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function save(): void {
@@ -376,6 +393,7 @@ final class EncryptedContext implements Context, Flushable, Registrable, Sealer 
 	 * true, and a term screen's would too, which is not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function meta_type(): string {

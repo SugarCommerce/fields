@@ -25,6 +25,20 @@
  *
  *   ... --calls=register_user_fields README.md
  *
+ * Arguments and options:
+ *
+ *   <file>...       the markdown to read (default README.md and
+ *                   EXAMPLES.md, where they exist)
+ *   --types=<list>  field types the library draws itself
+ *   --keys=<list>   configuration keys the library reads itself; those it
+ *                   declares with Field::allow_config_keys() in src/ count
+ *                   without saying
+ *   --calls=<list>  only configurations handed to these calls are read
+ *
+ * Exit status: 0 when every documented field is real; 1 when one names a
+ * type or a key nothing reads (each is listed), a file does not exist, or
+ * the kit cannot be autoloaded.
+ *
  * @package SugarCommerce\Fields
  */
 
@@ -106,6 +120,7 @@ $extra_keys = array_merge( $extra_keys, declared_config_keys( getcwd() . '/src' 
  * @param string $directory The library's `src`.
  *
  * @return string[]
+ * @since 1.0.0
  */
 function declared_config_keys( string $directory ): array {
 	if ( ! is_dir( $directory ) ) {
@@ -147,6 +162,7 @@ function declared_config_keys( string $directory ): array {
  * @param string $markdown File contents.
  *
  * @return array<int, array{0: int, 1: string}>
+ * @since 1.0.0
  */
 function fenced_php( string $markdown ): array {
 	$lines  = explode( "\n", $markdown );
@@ -199,6 +215,8 @@ function fenced_php( string $markdown ): array {
  * @return mixed The value.
  *
  * @throws UnexpectedValueException When the literal is not constant.
+ *
+ * @since 1.0.0
  */
 function literal_value( string $literal ) {
 	// The lenient mode on purpose: TOKEN_PARSE would raise on a literal that
@@ -236,6 +254,8 @@ function literal_value( string $literal ) {
  * @return mixed
  *
  * @throws UnexpectedValueException When the next token is not a constant.
+ *
+ * @since 1.0.0
  */
 function read_value( array $tokens, int &$position ) {
 	$token = $tokens[ $position ] ?? null;
@@ -327,6 +347,8 @@ const TRANSLATION_CALLS = [ '__', '_x', '_n', '_nx', 'esc_html__', 'esc_attr__',
  * @return string
  *
  * @throws UnexpectedValueException When the arguments are not constant.
+ *
+ * @since 1.0.0
  */
 function read_translation( array $tokens, int &$position ): string {
 	if ( '(' !== ( $tokens[ $position ] ?? null ) ) {
@@ -365,6 +387,8 @@ function read_translation( array $tokens, int &$position ): string {
  * @return array<array-key, mixed>
  *
  * @throws UnexpectedValueException When the array is not constant.
+ *
+ * @since 1.0.0
  */
 function read_array( array $tokens, int &$position, string $close = ']' ): array {
 	// Past the opening bracket.
@@ -439,6 +463,7 @@ function read_array( array $tokens, int &$position, string $close = ']' ): array
  * @param int                                         $position Cursor, by reference.
  *
  * @return mixed The value, or null where it is not constant.
+ * @since 1.0.0
  */
 function read_entry( array $tokens, int &$position ) {
 	$start = $position;
@@ -477,6 +502,7 @@ function read_entry( array $tokens, int &$position ) {
  * @param int                                         $position Cursor.
  *
  * @return bool
+ * @since 1.0.0
  */
 function starts_constant( array $tokens, int $position ): bool {
 	$token = $tokens[ $position ] ?? null;
@@ -527,6 +553,7 @@ function starts_constant( array $tokens, int $position ): bool {
  * @param int                                         $position Cursor, by reference.
  *
  * @return null Always, being the stand-in for a value that is not constant.
+ * @since 1.0.0
  */
 function skip_expression( array $tokens, int &$position ) {
 	$depth = 0;
@@ -577,6 +604,7 @@ function skip_expression( array $tokens, int &$position ) {
  * @param string $token The token text, quotes included.
  *
  * @return string
+ * @since 1.0.0
  */
 function unquote( string $token ): string {
 	$quote = $token[0];
@@ -605,6 +633,7 @@ function unquote( string $token ): string {
  * @param string $code A fenced PHP block.
  *
  * @return array<int, array<string, mixed>>
+ * @since 1.0.0
  */
 function configs_in( string $code ): array {
 	global $only_calls;
@@ -713,6 +742,7 @@ function configs_in( string $code ): array {
  * @param mixed $value A candidate.
  *
  * @return bool
+ * @since 1.0.0
  */
 function is_field_map( mixed $value ): bool {
 	if ( ! is_array( $value ) || [] === $value ) {
@@ -740,6 +770,7 @@ function is_field_map( mixed $value ): bool {
  * @param string               $where    A label for messages.
  *
  * @return string[] Problems found.
+ * @since 1.0.0
  */
 function check_fields( array $fields, Registry $registry, string $where ): array {
 	global $extra_types, $extra_keys;

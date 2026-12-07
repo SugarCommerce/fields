@@ -21,6 +21,8 @@ use SugarCommerce\Geo\Countries;
  * Drawing an address's parts in the order and with the names its country uses.
  *
  * Part of AddressType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Parts {
 
@@ -30,6 +32,7 @@ trait Parts {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function shown( Field $field ): array {
 		$extra = array_map( 'strval', (array) $field->get( 'parts', [] ) );
@@ -58,6 +61,7 @@ trait Parts {
 	 * @param bool                 $disabled Whether it is locked.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function country( Field $field, string $current, array $layout, string $id, string $name, bool $required, bool $disabled ): string {
 		$options = '' === $current || ! $required
@@ -105,6 +109,7 @@ trait Parts {
 	 * @param bool                 $spare    Whether the country has no place for it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function part( Field $field, string $part, array $value, array $layout, string $id, string $name, bool $required, bool $disabled, bool $spare ): string {
 		$must  = $required && ! empty( $layout['required'][ $part ] );
@@ -157,6 +162,7 @@ trait Parts {
 	 * @param array<int, array{id: string, text: string}> $regions The country's regions.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function state( Attributes $input, string $current, array $regions ): string {
 		$listed  = [] !== $regions;
@@ -202,6 +208,7 @@ trait Parts {
 	 * @param string $part  The part.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function autocomplete( Field $field, string $part ): string {
 		$section = sanitize_key( (string) $field->get( 'autocomplete', '' ) );
@@ -219,6 +226,7 @@ trait Parts {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function countries( Field $field ): array {
 		$all     = Countries::all();

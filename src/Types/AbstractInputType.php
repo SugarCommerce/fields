@@ -29,6 +29,8 @@ use SugarCommerce\Fields\Support\Markup;
  * number -- is wanted on a text as often as on a number, and a running count
  * against a `maxlength` on either, so both live here rather than on
  * whichever type asked first.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractInputType extends AbstractType {
 
@@ -36,6 +38,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * The HTML input type attribute.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function input_type(): string;
 
@@ -46,6 +49,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -90,6 +94,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function control( Field $field, Attributes $attributes ): string {
 		// A hidden input has no box to draw in.
@@ -193,6 +198,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Attributes $attributes The input's attributes, given the bar.
 	 *
 	 * @return string The count's words for assistive technology.
+	 * @since 1.0.0
 	 */
 	protected function counter( Field $field, string $value, Attributes $attributes ): string {
 		if ( 'hidden' === $this->input_type() ) {
@@ -221,6 +227,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -235,6 +242,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_value( Field $field ): string {
 		$value = $field->value();
@@ -252,6 +260,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param Attributes $attributes Attributes being built.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function apply_constraints( Field $field, Attributes $attributes ): void {
 		foreach ( [ 'minlength', 'maxlength', 'pattern', 'inputmode', 'step', 'min', 'max' ] as $constraint ) {
@@ -265,6 +274,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * @param \SugarCommerce\Fields\Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function width_class( Field $field ): string {
 		return match ( (string) $field->get( 'size', 'regular' ) ) {
@@ -280,6 +290,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * Every single-input type takes a placeholder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -292,6 +303,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * A plain input needs nothing started in JavaScript and fits a row.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -302,6 +314,7 @@ abstract class AbstractInputType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

@@ -20,6 +20,8 @@ use WP_User_Query;
  * email address on the site.
  *
  * It can also add a user from an email address, for a picker that offers to.
+ *
+ * @since 1.0.0
  */
 final class UserSource implements Source, Creates {
 
@@ -27,6 +29,7 @@ final class UserSource implements Source, Creates {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -37,6 +40,7 @@ final class UserSource implements Source, Creates {
 	 * The capability required to search it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -52,6 +56,7 @@ final class UserSource implements Source, Creates {
 	 * @param int                  $limit Results per page.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {

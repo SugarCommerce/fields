@@ -41,6 +41,8 @@ use SugarCommerce\Fields\Icons\Icons;
  *
  * Destructive is the exception because core makes it one, and because it is
  * the only case where colour carries information the label does not.
+ *
+ * @since 1.0.0
  */
 final class Button {
 
@@ -84,6 +86,7 @@ final class Button {
 	 * } $config Button configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( array $config ): string {
 		$label   = (string) ( $config['label'] ?? '' );

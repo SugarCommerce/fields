@@ -52,6 +52,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * says how it stands, and a line at the top of its panel. Without the
  * script nothing is hidden: every panel is drawn under its own heading, one
  * after the other, and the segments are not drawn at all.
+ *
+ * @since 1.0.0
  */
 final class PanelTabs {
 
@@ -74,6 +76,7 @@ final class PanelTabs {
 	 *                                                                                                                         panel when it names none).
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( string $id, array $panels, array $args = [] ): string {
 		if ( [] === $panels ) {
@@ -117,6 +120,7 @@ final class PanelTabs {
 	 *                      closure returning either.
 	 *
 	 * @return string Safe markup; empty for none.
+	 * @since 1.0.0
 	 */
 	public static function status( mixed $status ): string {
 		if ( $status instanceof \Closure ) {
@@ -146,6 +150,7 @@ final class PanelTabs {
 	 * @param bool                 $selected Whether it is the selected tab.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function tab( string $tab_id, string $panel_id, array $panel, bool $selected ): string {
 		$button = new Attributes();
@@ -192,6 +197,7 @@ final class PanelTabs {
 	 * @param bool                 $is_switch Whether it is a switch's.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function panel( string $tab_id, string $panel_id, array $panel, bool $selected, bool $is_switch ): string {
 		$region = new Attributes();

@@ -16,8 +16,6 @@ use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Security\Svg;
 
 /**
- * Class Icons
- *
  * Every icon set a picker can offer, and the one way to turn a stored icon
  * back into something to draw.
  *
@@ -451,6 +449,7 @@ final class Icons {
 	 * The sets that come with the kit.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function builtin(): array {
 		$icons = dirname( __DIR__, 2 ) . '/assets/icons';
@@ -498,6 +497,7 @@ final class Icons {
 	 * of its icon library.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function core_version(): string {
 		global $wp_version;

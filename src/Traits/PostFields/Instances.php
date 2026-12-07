@@ -16,6 +16,8 @@ namespace SugarCommerce\Fields\Traits\PostFields;
  * Every registered metabox, and reading a field's value or configuration back from them.
  *
  * Part of PostFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Instances {
 
@@ -32,6 +34,7 @@ trait Instances {
 	 *                                     block_editor and fields.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, array $config ): self {
 		return new self( $id, $config );
@@ -52,6 +55,7 @@ trait Instances {
 	 *
 	 * @return mixed The value, the field's default, or null for an unknown
 	 *               field or one with nothing stored.
+	 * @since 1.0.0
 	 */
 	public static function value( int $post_id, string $meta_key, string $metabox_id = '' ): mixed {
 		if ( '' !== $metabox_id ) {
@@ -74,6 +78,7 @@ trait Instances {
 	 * @param string $id Metabox identifier.
 	 *
 	 * @return self|null
+	 * @since 1.0.0
 	 */
 	public static function get_instance( string $id ): ?self {
 		return self::$instances[ $id ] ?? null;
@@ -83,6 +88,7 @@ trait Instances {
 	 * Get every registered metabox's configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_all_metaboxes(): array {
 		$all = [];
@@ -100,6 +106,7 @@ trait Instances {
 	 * @param string $id Metabox identifier.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function get_metabox( string $id ): ?array {
 		return self::$instances[ $id ]?->get_config();
@@ -111,6 +118,7 @@ trait Instances {
 	 * @param string $id Metabox identifier.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_metabox_fields( string $id ): array {
 		return self::$instances[ $id ]?->get_fields() ?? [];
@@ -123,6 +131,7 @@ trait Instances {
 	 * @param string $meta_key   The meta key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function get_field_config( string $metabox_id, string $meta_key ): ?array {
 		return self::get_metabox_fields( $metabox_id )[ $meta_key ] ?? null;
@@ -142,6 +151,7 @@ trait Instances {
 	 * @param mixed  $fallback  Returned when the field is unknown or unset.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get_value( int $post_id, string $key, mixed $fallback = null ): mixed {
 		$field = $this->set->field( $key, $post_id );

@@ -43,6 +43,11 @@ afterEach( () => {
 	asked.mockReset();
 } );
 
+/**
+ * Wait long enough for the script's debounced work to run.
+ *
+ * @return {Promise} Settled after 80ms.
+ */
 const tick = () => new Promise( ( resolve ) => setTimeout( resolve, 80 ) );
 
 /**

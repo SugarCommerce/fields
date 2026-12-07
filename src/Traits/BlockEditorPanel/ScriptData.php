@@ -21,6 +21,8 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
  * What the block editor's sidebar script is given: each field described as a control it can draw.
  *
  * Part of BlockEditorPanel: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait ScriptData {
 
@@ -34,6 +36,7 @@ trait ScriptData {
 	 * library loads its own copy with its own fields.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -90,6 +93,7 @@ trait ScriptData {
 	 * @param string $post_type The post type being edited.
 	 *
 	 * @return array{plugin: string, name: string, title: string, fields: array<int, array<string, mixed>>}
+	 * @since 1.0.0
 	 */
 	public function data( string $post_type ): array {
 		$slug   = $this->slug( $this->id );
@@ -124,6 +128,7 @@ trait ScriptData {
 	 * @param string $control The control it becomes.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function describe( Field $field, string $control ): array {
 		$entry = [
@@ -196,6 +201,7 @@ trait ScriptData {
 	 * @param bool                     $groups  Whether groups are kept, as a select's optgroups, or flattened.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function options( array $options, bool $groups ): array {
 		$list = [];
@@ -231,6 +237,7 @@ trait ScriptData {
 	 * @param string $name Any identifier.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function slug( string $name ): string {
 		$slug = trim( (string) preg_replace( '/[^a-z0-9]+/', '-', strtolower( $name ) ), '-' );

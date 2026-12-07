@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * A repeater's rows: plain, or collapsible with a title drawn from what they hold.
  *
  * Part of RepeaterType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rows {
 
@@ -30,6 +32,7 @@ trait Rows {
 	 * @param int                  $total Total rows.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_row( Field $field, int $index, array $row, int $total ): string {
 		$position = sprintf(
@@ -108,6 +111,7 @@ trait Rows {
 	 * @param array<string, array<string, mixed>> $children Its fields.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_row_fields( Field $field, int $index, array $row, array $children ): string {
 		$prefix = $field->input_name() . '[' . $index . ']';
@@ -155,6 +159,7 @@ trait Rows {
 	 * @param array<string, array<string, mixed>> $children The row's fields.
 	 *
 	 * @return array<int, array{marker: array{0: string, 1: array<string, mixed>}|null, fields: array<string, array<string, mixed>>}>
+	 * @since 1.0.0
 	 */
 	private function folds( array $children ): array {
 		$groups = [
@@ -192,6 +197,7 @@ trait Rows {
 	 * @param array<int, string>   $keys The fields.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function holds_any( array $row, array $keys ): bool {
 		foreach ( $keys as $key ) {
@@ -217,6 +223,7 @@ trait Rows {
 	 * @param array<string, mixed> $row   The row's values.
 	 *
 	 * @return string The attribute, with a space before it; '' for none.
+	 * @since 1.0.0
 	 */
 	private function remove_confirm( Field $field, int $index, array $row ): string {
 		$callback = $field->get( 'remove_confirm' );
@@ -252,6 +259,7 @@ trait Rows {
 	 * @param string               $toggle   The row's switch, for its heading.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_collapsible_row(
 		Field $field,
@@ -332,6 +340,7 @@ trait Rows {
 	 * @param array<string, mixed>                $row      The row's values.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function with_placeholders( Field $field, array $children, array $row ): array {
 		$from = $field->get( 'placeholders', [] );
@@ -353,6 +362,7 @@ trait Rows {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_collapsible( Field $field ): bool {
 		return (bool) $field->get( 'collapsible', false ) && ! $this->is_table( $field );
@@ -380,6 +390,7 @@ trait Rows {
 	 * @param string $key   `summary`, or `preview`.
 	 *
 	 * @return list<array{text: list<string>, when: array<int, array<string, mixed>>}>
+	 * @since 1.0.0
 	 */
 	protected function summary( Field $field, string $key = 'summary' ): array {
 		$parts = 'preview' === $key ? $field->get( 'preview', [] ) : $field->get( 'summary', [] );
@@ -430,6 +441,7 @@ trait Rows {
 	 * @param array<string, mixed> $row   The row's values.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function starts_closed( Field $field, array $row ): bool {
 		return (bool) $field->get( 'collapsed', true ) && $this->has_content( $row );
@@ -449,6 +461,7 @@ trait Rows {
 	 * @param int                  $index Zero-based row index.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function row_title( Field $field, array $row, int $index ): string {
 		$key = (string) $field->get( 'row_title', '' );
@@ -475,6 +488,7 @@ trait Rows {
 	 * @param int   $index Zero-based row index.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function position_title( Field $field, int $index ): string {
 		$fallback = trim( (string) $field->get( 'row_title_fallback', '' ) );

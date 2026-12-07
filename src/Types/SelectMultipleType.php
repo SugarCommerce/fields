@@ -17,6 +17,8 @@ use SugarCommerce\Fields\Field;
  * Kept as its own type because config written as `'type' => 'select_multiple'`
  * reads better than a select carrying a flag, and because both predecessor
  * spellings have to keep resolving.
+ *
+ * @since 1.0.0
  */
 final class SelectMultipleType extends SelectType {
 
@@ -26,6 +28,7 @@ final class SelectMultipleType extends SelectType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function is_multiple( Field $field ): bool {

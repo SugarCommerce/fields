@@ -24,6 +24,8 @@ namespace SugarCommerce\Fields\Contracts;
  * Handlers are resolved by name against a server-side registry, exactly as
  * search sources are: the name is the only thing that travels in the
  * request, so a request can only reach a handler someone registered.
+ *
+ * @since 1.0.0
  */
 interface Action {
 
@@ -31,6 +33,7 @@ interface Action {
 	 * The name a field refers to this action by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function name(): string;
 
@@ -43,6 +46,7 @@ interface Action {
 	 * one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function capability(): string;
 
@@ -53,6 +57,7 @@ interface Action {
 	 *                                      sanitized.
 	 *
 	 * @return array{success: bool, message?: string, data?: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	public function handle( array $payload ): array;
 }

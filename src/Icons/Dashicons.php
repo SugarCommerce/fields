@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Icons;
 
 /**
- * Class Dashicons
- *
  * Dashicons are a font, and a font only draws where its stylesheet is
  * loaded -- the admin, and a theme that remembers to. But core also ships
  * every glyph as SVG: `wp-includes/fonts/dashicons.svg` is a sprite with a
@@ -63,6 +61,7 @@ final class Dashicons {
 	 * @param string $path The sprite.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function from_sprite( string $path ): array {
 		if ( '' === $path || ! is_readable( $path ) ) {
@@ -88,6 +87,7 @@ final class Dashicons {
 	 * @param string $path The stylesheet.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function from_stylesheet( string $path ): array {
 		if ( '' === $path || ! is_readable( $path ) ) {

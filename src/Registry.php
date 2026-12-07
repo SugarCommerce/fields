@@ -23,6 +23,8 @@ use InvalidArgumentException;
  * type existing twice with different behaviour — the state the predecessor
  * libraries reached, where `link` stored `text` in one and `title` in the
  * other, and `sanitize_number` had two incompatible implementations.
+ *
+ * @since 1.0.0
  */
 final class Registry {
 
@@ -170,6 +172,7 @@ final class Registry {
 	 * @param FieldType $type The type.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function register( FieldType $type ): self {
 		$this->custom[ $type->id() ] = $type;
@@ -185,6 +188,7 @@ final class Registry {
 	 * @param string $id Type id.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $id ): bool {
 		$id = $this->canonical( $id );
@@ -199,6 +203,8 @@ final class Registry {
 	 *
 	 * @return FieldType
 	 * @throws InvalidArgumentException When the id is not registered.
+	 *
+	 * @since 1.0.0
 	 */
 	public function get( string $id ): FieldType {
 		$id = $this->canonical( $id );
@@ -233,6 +239,7 @@ final class Registry {
 	 * Every registered type id, canonical names only.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function ids(): array {
 		$ids = array_merge( array_keys( self::TYPES ), array_keys( $this->custom ) );
@@ -246,6 +253,7 @@ final class Registry {
 	 * Every accepted spelling, including aliases.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function accepted_ids(): array {
 		$ids = array_merge( $this->ids(), array_keys( self::ALIASES ) );
@@ -261,6 +269,7 @@ final class Registry {
 	 * @param string $id Type id, possibly an alias.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function canonical( string $id ): string {
 		$id = strtolower( trim( $id ) );

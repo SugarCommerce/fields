@@ -31,6 +31,8 @@ use SugarCommerce\Geo\Regions;
  * options or it cannot show what is stored, and the longest list
  * sugarcommerce/geo holds is a few dozen. Paging a list that fits on one screen
  * would only hand the script a `more` it has no way to act on.
+ *
+ * @since 1.0.0
  */
 final class RegionSource implements Source {
 
@@ -38,6 +40,7 @@ final class RegionSource implements Source {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -52,6 +55,7 @@ final class RegionSource implements Source {
 	 * refuses an anonymous request before it gets this far.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -72,6 +76,7 @@ final class RegionSource implements Source {
 	 * @param int                  $limit Results per page. Ignored.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {
@@ -112,6 +117,7 @@ final class RegionSource implements Source {
 	 * @param array<string, mixed> $args Arguments the field supplied.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function regions( array $args ): array {
 		$country = $args['country'] ?? '';

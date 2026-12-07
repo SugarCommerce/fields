@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Field;
  * tab stop for the group and correct announcement as "N of M" at no cost;
  * rebuilding that on buttons is where segmented controls usually become
  * keyboard traps.
+ *
+ * @since 1.0.0
  */
 final class ButtonGroupType extends RadioType {
 
@@ -27,6 +29,7 @@ final class ButtonGroupType extends RadioType {
 	 * Class stem for the wrapper.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function wrapper_class(): string {
@@ -55,6 +58,7 @@ final class ButtonGroupType extends RadioType {
 	 * @param Field      $field  The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_option( Attributes $option, string $label, Field $field ): string {

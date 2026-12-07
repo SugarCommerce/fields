@@ -44,6 +44,8 @@ use SugarCommerce\Fields\Contracts\Registrable;
  * and the block editor — including the ones holding a licence key. An
  * encrypted field cannot opt in at all: what REST would expose is the
  * ciphertext, which is useless to a client and a disclosure to anyone else.
+ *
+ * @since 1.0.0
  */
 final class MetaRegistrar {
 
@@ -69,7 +71,8 @@ final class MetaRegistrar {
 	private Registry $registry;
 
 	/**
-	 * Construct.
+	 * Declare the fields' meta keys for one store, and one post type or
+	 * taxonomy where there is one.
 	 *
 	 * The meta type comes from the store rather than from the caller. The
 	 * context is already the thing calling `update_metadata()` with that
@@ -79,6 +82,8 @@ final class MetaRegistrar {
 	 * @param Context       $context  The store whose keys are being declared.
 	 * @param string        $subtype  Post type or taxonomy, where there is one.
 	 * @param Registry|null $registry Type registry.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( Context $context, string $subtype = '', ?Registry $registry = null ) {
 		$this->context  = $context;
@@ -92,6 +97,7 @@ final class MetaRegistrar {
 	 * @param array<string, array<string, mixed>> $configs Field configuration.
 	 *
 	 * @return string[] The keys that were registered.
+	 * @since 1.0.0
 	 */
 	public function register( array $configs ): array {
 		// An option is not meta. A settings page declares itself once with
@@ -120,6 +126,7 @@ final class MetaRegistrar {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return string[] The keys registered for this field.
+	 * @since 1.0.0
 	 */
 	private function register_field( string $key, array $config ): array {
 		$type = (string) ( $config['type'] ?? 'text' );
@@ -210,6 +217,7 @@ final class MetaRegistrar {
 	 * @param FieldType $resolved Its type.
 	 *
 	 * @return callable
+	 * @since 1.0.0
 	 */
 	private function sanitizer( Field $field, FieldType $resolved ): callable {
 		$encrypted = (bool) $field->get( 'encrypted', false );
@@ -240,6 +248,7 @@ final class MetaRegistrar {
 	 * @param string    $type     The registered scalar type.
 	 *
 	 * @return mixed Null when there is nothing to pass.
+	 * @since 1.0.0
 	 */
 	private function default_argument( Field $field, FieldType $resolved, string $type ): mixed {
 		$default = $field->get( 'default' );
@@ -274,6 +283,7 @@ final class MetaRegistrar {
 	 * @param array<string, mixed> $schema The field's schema.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function scalar_type( array $schema ): string {
 		$type = $schema['type'] ?? 'string';
@@ -296,6 +306,7 @@ final class MetaRegistrar {
 	 * @param string               $type   The field's type name.
 	 *
 	 * @return array<string, mixed>|bool
+	 * @since 1.0.0
 	 */
 	private function rest_argument( Field $field, array $schema, string $type ): array|bool {
 		$given = $field->get( 'show_in_rest', false );
@@ -352,6 +363,7 @@ final class MetaRegistrar {
 	 * The kind of meta the store holds, or nothing when it is not meta.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function meta_type(): string {
 		return $this->context instanceof Registrable ? $this->context->meta_type() : '';

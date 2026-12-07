@@ -27,6 +27,8 @@ use WP_REST_Server;
  * the two ways in are the same door. The answer is the outcome as data --
  * whether it was accepted, the message, a refusal per field with the id of
  * the control it belongs to -- and is a 422 when it was not accepted.
+ *
+ * @since 1.0.0
  */
 final class FormController {
 
@@ -41,6 +43,7 @@ final class FormController {
 	 * Hook the route in.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function boot(): void {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
@@ -50,6 +53,7 @@ final class FormController {
 	 * Register the route.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$namespace = Runtime::rest_namespace();
@@ -77,6 +81,7 @@ final class FormController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response
+	 * @since 1.0.0
 	 */
 	public function submit( WP_REST_Request $request ): WP_REST_Response {
 		$form = Form::get( (string) $request->get_param( 'id' ) );

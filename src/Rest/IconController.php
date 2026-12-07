@@ -122,6 +122,7 @@ final class IconController {
 	 * Endpoint arguments.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function args(): array {
 		return [
@@ -281,6 +282,7 @@ final class IconController {
 	 * @param string          $etag    This answer's tag.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function matches( WP_REST_Request $request, string $etag ): bool {
 		$sent = (string) $request->get_header( 'if_none_match' );

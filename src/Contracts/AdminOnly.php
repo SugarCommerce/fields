@@ -26,6 +26,8 @@ namespace SugarCommerce\Fields\Contracts;
  * knows. A contract and not a method on FieldType, so a type written
  * elsewhere against that interface keeps loading, and is taken to work on
  * the front end unless it says otherwise.
+ *
+ * @since 1.0.0
  */
 interface AdminOnly {
 }

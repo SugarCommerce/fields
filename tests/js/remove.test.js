@@ -122,14 +122,31 @@ function draw( groups ) {
 	return document.querySelector( '.field-kit__repeater' );
 }
 
+/**
+ * The titles of a list's rows, in order.
+ *
+ * @param {Element} list The list.
+ * @return {string[]} The titles.
+ */
 const labels = ( list ) =>
 	Array.from( list.children ).map(
 		( row ) => row.querySelector( '.field-kit__repeater-title' ).textContent
 	);
 
+/**
+ * The connected lists of rows on the page.
+ *
+ * @return {Element[]} The lists.
+ */
 const lists = () =>
 	Array.from( document.querySelectorAll( 'ol[data-connect="spec_fields"]' ) );
 
+/**
+ * A row's own remove button, not one of a row inside it.
+ *
+ * @param {Element} row The row.
+ * @return {Element|null} The button.
+ */
 const bin = ( row ) =>
 	row.querySelector(
 		':scope > .field-kit__repeater-header .field-kit__repeater-remove'

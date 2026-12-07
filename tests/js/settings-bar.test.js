@@ -39,6 +39,11 @@ afterEach( () => {
 	document.body.innerHTML = '';
 } );
 
+/**
+ * Wait for the bar's timer to run.
+ *
+ * @return {Promise} Settled after 5ms.
+ */
 const tick = () => new Promise( ( resolve ) => setTimeout( resolve, 5 ) );
 
 /**

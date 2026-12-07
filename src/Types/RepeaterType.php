@@ -63,6 +63,8 @@ use SugarCommerce\Fields\Traits\RepeaterType\Controls;
  * stay.") are said with it. `connect`, a name, lets a nested list's rows be
  * dragged, or moved with the arrow keys past either end, into every other
  * list with the same name: fields moved from one group to the next.
+ *
+ * @since 1.0.0
  */
 /*
  * Not final: FilesType is a repeater whose two columns are already decided,
@@ -80,6 +82,7 @@ class RepeaterType extends AbstractNestedType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -97,6 +100,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -201,6 +205,7 @@ class RepeaterType extends AbstractNestedType {
 	 * A row's controls have one line to fit in.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function child_config_extras(): array {
@@ -213,6 +218,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_single_line( Field $field ): bool {
 		return ! $this->is_table( $field ) && ! $this->labels_rows( $field );
@@ -224,6 +230,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	protected function modifiers( Field $field ): array {
 		unset( $field );
@@ -246,6 +253,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function labels_rows( Field $field ): bool {
 		return count( $field->sub_fields() ) > 1;
@@ -257,6 +265,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	protected function rows( Field $field ): array {
 		$value = $field->value();
@@ -284,6 +293,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -320,6 +330,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field                            $field The field.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	protected function apply_max_rows( array $rows, Field $field ): array {
 		$max = (int) $field->get( 'max_rows', 0 );
@@ -333,6 +344,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param array<string, mixed> $row Sanitized row.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function has_content( array $row ): bool {
 		foreach ( $row as $value ) {
@@ -348,6 +360,7 @@ class RepeaterType extends AbstractNestedType {
 	 * Needs a fieldset and legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -358,6 +371,7 @@ class RepeaterType extends AbstractNestedType {
 	 * Scripts and styles this needs.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -376,6 +390,7 @@ class RepeaterType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -389,6 +404,7 @@ class RepeaterType extends AbstractNestedType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

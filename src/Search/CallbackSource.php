@@ -35,6 +35,8 @@ use WP_Error;
  * says it wants that list with `'initial' => true`, which the control reads
  * to ask on opening. Without one, an empty term goes to the search callable
  * as it always did.
+ *
+ * @since 1.0.0
  */
 final class CallbackSource implements Source, Creates {
 
@@ -89,7 +91,8 @@ final class CallbackSource implements Source, Creates {
 	private $initial;
 
 	/**
-	 * Construct.
+	 * Wrap a consumer's callable as a named search source, with what may
+	 * search it, make an item and answer before anything is typed.
 	 *
 	 * @param string        $name              Source name.
 	 * @param callable      $callback          The consumer's callable.
@@ -101,6 +104,8 @@ final class CallbackSource implements Source, Creates {
 	 * @param callable|null $initial           Callable that answers before
 	 *                                         anything is typed, if any:
 	 *                                         `( array $args )`.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $name, callable $callback, string $capability = 'edit_posts', array $keys = [], ?callable $creator = null, string $create_capability = '', ?callable $initial = null ) {
 		$this->name              = $name;
@@ -126,6 +131,7 @@ final class CallbackSource implements Source, Creates {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -136,6 +142,7 @@ final class CallbackSource implements Source, Creates {
 	 * The capability required to search it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -151,6 +158,7 @@ final class CallbackSource implements Source, Creates {
 	 * @param int                  $limit Results per page.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {
@@ -183,6 +191,7 @@ final class CallbackSource implements Source, Creates {
 	 * @param array<string, mixed> $args Cleaned request arguments.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function declared( array $args ): array {
 		return array_intersect_key( $args, array_flip( $this->keys ) );
@@ -198,6 +207,7 @@ final class CallbackSource implements Source, Creates {
 	 * @param mixed $results Whatever came back.
 	 *
 	 * @return array<int, array{id: string, text: string}>
+	 * @since 1.0.0
 	 */
 	private function normalize( mixed $results ): array {
 		if ( ! is_array( $results ) ) {
@@ -240,6 +250,7 @@ final class CallbackSource implements Source, Creates {
 	 * @param array<string, mixed> $result One result.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function warn_about_label_key( array $result ): void {
 		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! function_exists( '_doing_it_wrong' ) ) {

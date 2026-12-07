@@ -34,6 +34,8 @@ use SugarCommerce\Fields\Attributes;
  *   and moves admin notices to sit directly after it; without one, notices
  *   are appended after the first `h1` or `h2` on the page, which on a tabbed
  *   screen means somewhere arbitrary.
+ *
+ * @since 1.0.0
  */
 final class PageHeader {
 
@@ -51,6 +53,7 @@ final class PageHeader {
 	 * drift apart.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function body_class(): string {
 		return 'field-kit__page-screen';
@@ -73,6 +76,7 @@ final class PageHeader {
 	 * } $config Header configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( array $config = [] ): string {
 		$title   = (string) ( $config['title'] ?? '' );
@@ -138,6 +142,7 @@ final class PageHeader {
 	 * @param string $url Image URL.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function logo( string $url ): string {
 		if ( '' === $url ) {
@@ -162,6 +167,7 @@ final class PageHeader {
 	 * @param string|array{text?: string, class?: string}|callable $badge The badge.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function badge( mixed $badge ): string {
 		if ( is_callable( $badge ) ) {
@@ -191,6 +197,7 @@ final class PageHeader {
 	 * @param string                                           $current Slug of the active tab.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function tabs( array $tabs, string $current ): string {
 		$current = '' === $current ? (string) array_key_first( $tabs ) : $current;

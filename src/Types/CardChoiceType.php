@@ -42,6 +42,8 @@ use SugarCommerce\Fields\Icons\Icons;
  * choice that is mostly seen, a row of designs, where a sentence under
  * every picture is more to read than to look at. The description is still
  * in the card's label, so a screen reader reads it with the name.
+ *
+ * @since 1.0.0
  */
 final class CardChoiceType extends RadioType {
 
@@ -49,6 +51,7 @@ final class CardChoiceType extends RadioType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -59,6 +62,7 @@ final class CardChoiceType extends RadioType {
 	 * How many across.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -72,6 +76,7 @@ final class CardChoiceType extends RadioType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -109,6 +114,7 @@ final class CardChoiceType extends RadioType {
 	 * @param array<string, mixed> $option The option.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_card( Attributes $input, array $option ): string {
 		$icon        = (string) ( $option['icon'] ?? '' );
@@ -164,6 +170,7 @@ final class CardChoiceType extends RadioType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	protected function allowed_values( Field $field ): array {
 		return array_map( 'strval', array_keys( $field->options() ) );
@@ -177,6 +184,7 @@ final class CardChoiceType extends RadioType {
 	 * inherits from does fit, which is why this has to say so.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -187,6 +195,7 @@ final class CardChoiceType extends RadioType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

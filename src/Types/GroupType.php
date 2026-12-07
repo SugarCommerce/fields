@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * Reported as grouped, so the renderer wraps it in a fieldset with a legend
  * rather than pointing a label at an element that does not exist — which is
  * what produced a group rendering as one empty text input.
+ *
+ * @since 1.0.0
  */
 final class GroupType extends AbstractNestedType {
 
@@ -28,6 +30,7 @@ final class GroupType extends AbstractNestedType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -46,6 +49,7 @@ final class GroupType extends AbstractNestedType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -56,6 +60,7 @@ final class GroupType extends AbstractNestedType {
 	 * Needs a fieldset and legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {

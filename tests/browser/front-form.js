@@ -16,8 +16,10 @@
  *
  *   node tests/browser/front-form.js [https://site]
  *
- * Set CHROME to the browser to drive. Exits non-zero on any failed check
- * or page error.
+ * The site defaults to https://freshlysqueezedsamples.local. Set CHROME to
+ * the browser to drive (default Google Chrome in /Applications). Each check
+ * prints `ok` or `FAIL`; it exits non-zero on any failed check or page
+ * error.
  */
 
 'use strict';
@@ -25,8 +27,21 @@
 const puppeteer = require('puppeteer-core');
 const [ , , site ] = process.argv;
 const URL_ = String( site || 'https://freshlysqueezedsamples.local' ).replace( /\/$/, '' ) + '/?sc-playground-form=1';
+/**
+ * Wait a while.
+ *
+ * @param {number} ms Milliseconds.
+ * @return {Promise} Settled when they have passed.
+ */
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const fails = [];
+
+/**
+ * Print one check's outcome, and keep it when it failed.
+ *
+ * @param {boolean} ok   Whether it passed.
+ * @param {string}  what What was checked, with the width it ran at.
+ */
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) fails.push(what); };
 (async () => {
 	const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', acceptInsecureCerts: true, args: ['--ignore-certificate-errors'] });

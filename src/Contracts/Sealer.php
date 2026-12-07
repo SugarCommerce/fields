@@ -23,6 +23,8 @@ use SugarCommerce\Fields\Field;
  * the box by somebody. The first is passed through as it is; the second
  * must be refused, or it is stored as "already encrypted" and reads back as
  * nothing. Only the store that seals can tell them apart, by opening it.
+ *
+ * @since 1.0.0
  */
 interface Sealer {
 
@@ -34,6 +36,7 @@ interface Sealer {
 	 * @param string $value The value, carrying the marker.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function opens( Field $field, string $value ): bool;
 }

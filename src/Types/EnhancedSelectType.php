@@ -29,6 +29,8 @@ use SugarCommerce\Fields\Field;
  * repositories, so the name went with it — but it is still an accepted
  * spelling, because a type id nobody recognises is a fatal and a type id that
  * quietly resolves to a plain select is worse.
+ *
+ * @since 1.0.0
  */
 final class EnhancedSelectType extends SelectType {
 
@@ -36,6 +38,7 @@ final class EnhancedSelectType extends SelectType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -48,6 +51,7 @@ final class EnhancedSelectType extends SelectType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function uses_enhanced_ui( Field $field ): bool {

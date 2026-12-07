@@ -20,8 +20,6 @@ use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Fields\Contracts\AdminOnly;
 
 /**
- * Class IconType
- *
  * Pick an icon from any registered set.
  *
  * The control is a button showing the chosen icon and its name. It opens a
@@ -36,6 +34,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  *
  * A value stored in the old form, a whole Dashicons class, still draws and
  * is saved back as `dashicons:name`.
+ *
+ * @since 1.0.0
  */
 final class IconType extends AbstractType implements AdminOnly {
 
@@ -157,6 +157,7 @@ final class IconType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function allowed( Field $field ): array {
 		return array_values( array_filter( array_map( 'strval', (array) $field->get( 'sets', [] ) ) ) );
@@ -169,6 +170,7 @@ final class IconType extends AbstractType implements AdminOnly {
 	 * control is a button, which has no placeholder attribute.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -179,6 +181,7 @@ final class IconType extends AbstractType implements AdminOnly {
 	 * Fits a quick edit row: the dialog opens over the whole screen.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -189,6 +192,7 @@ final class IconType extends AbstractType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

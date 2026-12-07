@@ -110,6 +110,11 @@ function draw( rows ) {
 	return wrap;
 }
 
+/**
+ * The attachment tiles on the page, in order.
+ *
+ * @return {Element[]} The tiles.
+ */
 const tiles = () =>
 	Array.from(
 		document.querySelectorAll(

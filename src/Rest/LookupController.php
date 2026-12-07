@@ -36,6 +36,8 @@ use WP_REST_Server;
  * - `GET /embed?url=` -- the player a pasted link becomes, built from the
  *   link's id and never from the link itself. Public: it makes no request
  *   and frames only the platforms it knows.
+ *
+ * @since 1.0.0
  */
 final class LookupController {
 
@@ -51,6 +53,7 @@ final class LookupController {
 	 * Hook the routes in.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function boot(): void {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
@@ -60,6 +63,7 @@ final class LookupController {
 	 * Register the routes.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$namespace = Runtime::rest_namespace();
@@ -139,6 +143,7 @@ final class LookupController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return bool|WP_Error
+	 * @since 1.0.0
 	 */
 	public function check_lookup( WP_REST_Request $request ): bool|WP_Error {
 		$capability = Lookups::shared()->capability( (string) $request->get_param( 'name' ) );
@@ -162,6 +167,7 @@ final class LookupController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public function lookup( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$handler = Lookups::shared()->handler( (string) $request->get_param( 'name' ) );
@@ -189,6 +195,7 @@ final class LookupController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response
+	 * @since 1.0.0
 	 */
 	public function address( WP_REST_Request $request ): WP_REST_Response {
 		$response = new WP_REST_Response( AddressType::layout( (string) $request->get_param( 'country' ) ) );
@@ -205,6 +212,7 @@ final class LookupController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public function embed( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$preview = EmbedType::preview(
@@ -228,6 +236,7 @@ final class LookupController {
 	 * The refusal for somebody who may not ask.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private function forbidden(): WP_Error {
 		return new WP_Error(

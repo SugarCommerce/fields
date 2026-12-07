@@ -52,6 +52,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * default because not every email has them — an admin notice has a fixed
  * recipient, a plain-text one has no heading — and an input for something the
  * sender ignores is worse than no input at all.
+ *
+ * @since 1.0.0
  */
 final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 
@@ -59,6 +61,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -86,6 +89,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function parts( Field $field ): array {
 		$configured = (array) $field->get( 'fields', [] );
@@ -151,6 +155,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return Field
+	 * @since 1.0.0
 	 */
 	private function with_parts( Field $field ): Field {
 		return $field->with_config( [ 'fields' => $this->parts( $field ) ] );
@@ -163,6 +168,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -219,6 +225,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param array<string, mixed> $values    What the panel's parts hold.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_header( Field $field, string $title_id, string $panel_id, bool $collapsed, array $values = [] ): string {
 		$name    = esc_html( '' !== $field->label() ? $field->label() : __( 'Email', 'sugarcommerce' ) );
@@ -268,6 +275,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param array<string, mixed> $values What the panel's parts hold.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_status( Field $field, array $values ): string {
 		$status = $field->get( 'status' );
@@ -335,6 +343,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param array<string, mixed> $values What the panel's parts hold.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_to( Field $field, array $values ): string {
 		$to = $field->get( 'to' );
@@ -396,6 +405,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param string $extra  A class of its own besides the pill's.
 	 *
 	 * @return string Empty for a kind with no mark.
+	 * @since 1.0.0
 	 */
 	private static function to_mark( string $kind, string $extra = '' ): string {
 		$icons = [
@@ -425,6 +435,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_actions( Field $field ): string {
 		$names   = (array) $field->get( 'action_names', [] );
@@ -476,6 +487,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -509,6 +521,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * A label or a legend repeating it would announce the email twice.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_self_labelling(): bool {
@@ -519,6 +532,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * Not a fieldset: the panel is a labelled region already.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -529,6 +543,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * A panel, not a control beside a label.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function spans_row(): bool {
@@ -554,6 +569,7 @@ final class EmailEditorType extends AbstractNestedType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

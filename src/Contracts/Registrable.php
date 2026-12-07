@@ -25,6 +25,8 @@ namespace SugarCommerce\Fields\Contracts;
  * calling `update_metadata()` with that same string. Two places naming
  * "term" is one place too many, and the one that drifts is never the one
  * being read.
+ *
+ * @since 1.0.0
  */
 interface Registrable {
 
@@ -32,6 +34,7 @@ interface Registrable {
 	 * The object type, as the meta API names it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function meta_type(): string;
 }

@@ -19,6 +19,8 @@ use SugarCommerce\Fields\Search\CallbackSource;
  * search endpoint; it is never referenced from the page. Its results are also
  * what resolves the current selection's labels, so a stored value shows its
  * name rather than a bare id.
+ *
+ * @since 1.0.0
  */
 final class AjaxType extends AbstractRelationalType {
 
@@ -26,6 +28,7 @@ final class AjaxType extends AbstractRelationalType {
 	 * The search source.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function source(): string {
@@ -43,6 +46,7 @@ final class AjaxType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function source_for( Field $field ): string {
@@ -59,6 +63,7 @@ final class AjaxType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function resolve_labels( array $ids, Field $field ): array {
@@ -129,6 +134,7 @@ final class AjaxType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return string|string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string|array {
@@ -147,6 +153,7 @@ final class AjaxType extends AbstractRelationalType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

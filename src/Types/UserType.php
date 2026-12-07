@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A searchable user reference.
+ *
+ * @since 1.0.0
  */
 final class UserType extends AbstractRelationalType {
 
@@ -20,6 +22,7 @@ final class UserType extends AbstractRelationalType {
 	 * The search source.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function source(): string {
@@ -32,6 +35,7 @@ final class UserType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, scalar>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function search_args( Field $field ): array {
@@ -45,6 +49,7 @@ final class UserType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function resolve_labels( array $ids, Field $field ): array {
@@ -69,6 +74,7 @@ final class UserType extends AbstractRelationalType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

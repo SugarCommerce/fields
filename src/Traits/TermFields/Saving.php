@@ -22,6 +22,8 @@ use SugarCommerce\Fields\Types\AmountType;
  * Saving a term's fields, only the ones the user may see and change.
  *
  * Part of TermFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Saving {
 
@@ -37,6 +39,7 @@ trait Saving {
 	 * @param int $term_id The term id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save( int $term_id ): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked on the next line.
@@ -78,6 +81,7 @@ trait Saving {
 	 * @param int $term_id The term being saved.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function permitted_fields( int $term_id ): array {
 		$keys = array_map(
@@ -98,6 +102,7 @@ trait Saving {
 	 * @param array<string, array<string, mixed>> $allowed Field configuration.
 	 *
 	 * @return FieldSet
+	 * @since 1.0.0
 	 */
 	private function permitted_set( array $allowed ): FieldSet {
 		return $allowed === $this->fields
@@ -117,6 +122,7 @@ trait Saving {
 	 * @param array<string, array<string, mixed>> $fields  The fields this user may write.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function save_amount_units( int $term_id, array $input, array $fields ): void {
 		foreach ( array_keys( $fields ) as $key ) {
@@ -141,6 +147,7 @@ trait Saving {
 	 * @param int $term_id The term id, or 0 on the add screen.
 	 *
 	 * @return \SugarCommerce\Fields\Field[]
+	 * @since 1.0.0
 	 */
 	private function visible_fields( int $term_id = 0 ): array {
 		return array_values(

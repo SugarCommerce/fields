@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * Uses core's notice markup so it matches every other admin message, and
  * carries a role only when the message is a warning or an error — a
  * permanently present informational note announced as an alert is noise.
+ *
+ * @since 1.0.0
  */
 final class MessageType extends AbstractLayoutType {
 
@@ -32,6 +34,7 @@ final class MessageType extends AbstractLayoutType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -45,6 +48,7 @@ final class MessageType extends AbstractLayoutType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -71,6 +75,7 @@ final class MessageType extends AbstractLayoutType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

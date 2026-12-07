@@ -43,6 +43,8 @@ use SugarCommerce\Plugin\Build;
  *
  * A consumer registers its own the same way, and may replace a built-in by
  * registering under its name.
+ *
+ * @since 1.0.0
  */
 final class Presets {
 
@@ -78,6 +80,7 @@ final class Presets {
 	 * @param callable $resolver Returns the options; handed the field, which may be null.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register( string $name, callable $resolver ): void {
 		self::boot();
@@ -91,6 +94,7 @@ final class Presets {
 	 * @param string $name Preset name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has( string $name ): bool {
 		self::boot();
@@ -110,6 +114,7 @@ final class Presets {
 	 * @param Field|null $field The field asking, for a resolver that reads its configuration.
 	 *
 	 * @return array<string|int, mixed>
+	 * @since 1.0.0
 	 */
 	public static function options( string $name, ?Field $field = null ): array {
 		self::boot();
@@ -154,6 +159,7 @@ final class Presets {
 	 * Every registered preset name, sorted.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function names(): array {
 		self::boot();
@@ -174,6 +180,7 @@ final class Presets {
 	 * which plugins load is not something they chose.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function boot(): void {
 		if ( self::$booted ) {
@@ -208,6 +215,7 @@ final class Presets {
 	 * screen does and what a role dropdown next to it should do too.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function roles(): array {
 		$options = [];
@@ -223,6 +231,7 @@ final class Presets {
 	 * Public post types, name => label.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function post_types(): array {
 		$options = [];
@@ -238,6 +247,7 @@ final class Presets {
 	 * Public taxonomies, name => label.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function taxonomies(): array {
 		$options = [];
@@ -265,6 +275,7 @@ final class Presets {
 	 * for a reason nobody looking at the list could see.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function pages(): array {
 		$pages = get_pages();
@@ -315,6 +326,7 @@ final class Presets {
 	 * its own at the end because it belongs to no continent.
 	 *
 	 * @return array<string, string|array<string, string>>
+	 * @since 1.0.0
 	 */
 	private static function timezones(): array {
 		$continents = [
@@ -361,6 +373,7 @@ final class Presets {
 	 * it is the original -- and is the one people most often want.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function image_sizes(): array {
 		$options = [];
@@ -387,6 +400,7 @@ final class Presets {
 	 * list without it has no way to choose the ordinary case.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function page_templates(): array {
 		$options = [ 'default' => __( 'Default template', 'sugarcommerce' ) ];
@@ -402,6 +416,7 @@ final class Presets {
 	 * Cron schedules, name => display name.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function cron_schedules(): array {
 		$options = [];
@@ -424,6 +439,7 @@ final class Presets {
 	 * @param Field|null $field The field asking, for its `continents` setting.
 	 *
 	 * @return array<string, string|array<string, string>>
+	 * @since 1.0.0
 	 */
 	private static function countries( ?Field $field ): array {
 		if ( ! self::available( Countries::class, 'sugarcommerce/geo' ) ) {
@@ -453,6 +469,7 @@ final class Presets {
 	 * Every currency, CODE => "CODE - Name (symbol)", from sugarcommerce/money.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private static function currencies(): array {
 		// Optional, so asked by name in this build: never SugarCart's copy.
@@ -476,6 +493,7 @@ final class Presets {
 	 * @param string $package    The Composer package that provides it.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function available( string $class_name, string $package ): bool {
 		if ( class_exists( $class_name ) ) {
@@ -508,6 +526,7 @@ final class Presets {
 	 * @param string $message What went wrong.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function complain( string $message ): void {
 		if ( ! function_exists( '_doing_it_wrong' ) ) {

@@ -27,6 +27,8 @@ use SugarCommerce\Fields\Field;
  *
  * It is seeded with the values it starts from, so a partial submission — one
  * tab of a settings page — leaves the keys it does not carry alone.
+ *
+ * @since 1.0.0
  */
 final class ArrayContext implements Context {
 
@@ -38,9 +40,11 @@ final class ArrayContext implements Context {
 	private array $values;
 
 	/**
-	 * Construct.
+	 * Hold values in an array, starting from these.
 	 *
 	 * @param array<string, mixed> $values Values to start from.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $values = [] ) {
 		$this->values = $values;
@@ -55,6 +59,7 @@ final class ArrayContext implements Context {
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -69,6 +74,7 @@ final class ArrayContext implements Context {
 	 * @param mixed      $value     Sanitized, unslashed value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -82,6 +88,7 @@ final class ArrayContext implements Context {
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {
@@ -92,6 +99,7 @@ final class ArrayContext implements Context {
 	 * The collected values.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function values(): array {
 		return $this->values;

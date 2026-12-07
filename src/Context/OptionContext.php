@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Field;
  * values are written exactly as sanitized. The whole set is read once and
  * written once rather than per field: a settings page writing twenty options
  * separately is twenty autoloaded rows and twenty cache invalidations.
+ *
+ * @since 1.0.0
  */
 final class OptionContext implements Context, Flushable {
 
@@ -38,9 +40,11 @@ final class OptionContext implements Context, Flushable {
 	private ?array $pending = null;
 
 	/**
-	 * Construct.
+	 * Store a settings page's values in one option.
 	 *
 	 * @param string $option The option name.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $option ) {
 		$this->option = $option;
@@ -55,6 +59,7 @@ final class OptionContext implements Context, Flushable {
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -71,6 +76,7 @@ final class OptionContext implements Context, Flushable {
 	 * @param mixed      $value     Sanitized, unslashed value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -86,6 +92,7 @@ final class OptionContext implements Context, Flushable {
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {
@@ -101,6 +108,7 @@ final class OptionContext implements Context, Flushable {
 	 * option is written once whatever the page holds.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function save(): void {
@@ -119,6 +127,7 @@ final class OptionContext implements Context, Flushable {
 	 * The current values.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function values(): array {
 		if ( null !== $this->pending ) {
@@ -134,6 +143,7 @@ final class OptionContext implements Context, Flushable {
 	 * Begin staging from the stored values.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function stage(): void {
 		if ( null === $this->pending ) {

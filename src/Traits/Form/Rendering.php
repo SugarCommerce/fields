@@ -22,6 +22,8 @@ use SugarCommerce\Fields\Support\Guard;
  * Drawing a public form, with its notice and the summary of what was refused.
  *
  * Part of Form: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
@@ -37,6 +39,7 @@ trait Rendering {
 	 *                                     Ignored where a context holds them.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render( array $values = [] ): string {
 		if ( null === $this->result && $this->submitted() ) {
@@ -100,6 +103,7 @@ trait Rendering {
 	 * @param FieldSet                  $set    The fields, for their ids.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function notice( ?array $result, FieldSet $set ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only says a redirect happened.
@@ -141,6 +145,7 @@ trait Rendering {
 	 * @param int $count How many fields were refused.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function summary( int $count ): string {
 		return sprintf(

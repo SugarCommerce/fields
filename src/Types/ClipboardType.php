@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * focused, so its contents cannot be read or selected by keyboard at all.
  * The copy result is announced through a polite live region, since a button
  * that silently succeeds gives no feedback to anyone not watching it.
+ *
+ * @since 1.0.0
  */
 final class ClipboardType extends AbstractType {
 
@@ -30,6 +32,7 @@ final class ClipboardType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -69,6 +72,7 @@ final class ClipboardType extends AbstractType {
 	 * The displayed value is generated, not submitted.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function stores_value(): bool {
@@ -82,6 +86,7 @@ final class ClipboardType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return null
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {

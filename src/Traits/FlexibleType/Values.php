@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * Reading, cleaning and checking a flexible field's rows.
  *
  * Part of FlexibleType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Values {
 

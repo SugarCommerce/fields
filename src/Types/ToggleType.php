@@ -21,6 +21,8 @@ use SugarCommerce\Fields\Field;
  * them; a checkbox is focusable and operable from the keyboard already, and
  * role="switch" is the one thing that makes it announce as on/off rather
  * than checked/unchecked.
+ *
+ * @since 1.0.0
  */
 final class ToggleType extends CheckboxType {
 
@@ -31,6 +33,7 @@ final class ToggleType extends CheckboxType {
 	 * @param Field      $field      The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function apply_role( Attributes $attributes, Field $field ): void {

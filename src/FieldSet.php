@@ -27,6 +27,8 @@ use SugarCommerce\Fields\Traits\FieldSet\Saving;
  * This is what a consuming library builds: a set of field configs, a context
  * to read and write them through, and the two calls that render and save.
  * Everything the five predecessor libraries duplicated lives beneath it.
+ *
+ * @since 1.0.0
  */
 final class FieldSet {
 
@@ -91,12 +93,15 @@ final class FieldSet {
 	private array $errors = [];
 
 	/**
-	 * Construct.
+	 * Make a set of fields over one context, and register the search sources
+	 * its fields declare.
 	 *
 	 * @param array<string, array<string, mixed>> $configs      Field configuration.
 	 * @param Context                             $context      Storage context.
 	 * @param string                              $input_prefix Prefix for input names.
 	 * @param Registry|null                       $registry     Type registry.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		array $configs,
@@ -124,6 +129,7 @@ final class FieldSet {
 	 * @param int|string $object_id Object the values belong to.
 	 *
 	 * @return Field|null
+	 * @since 1.0.0
 	 */
 	public function field( string $key, int|string $object_id = 0 ): ?Field {
 		$config = $this->configs[ $key ] ?? null;
@@ -206,6 +212,7 @@ final class FieldSet {
 	 * @param string $key The companion's key.
 	 *
 	 * @return Field
+	 * @since 1.0.0
 	 */
 	private function companion( string $key ): Field {
 		return new Field(
@@ -221,6 +228,7 @@ final class FieldSet {
 	 * @param int|string $object_id Object the values belong to.
 	 *
 	 * @return Field[]
+	 * @since 1.0.0
 	 */
 	public function fields( int|string $object_id = 0 ): array {
 		$fields = [];
@@ -249,6 +257,7 @@ final class FieldSet {
 	 * @param array<string, string> $errors    Validation messages keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render( int|string $object_id = 0, array $errors = [] ): string {
 		if ( [] === $errors ) {
@@ -296,6 +305,7 @@ final class FieldSet {
 	 * @param bool   $with_label Whether to emit the label.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render_field( Field $field, string $error = '', bool $with_label = true ): string {
 		if ( '' === $error ) {
@@ -319,6 +329,7 @@ final class FieldSet {
 	 * @param string $subtype Post type or taxonomy, where the object has one.
 	 *
 	 * @return string[] The keys that were registered.
+	 * @since 1.0.0
 	 */
 	public function register_meta( string $subtype = '' ): array {
 		return ( new MetaRegistrar( $this->context, $subtype, $this->registry ) )->register( $this->configs );
@@ -330,6 +341,7 @@ final class FieldSet {
 	 * inside groups and repeaters included.
 	 *
 	 * @return array{scripts: string[], styles: string[], code_editors: string[], editor: bool}
+	 * @since 1.0.0
 	 */
 	public function dependencies(): array {
 		return Dependencies::of( $this->configs, $this->registry );

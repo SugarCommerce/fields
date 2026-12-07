@@ -27,6 +27,8 @@ use SugarCommerce\Fields\Field;
  * back, and one keyed by something that is not a country code gets nothing,
  * because a country field that stores "UK" is a country field every other
  * library will misread.
+ *
+ * @since 1.0.0
  */
 final class CountryType extends AbstractCodeType {
 
@@ -34,6 +36,7 @@ final class CountryType extends AbstractCodeType {
 	 * Options come from the countries preset.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -58,6 +61,7 @@ final class CountryType extends AbstractCodeType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -86,6 +90,7 @@ final class CountryType extends AbstractCodeType {
 	 * it is the field's setting, and the preset is handed the field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

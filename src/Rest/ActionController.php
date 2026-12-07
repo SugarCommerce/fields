@@ -36,6 +36,8 @@ use WP_REST_Server;
  * same-path registrations, so two plugins bundling a prefixed copy under one
  * namespace would leave the first to register answering the other's
  * requests, under its own capability check.
+ *
+ * @since 1.0.0
  */
 final class ActionController {
 
@@ -54,9 +56,11 @@ final class ActionController {
 	private static array $claimed = [];
 
 	/**
-	 * Construct.
+	 * Serve the action route from these actions, or the shared ones.
 	 *
 	 * @param Actions|null $actions The available actions.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( ?Actions $actions = null ) {
 		$this->actions = $actions ?? Actions::shared();
@@ -66,6 +70,7 @@ final class ActionController {
 	 * Hook the route registration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function boot(): void {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
@@ -75,6 +80,7 @@ final class ActionController {
 	 * Register the route.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$namespace = Runtime::rest_namespace();
@@ -115,6 +121,7 @@ final class ActionController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public function check_permission( WP_REST_Request $request ): bool|WP_Error {
 		// Before the lookup, for the same reason as the search route: an
@@ -154,6 +161,7 @@ final class ActionController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response
+	 * @since 1.0.0
 	 */
 	public function run( WP_REST_Request $request ): WP_REST_Response {
 		$action = $this->actions->get( (string) $request->get_param( 'action' ) );

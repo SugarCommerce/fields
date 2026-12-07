@@ -26,6 +26,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * rather than only visual. Reordering is by drag handle, with move buttons
  * that are hidden until focused — a drag cannot be performed from a keyboard,
  * so those buttons are the only way to reorder without a pointer.
+ *
+ * @since 1.0.0
  */
 final class SortableType extends AbstractType {
 
@@ -36,6 +38,7 @@ final class SortableType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -77,6 +80,7 @@ final class SortableType extends AbstractType {
 	 * @param bool   $selectable Whether items can be excluded.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_control( string $name, string $key, string $label, bool $included, bool $selectable ): string {
 		if ( ! $selectable ) {
@@ -111,6 +115,7 @@ final class SortableType extends AbstractType {
 	 * @param bool   $disabled  Whether the move is possible.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function move_button( string $label, string $direction, bool $disabled ): string {
 		$button = new Attributes();
@@ -144,6 +149,7 @@ final class SortableType extends AbstractType {
 	 * @param array<string, string> $options Configured options.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function ordered_keys( Field $field, array $options ): array {
 		$stored = array_map( 'strval', (array) $field->value() );
@@ -160,6 +166,7 @@ final class SortableType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -173,6 +180,7 @@ final class SortableType extends AbstractType {
 	 * Needs a fieldset and legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -185,6 +193,7 @@ final class SortableType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -198,6 +207,7 @@ final class SortableType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

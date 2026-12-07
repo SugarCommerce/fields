@@ -24,6 +24,8 @@ namespace SugarCommerce\Fields\Contracts;
  * A separate contract rather than a method on Action, so an action written
  * against that interface before this existed is still one. An action that
  * says nothing here has every input treated as text, as before.
+ *
+ * @since 1.0.0
  */
 interface RichPayload {
 
@@ -34,6 +36,7 @@ interface RichPayload {
 	 * a post may contain, and nothing a post may not.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function rich(): array;
 }

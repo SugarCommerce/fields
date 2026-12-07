@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A searchable page reference — a post reference fixed to the page type.
+ *
+ * @since 1.0.0
  */
 final class PageType extends PostType {
 
@@ -22,6 +24,7 @@ final class PageType extends PostType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, scalar>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function search_args( Field $field ): array {

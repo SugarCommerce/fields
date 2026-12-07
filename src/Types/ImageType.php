@@ -37,13 +37,19 @@ use SugarCommerce\Text\Text;
  *         'size_default' => 'medium',     // The first size when left out.
  *         'size_label'   => __( 'Logo size', 'my-plugin' ),
  *     ],
+ *
+ * @since 1.0.0
  */
 final class ImageType extends AbstractMediaType implements Companions {
 
 	/**
 	 * The media frame's title.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function frame_title( ?Field $field = null ): string {
@@ -57,7 +63,11 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * says what the picture is for, which "Choose Image" cannot. Title Case,
 	 * as a button's words are everywhere else in WordPress.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function choose_label( ?Field $field = null ): string {
@@ -70,6 +80,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * A picture in the empty box, so it reads as the place one goes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function choose_icon(): string {
@@ -79,7 +90,11 @@ final class ImageType extends AbstractMediaType implements Companions {
 	/**
 	 * The button once there is a picture: it replaces it.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function replace_label( ?Field $field = null ): string {
@@ -92,6 +107,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * Only images.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function mime_type(): string {
@@ -108,6 +124,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_preview( Field $field ): string {
@@ -154,6 +171,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param string                                           $current The size chosen.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_sizes( Field $field, array $sizes, string $current ): string {
 		$name    = $this->size_name( $field );
@@ -203,6 +221,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 *
 	 * @return array<string, array{label: string, height: int}> By name; empty
 	 *                                                         when none.
+	 * @since 1.0.0
 	 */
 	public function sizes( Field $field ): array {
 		$sizes = [];
@@ -233,6 +252,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function size_key( Field $field ): string {
 		$key = (string) $field->get( 'size_key', '' );
@@ -247,6 +267,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param Field $field The field.
 	 *
 	 * @return string Empty when the field has no sizes.
+	 * @since 1.0.0
 	 */
 	public function current_size( Field $field ): string {
 		$sizes = $this->sizes( $field );
@@ -274,6 +295,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function size_name( Field $field ): string {
 		$key  = $this->size_key( $field );
@@ -292,6 +314,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function companion_keys( Field $field ): array {
@@ -307,6 +330,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * @param mixed  $raw   What was submitted.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function companion_value( Field $field, string $key, mixed $raw ): string {
@@ -319,6 +343,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

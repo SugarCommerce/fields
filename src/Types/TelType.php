@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A telephone input.
+ *
+ * @since 1.0.0
  */
 final class TelType extends AbstractInputType {
 
@@ -20,6 +22,7 @@ final class TelType extends AbstractInputType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -33,6 +36,7 @@ final class TelType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {

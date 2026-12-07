@@ -58,6 +58,12 @@ function form( creatable ) {
 	};
 }
 
+/**
+ * The values of a select's options, in order.
+ *
+ * @param {HTMLSelectElement} select The select.
+ * @return {string[]} The values.
+ */
 const values = ( select ) =>
 	Array.from( select.options ).map( ( option ) => option.value );
 

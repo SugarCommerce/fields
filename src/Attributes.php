@@ -15,8 +15,6 @@ namespace SugarCommerce\Fields;
 use Stringable;
 
 /**
- * Class Attributes
- *
  * A mutable set of HTML attributes that escapes itself exactly once, when it
  * is rendered.
  *
@@ -30,6 +28,8 @@ use Stringable;
  * Passing this object rather than a string removes the question: there is no
  * spelling of "escape it again" available to a caller, and `__toString()` is
  * the only way to get markup out.
+ *
+ * @since 1.0.0
  */
 final class Attributes implements Stringable {
 
@@ -54,6 +54,8 @@ final class Attributes implements Stringable {
 	 * Construct from a name => value map.
 	 *
 	 * @param array<string, mixed> $attributes Initial attributes.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $attributes = [] ) {
 		foreach ( $attributes as $name => $value ) {
@@ -71,6 +73,7 @@ final class Attributes implements Stringable {
 	 * @param mixed  $value Attribute value.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function set( string $name, mixed $value ): self {
 		$name = strtolower( trim( $name ) );
@@ -105,6 +108,7 @@ final class Attributes implements Stringable {
 	 * @param array<string, mixed> $attributes Attributes to merge in.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function merge( array $attributes ): self {
 		foreach ( $attributes as $name => $value ) {
@@ -125,6 +129,7 @@ final class Attributes implements Stringable {
 	 * @param mixed  $value     Attribute value.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function set_if( bool $condition, string $name, mixed $value ): self {
 		return $condition ? $this->set( $name, $value ) : $this;
@@ -136,6 +141,7 @@ final class Attributes implements Stringable {
 	 * @param string ...$classes Class names, space-separated strings allowed.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function add_class( string ...$classes ): self {
 		foreach ( $classes as $class ) {
@@ -156,6 +162,7 @@ final class Attributes implements Stringable {
 	 * @param mixed  $fallback Returned when the attribute is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $name, mixed $fallback = null ): mixed {
 		if ( 'class' === $name ) {
@@ -171,6 +178,7 @@ final class Attributes implements Stringable {
 	 * @param string $name Attribute name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $name ): bool {
 		return 'class' === $name
@@ -184,6 +192,7 @@ final class Attributes implements Stringable {
 	 * @param string $name Attribute name.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function remove( string $name ): self {
 		if ( 'class' === $name ) {
@@ -202,6 +211,7 @@ final class Attributes implements Stringable {
 	 * well-formed, with or without attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render(): string {
 		$parts = [];
@@ -231,6 +241,7 @@ final class Attributes implements Stringable {
 	 * Render on string conversion.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function __toString(): string {

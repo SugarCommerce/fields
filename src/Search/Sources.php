@@ -17,6 +17,8 @@ namespace SugarCommerce\Fields\Search;
  *
  * Built-ins are registered lazily so a consumer can replace one before it is
  * ever constructed.
+ *
+ * @since 1.0.0
  */
 final class Sources {
 
@@ -36,6 +38,7 @@ final class Sources {
 	 * The shared registry.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function shared(): self {
 		if ( null === self::$shared ) {
@@ -65,6 +68,7 @@ final class Sources {
 	 * @param Source $source The source.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function register( Source $source ): self {
 		$this->sources[ $source->name() ] = $source;
@@ -78,6 +82,7 @@ final class Sources {
 	 * @param string $name Source name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $name ): bool {
 		$this->boot();
@@ -91,6 +96,7 @@ final class Sources {
 	 * @param string $name Source name.
 	 *
 	 * @return Source|null
+	 * @since 1.0.0
 	 */
 	public function get( string $name ): ?Source {
 		$this->boot();
@@ -102,6 +108,7 @@ final class Sources {
 	 * Every registered source name.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function names(): array {
 		$this->boot();
@@ -113,6 +120,7 @@ final class Sources {
 	 * Add the built-in sources, unless already replaced.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function boot(): void {
 		if ( $this->booted ) {

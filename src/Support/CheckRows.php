@@ -39,6 +39,7 @@ final class CheckRows {
 	 * @param mixed $rows A list of rows.
 	 *
 	 * @return array<int, array{tone: string, label: string, detail: string, code: string}>
+	 * @since 1.0.0
 	 */
 	public static function clean( mixed $rows ): array {
 		$clean = [];
@@ -66,6 +67,7 @@ final class CheckRows {
 	 * @param array<int, array{tone: string}> $rows The rows.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function worst( array $rows ): string {
 		$worst = -1;
@@ -83,6 +85,7 @@ final class CheckRows {
 	 * @param array<int, array{tone: string, label: string, detail: string, code: string}> $rows The rows.
 	 *
 	 * @return string Safe markup; '' for none.
+	 * @since 1.0.0
 	 */
 	public static function render( array $rows ): string {
 		if ( [] === $rows ) {

@@ -16,6 +16,8 @@ use SugarCommerce\Fields\Support\Rules;
 
 /**
  * A single checkbox with its text beside it.
+ *
+ * @since 1.0.0
  */
 class CheckboxType extends AbstractType {
 
@@ -30,6 +32,7 @@ class CheckboxType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -66,6 +69,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field      $field      The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	protected function apply_role( Attributes $attributes, Field $field ): void {
 	}
@@ -76,6 +80,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function checkbox_label( Field $field ): string {
 		return (string) $field->get( 'checkbox_label', $field->label() );
@@ -87,6 +92,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_checked( Field $field ): bool {
 		return in_array( $field->value(), [ 1, '1', true, 'yes', 'on' ], true );
@@ -99,6 +105,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): int {
@@ -117,6 +124,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -135,6 +143,7 @@ class CheckboxType extends AbstractType {
 	 * The control carries its own text.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_self_labelling(): bool {
@@ -150,6 +159,7 @@ class CheckboxType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -165,6 +175,7 @@ class CheckboxType extends AbstractType {
 	 * A box and its label, which is one line.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -175,6 +186,7 @@ class CheckboxType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

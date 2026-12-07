@@ -14,13 +14,19 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A single file from the media library, stored as an attachment id.
+ *
+ * @since 1.0.0
  */
 class FileType extends AbstractMediaType {
 
 	/**
 	 * The media frame's title.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function frame_title( ?Field $field = null ): string {
@@ -30,7 +36,11 @@ class FileType extends AbstractMediaType {
 	/**
 	 * The button that opens the picker.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function choose_label( ?Field $field = null ): string {
@@ -54,6 +64,7 @@ class FileType extends AbstractMediaType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -76,6 +87,7 @@ class FileType extends AbstractMediaType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_inline( Field $field, Attributes $attributes ): string {
 		$attributes->set( 'type', 'hidden' );
@@ -127,6 +139,7 @@ class FileType extends AbstractMediaType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function filename( Field $field ): string {
 		$id = absint( $field->value() );
@@ -149,6 +162,7 @@ class FileType extends AbstractMediaType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_preview( Field $field ): string {
@@ -168,6 +182,7 @@ class FileType extends AbstractMediaType {
 	 * A file field takes a placeholder, shown when nothing is chosen.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {

@@ -17,6 +17,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * A repeater's controls: the move handle and buttons, the empty state, the row template and Add.
  *
  * Part of RepeaterType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Controls {
 
@@ -42,6 +44,7 @@ trait Controls {
 	 * @param int $total How many rows there are.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function row_handle( int $index, int $total ): string {
 		$handle = new Attributes();
@@ -90,6 +93,7 @@ trait Controls {
 	 * @param bool   $disabled Whether the action is available.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function row_button( string $action, string $position, string $label, string $icon, bool $disabled ): string {
 		$button = new Attributes();
@@ -129,6 +133,7 @@ trait Controls {
 	 * @param int   $total How many rows there are.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_empty_row( Field $field, int $total ): string {
 		return sprintf(
@@ -150,6 +155,7 @@ trait Controls {
 	 * holds a range or a tags field is that field's own readout.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_status(): string {
 		return '<span class="field-kit__repeater-status screen-reader-text" aria-live="polite"></span>';
@@ -173,6 +179,7 @@ trait Controls {
 	 * @param int   $total How many rows there are.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_empty_message( Field $field, int $total ): string {
 		return sprintf(
@@ -192,6 +199,7 @@ trait Controls {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_template( Field $field ): string {
 		// Rendered at an index no real row can occupy, so the template's own
@@ -209,6 +217,7 @@ trait Controls {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_add_button( Field $field ): string {
 		$button = new Attributes();

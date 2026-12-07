@@ -39,6 +39,7 @@ final class Dependencies {
 	 * @param Registry|null           $registry The type registry.
 	 *
 	 * @return array{scripts: string[], styles: string[], code_editors: string[], editor: bool}
+	 * @since 1.0.0
 	 */
 	public static function of( array $configs, ?Registry $registry = null ): array {
 		$registry = $registry ?? new Registry();
@@ -67,6 +68,7 @@ final class Dependencies {
 	 * @param array<string, mixed>    $needs    What has been found so far.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function walk( array $configs, Registry $registry, array &$needs ): void {
 		foreach ( $configs as $config ) {

@@ -23,6 +23,8 @@ namespace SugarCommerce\Fields\Types;
  * map cannot hold two entries with the same key, cannot keep an order, and
  * loses a row the moment someone is halfway through typing a key that already
  * exists — all three of which happen while a person is editing.
+ *
+ * @since 1.0.0
  */
 final class KeyValueType extends RepeaterType {
 
@@ -30,6 +32,7 @@ final class KeyValueType extends RepeaterType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -40,6 +43,7 @@ final class KeyValueType extends RepeaterType {
 	 * Two columns, a table, and wording about entries.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {

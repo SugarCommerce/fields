@@ -40,6 +40,8 @@ use SugarCommerce\Fields\Traits\AbstractRelationalType\Creating;
  *   integers. Set both and `create` wins: a value cannot be an id and the
  *   raw text at once, and the field that asked to make real items would
  *   otherwise store text the moment the route said no.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 
@@ -49,6 +51,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * The source the search endpoint queries.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function source(): string;
 
@@ -68,6 +71,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function source_for( Field $field ): string {
 		return $this->source();
@@ -83,6 +87,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	abstract protected function resolve_labels( array $ids, Field $field ): array;
 
@@ -103,6 +108,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, scalar>
+	 * @since 1.0.0
 	 */
 	protected function search_args( Field $field ): array {
 		$args = $field->get( 'search_args', [] );
@@ -137,6 +143,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_options( Field $field ): string {
@@ -181,6 +188,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -235,6 +243,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function default_placeholder( Field $field ): string {
@@ -253,6 +262,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function uses_enhanced_ui( Field $field ): bool {
@@ -265,6 +275,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function allowed_values( Field $field ): array {
@@ -282,6 +293,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * type here would stop that subclass declaring what it actually stores.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -324,6 +336,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -343,6 +356,7 @@ abstract class AbstractRelationalType extends SelectType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

@@ -34,6 +34,8 @@ use SugarCommerce\Fields\Field;
  * What is stored is the number: a whole number, or a half where halves are
  * allowed, between one step and `max`. No rating at all is stored as
  * nothing, so `required` means somebody chose.
+ *
+ * @since 1.0.0
  */
 final class RatingType extends AbstractType {
 
@@ -46,9 +48,10 @@ final class RatingType extends AbstractType {
 	public const int MOST = 10;
 
 	/**
-	 * Defaults.
+	 * Configuration defaults: five stars, whole ones only.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -65,6 +68,7 @@ final class RatingType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -134,6 +138,7 @@ final class RatingType extends AbstractType {
 	 * @param string $classes  The label's class.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function option( string $id, string $name, string $value, string $text, bool $checked, bool $disabled, bool $required, string $classes ): string {
 		$input = new Attributes();
@@ -173,6 +178,7 @@ final class RatingType extends AbstractType {
 	 *                                    pixels.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function stars( float $value, int $max = 5, array $args = [] ): string {
 		$max   = max( 1, min( self::MOST, $max ) );
@@ -208,6 +214,7 @@ final class RatingType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return int|float|string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): int|float|string {
@@ -235,6 +242,7 @@ final class RatingType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	private static function max( Field $field ): int {
 		return max( 1, min( self::MOST, (int) $field->get( 'max', 5 ) ) );
@@ -246,6 +254,7 @@ final class RatingType extends AbstractType {
 	 * @param float $value The rating.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function number( float $value ): string {
 		return rtrim( rtrim( number_format( $value, 2, '.', '' ), '0' ), '.' );
@@ -257,6 +266,7 @@ final class RatingType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -271,6 +281,7 @@ final class RatingType extends AbstractType {
 	 * A group of buttons, so a fieldset and a legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -281,6 +292,7 @@ final class RatingType extends AbstractType {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

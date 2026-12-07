@@ -94,6 +94,14 @@ function expand( node ) {
 	} );
 }
 
+/**
+ * Every element in a rendered tree that passes a test, depth first.
+ *
+ * @param {*}        node  The tree, or part of it: an element or a list.
+ * @param {Function} test_ Given an element; true to keep it.
+ * @param {Array}    found What has been kept so far.
+ * @return {Array} The elements kept.
+ */
 function find( node, test_, found = [] ) {
 	if ( Array.isArray( node ) ) {
 		node.forEach( ( one ) => find( one, test_, found ) );
@@ -108,6 +116,13 @@ function find( node, test_, found = [] ) {
 	return found;
 }
 
+/**
+ * The control in a rendered tree with a label.
+ *
+ * @param {*}      tree  The tree.
+ * @param {string} label The control's label.
+ * @return {Object|undefined} The control's element.
+ */
 function control( tree, label ) {
 	return find(
 		tree,
@@ -115,6 +130,11 @@ function control( tree, label ) {
 	)[ 0 ];
 }
 
+/**
+ * Render the demo box's sidebar panel and expand it into a plain tree.
+ *
+ * @return {*} The tree.
+ */
 const draw = () => expand( editor.plugins[ handle + '-demo-box' ].render() );
 
 beforeAll( async () => {

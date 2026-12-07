@@ -26,6 +26,8 @@ use SugarCommerce\Fields\Support\Rules;
  * Checking, sanitizing and storing a submission, in one walk shared by all three.
  *
  * Part of FieldSet: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Saving {
 
@@ -125,6 +127,7 @@ trait Saving {
 	 * @param int|string           $object_id Object the values belong to.
 	 *
 	 * @return array<string, mixed> The values actually stored.
+	 * @since 1.0.0
 	 */
 	public function save( array $input, int|string $object_id = 0 ): array {
 		$stored       = [];
@@ -189,6 +192,7 @@ trait Saving {
 	 *                                                        and its sanitized
 	 *                                                        value — null when
 	 *                                                        they are not.
+	 * @since 1.0.0
 	 */
 	private function sanitized( array $input, int|string $object_id ): array {
 		$input   = wp_unslash( $input );
@@ -319,6 +323,7 @@ trait Saving {
 	 * @param mixed $value Its sanitized value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function check( Field $field, mixed $value ): string {
 		// Typed with the encrypted marker in front, it would be stored as
@@ -362,6 +367,7 @@ trait Saving {
 	 * @param mixed $value Sanitized value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function chooses_none( Field $field, mixed $value ): bool {
 		return [] === $value && [] !== array_filter( (array) $field->get( 'default' ), static fn( $item ): bool => null !== $item && '' !== $item );
@@ -377,6 +383,7 @@ trait Saving {
 	 * @param mixed $value Sanitized value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function is_empty( mixed $value ): bool {
 		if ( is_array( $value ) ) {

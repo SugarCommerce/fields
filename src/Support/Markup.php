@@ -24,6 +24,8 @@ use SugarCommerce\Fields\Field;
  * shipping with no marker at all, which is what happened before this existed.
  * The character count is shared for the same reason: a text input and a
  * textarea both draw one, and one script drives both only while they agree.
+ *
+ * @since 1.0.0
  */
 final class Markup {
 
@@ -44,6 +46,7 @@ final class Markup {
 	 * @param bool $required Whether the field is required.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function required_marker( bool $required ): string {
 		if ( ! $required ) {
@@ -88,6 +91,7 @@ final class Markup {
 	 * @param int        $soft    The soft limit, the field's `soft_limit`.
 	 *
 	 * @return string The live region, or nothing without either limit.
+	 * @since 1.0.0
 	 */
 	public static function counter( Attributes $control, int $length, int $max, bool $wanted = true, int $soft = 0 ): string {
 		if ( ! $wanted || ( $max < 1 && $soft < 1 ) ) {
@@ -137,6 +141,7 @@ final class Markup {
 	 * @param int $soft   The soft limit, or 0.
 	 *
 	 * @return string A number CSS reads, "0" to "1".
+	 * @since 1.0.0
 	 */
 	public static function fill( int $length, int $max, int $soft = 0 ): string {
 		$target = $soft > 0 ? $soft : $max;
@@ -164,6 +169,7 @@ final class Markup {
 	 * @param int $soft   The soft limit, or 0.
 	 *
 	 * @return string One of the four, or '' while there is room.
+	 * @since 1.0.0
 	 */
 	public static function count_state( int $length, int $max, int $soft = 0 ): string {
 		if ( $max > 0 && $length > $max ) {
@@ -192,6 +198,7 @@ final class Markup {
 	 * @param int $soft   The soft limit, or 0.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function count( int $length, int $max, int $soft = 0 ): string {
 		if ( $soft < 1 ) {
@@ -224,6 +231,7 @@ final class Markup {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function too_long( mixed $value, Field $field ): string {
 		$max = (int) $field->get( 'maxlength', 0 );

@@ -17,8 +17,6 @@ use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 
 /**
- * Class TabType
- *
  * Divides the fields that follow it into a tab, up to the next tab.
  *
  * It is a marker, not a control. It renders nothing here: the field set sees
@@ -36,6 +34,8 @@ use SugarCommerce\Fields\Field;
  * a closure returning either), beside its label; `description`, a line atop
  * its panel; and `endpoint`, on a marker of its own, which closes the tabs
  * so what follows is drawn under them.
+ *
+ * @since 1.0.0
  */
 final class TabType extends AbstractLayoutType {
 

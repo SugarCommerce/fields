@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A numeric input, clamped to any configured min and max.
+ *
+ * @since 1.0.0
  */
 class NumberType extends AbstractInputType {
 
@@ -20,6 +22,7 @@ class NumberType extends AbstractInputType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -32,6 +35,7 @@ class NumberType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function width_class( Field $field ): string {
@@ -49,6 +53,7 @@ class NumberType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return int|float
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): int|float {
@@ -84,6 +89,7 @@ class NumberType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_fractional( Field $field ): bool {
 		$step = $field->get( 'step', 1 );
@@ -105,6 +111,7 @@ class NumberType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -125,6 +132,7 @@ class NumberType extends AbstractInputType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

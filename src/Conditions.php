@@ -28,6 +28,8 @@ namespace SugarCommerce\Fields;
  * how a field says "Turnstile or hCaptcha, or reCAPTCHA but not v3" -- a
  * plain list cannot, when one of the fields it reads keeps a value while it
  * is out of play.
+ *
+ * @since 1.0.0
  */
 final readonly class Conditions {
 
@@ -69,6 +71,8 @@ final readonly class Conditions {
 	 * Construct from already-normalized conditions.
 	 *
 	 * @param array<int, array<string, mixed>> $conditions Conditions.
+	 *
+	 * @since 1.0.0
 	 */
 	private function __construct( array $conditions ) {
 		$this->conditions = $conditions;
@@ -94,6 +98,7 @@ final readonly class Conditions {
 	 * @param mixed $config Raw config value.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function from( mixed $config ): self {
 		if ( ! is_array( $config ) || [] === $config ) {
@@ -144,6 +149,7 @@ final readonly class Conditions {
 	 * @param mixed $value The value under `any`.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_group_list( mixed $value ): bool {
 		if ( ! is_array( $value ) || [] === $value || ! array_is_list( $value ) ) {
@@ -165,6 +171,7 @@ final readonly class Conditions {
 	 * @param array<int, array<mixed>> $groups Each group, in any accepted shape.
 	 *
 	 * @return array{any: array<int, array<int, array<string, mixed>>>}|null Null when no group has a condition.
+	 * @since 1.0.0
 	 */
 	private static function group( array $groups ): ?array {
 		$any = [];
@@ -188,6 +195,7 @@ final readonly class Conditions {
 	 * @param string $operator Requested operator, may be empty.
 	 *
 	 * @return array{field: string, operator: string, value: mixed}|null
+	 * @since 1.0.0
 	 */
 	private static function normalize( string $field, mixed $value, string $operator ): ?array {
 		if ( '' === $field ) {
@@ -214,6 +222,7 @@ final readonly class Conditions {
 	 * Whether there are no conditions.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_empty(): bool {
 		return [] === $this->conditions;
@@ -229,6 +238,7 @@ final readonly class Conditions {
 	 * the same conditions.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function to_array(): array {
 		return $this->conditions;
@@ -238,6 +248,7 @@ final readonly class Conditions {
 	 * Every field the conditions read, groups included, each once.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		return array_values( array_unique( self::named( $this->conditions ) ) );
@@ -249,6 +260,7 @@ final readonly class Conditions {
 	 * @param array<int, array<string, mixed>> $entries Normalized entries.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function named( array $entries ): array {
 		$names = [];
@@ -277,6 +289,7 @@ final readonly class Conditions {
 	 * @param array<string, mixed> $values Current values keyed by field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function are_met( array $values ): bool {
 		return self::all_met( $this->conditions, $values );
@@ -290,6 +303,7 @@ final readonly class Conditions {
 	 * @param array<string, mixed>             $values  Current values keyed by field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function all_met( array $entries, array $values ): bool {
 		foreach ( $entries as $entry ) {
@@ -330,6 +344,7 @@ final readonly class Conditions {
 	 * @param mixed                                                $current   Current value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_met( array $condition, mixed $current ): bool {
 		$expected = $condition['value'];

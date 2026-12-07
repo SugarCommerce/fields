@@ -40,6 +40,8 @@ use SugarCommerce\Fields\Registry;
  * Which types can appear here at all is the kit's decision, not this
  * library's: `supports_inline()` knows that an editor cannot be started in a
  * cloned panel and that a stack of repeater rows is not one row of a list table.
+ *
+ * @since 1.0.0
  */
 class BulkEditFields {
 
@@ -99,10 +101,12 @@ class BulkEditFields {
 	private static array $instances = [];
 
 	/**
-	 * Construct.
+	 * Add the fields to a post type's bulk edit, and hook in at admin_init.
 	 *
 	 * @param array<string, array<string, mixed>> $fields    Field configuration.
 	 * @param string                              $post_type The post type.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( array $fields, string $post_type ) {
 		// Read here as in quick edit: the same array is usually given to both.
@@ -131,6 +135,7 @@ class BulkEditFields {
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function inline_only( array $fields ): array {
 		return Inline::fields( $fields );
@@ -140,6 +145,7 @@ class BulkEditFields {
 	 * Attach the list table's hooks.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function load_hooks(): void {
 		add_action( 'bulk_edit_custom_box', [ $this, 'render' ], 10, 2 );
@@ -155,6 +161,7 @@ class BulkEditFields {
 	 * Enqueue the kit on this post type's list table only.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -177,6 +184,7 @@ class BulkEditFields {
 	 * @param string $post_type   The post type.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render( string $column_name, string $post_type ): void {
 		// Fired once per column, so this runs only for the first one: the
@@ -214,6 +222,7 @@ class BulkEditFields {
 	 * @param Field $field The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_field( Field $field ): void {
 		$rendered = $this->set->render_field( $this->with_no_change( $field ), '', false );
@@ -239,6 +248,7 @@ class BulkEditFields {
 	 * @param Field $field The field.
 	 *
 	 * @return Field
+	 * @since 1.0.0
 	 */
 	private function with_no_change( Field $field ): Field {
 		$type = $field->type()->id();
@@ -307,6 +317,7 @@ class BulkEditFields {
 	 * @param \WP_Post $post    The post.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save( int $post_id, $post ): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked below.
@@ -369,6 +380,7 @@ class BulkEditFields {
 	 * @param array<string, mixed> $request The request.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function changed( array $request ): array {
 		$changed = [];
@@ -408,6 +420,7 @@ class BulkEditFields {
 	 * Get the field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function get_fields(): array {
 		return $this->fields;
@@ -419,6 +432,7 @@ class BulkEditFields {
 	 * @param string $key The meta key.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function get_field( string $key ): ?array {
 		return $this->fields[ $key ] ?? null;
@@ -431,6 +445,7 @@ class BulkEditFields {
 	 * @param array<string, array<string, mixed>> $fields     Field configuration, keyed by meta key.
 	 *
 	 * @return self[] One instance per post type.
+	 * @since 1.0.0
 	 */
 	public static function register( string|array $post_types, array $fields ): array {
 		$instances = [];
@@ -447,6 +462,7 @@ class BulkEditFields {
 	 * @param string $post_type The post type.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_fields_for( string $post_type ): array {
 		return self::$instances[ $post_type ]?->get_fields() ?? [];
@@ -469,6 +485,7 @@ class BulkEditFields {
 	 * @param array<string, string> $columns The list table's columns.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function ensure_column( array $columns ): array {
 		// Core's own, which the hook is never fired for.
@@ -489,6 +506,7 @@ class BulkEditFields {
 	 * @param string $column The column being rendered.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_column( string $column ): void {
 	}

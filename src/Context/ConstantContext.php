@@ -29,6 +29,8 @@ use SugarCommerce\Fields\Field;
  * dropped rather than stored. Storing it anyway would leave a shadow value
  * that reappears the day the constant is removed, with no indication of where
  * it came from.
+ *
+ * @since 1.0.0
  */
 final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 
@@ -47,10 +49,12 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	private string $prefix;
 
 	/**
-	 * Construct.
+	 * Wrap a context so a defined constant overrides what it stores.
 	 *
 	 * @param Context $inner  The context to wrap.
 	 * @param string  $prefix Prefix for derived constant names.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( Context $inner, string $prefix = '' ) {
 		$this->inner  = $inner;
@@ -64,6 +68,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -84,6 +89,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param mixed      $value     Sanitized value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -101,6 +107,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {
@@ -117,6 +124,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function overrides( Field $field ): bool {
 		return null !== $this->constant_for( $field );
@@ -128,6 +136,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param Field $field The field.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private function constant_for( Field $field ): ?string {
 		$name = (string) $field->get( 'constant', '' );
@@ -155,6 +164,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * an option-backed set behind one would stage every value and write none.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function save(): void {
@@ -171,6 +181,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * true, and a term screen's would too, which is not.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function meta_type(): string {
@@ -184,6 +195,7 @@ final class ConstantContext implements Context, Flushable, Registrable, Sealer {
 	 * @param string $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function opens( Field $field, string $value ): bool {

@@ -37,6 +37,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * with the button through aria-describedby so it is announced rather than
  * merely displayed. No jQuery, and nothing to enqueue that is not already
  * here.
+ *
+ * @since 1.0.0
  */
 final class Tooltip {
 
@@ -74,6 +76,7 @@ final class Tooltip {
 	 *
 	 * @return array{title: string, content: string}|null Null when there is
 	 *         nothing to show.
+	 * @since 1.0.0
 	 */
 	public static function resolve( mixed $tooltip ): ?array {
 		if ( is_string( $tooltip ) ) {
@@ -103,6 +106,7 @@ final class Tooltip {
 	 * @param string $id      A unique id stem, usually the field's input id.
 	 *
 	 * @return string Empty when there is nothing to show.
+	 * @since 1.0.0
 	 */
 	public static function render( mixed $tooltip, string $id ): string {
 		$resolved = self::resolve( $tooltip );
@@ -146,6 +150,7 @@ final class Tooltip {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function for_field( Field $field ): string {
 		return self::render( $field->get( 'tooltip' ), $field->input_id() );

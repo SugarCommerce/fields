@@ -22,7 +22,7 @@ const Snackbar = {
 	 * Show one.
 	 *
 	 * @param {string}   text               What happened.
-	 * @param {Object}   [options]
+	 * @param {Object}   [options]          Its button and how long it stays.
 	 * @param {string}   [options.action]   The button's word, such as "Undo".
 	 * @param {Function} [options.onAction] What it does.
 	 * @param {Function} [options.onExpire] Called when it goes without it

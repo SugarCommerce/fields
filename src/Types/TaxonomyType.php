@@ -17,6 +17,8 @@ use SugarCommerce\Fields\Field;
  * `term` is accepted as an alias: post-fields called it that and
  * setting-fields called it `taxonomy`, and both spellings appear in existing
  * config.
+ *
+ * @since 1.0.0
  */
 final class TaxonomyType extends AbstractRelationalType {
 
@@ -24,6 +26,7 @@ final class TaxonomyType extends AbstractRelationalType {
 	 * The search source.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function source(): string {
@@ -36,6 +39,7 @@ final class TaxonomyType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, scalar>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function search_args( Field $field ): array {
@@ -49,6 +53,7 @@ final class TaxonomyType extends AbstractRelationalType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function resolve_labels( array $ids, Field $field ): array {
@@ -69,6 +74,7 @@ final class TaxonomyType extends AbstractRelationalType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

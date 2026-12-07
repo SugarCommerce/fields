@@ -28,6 +28,8 @@ use SugarCommerce\Fields\Support\Button;
  * stating: a round trip to invent eight random characters is a round trip for
  * nothing, and the value is not secret until it is saved. Anything that must
  * be unpredictable — a password, a nonce, a token — should not use this.
+ *
+ * @since 1.0.0
  */
 final class CodeGeneratorType extends AbstractInputType {
 
@@ -53,6 +55,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -63,6 +66,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * The control is a text box.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -73,6 +77,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -93,6 +98,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -135,6 +141,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * exists to prevent.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -145,6 +152,7 @@ final class CodeGeneratorType extends AbstractInputType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

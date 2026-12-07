@@ -23,6 +23,8 @@ use SugarCommerce\Fields\Support\Presets;
  * renderer re-derived the same values with slightly different defaults, and
  * one library's `link` field stored `text` where another stored `title`.
  * Normalizing in one place is what makes those disagreements impossible.
+ *
+ * @since 1.0.0
  */
 final class Field {
 
@@ -142,6 +144,7 @@ final class Field {
 	 * @param string[] $keys Configuration keys.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function allow_config_keys( array $keys ): void {
 		self::$allowed = array_values( array_unique( array_merge( self::$allowed, $keys ) ) );
@@ -176,12 +179,15 @@ final class Field {
 	private readonly mixed $value;
 
 	/**
-	 * Construct.
+	 * Make a field from its resolved type and merged configuration, and warn
+	 * about configuration keys nothing reads and options that are missing.
 	 *
 	 * @param string               $key    Field key.
 	 * @param FieldType            $type   Resolved type.
 	 * @param array<string, mixed> $config Merged configuration.
 	 * @param mixed                $value  Current value.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $key, FieldType $type, array $config, mixed $value = null ) {
 		$this->key    = $key;
@@ -204,6 +210,7 @@ final class Field {
 	 * given `display => checkbox`, which is its own type.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function unknown_keys(): array {
 		return array_values(
@@ -232,6 +239,7 @@ final class Field {
 	 * so with `empty_label`.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function warn_about_missing_options(): void {
 		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! function_exists( '_doing_it_wrong' ) ) {
@@ -276,6 +284,7 @@ final class Field {
 	 * not know still renders.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function warn_about_unknown_keys(): void {
 		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG || ! function_exists( '_doing_it_wrong' ) ) {
@@ -307,6 +316,7 @@ final class Field {
 	 * Get the field key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function key(): string {
 		return $this->key;
@@ -316,6 +326,7 @@ final class Field {
 	 * Get the resolved type.
 	 *
 	 * @return FieldType
+	 * @since 1.0.0
 	 */
 	public function type(): FieldType {
 		return $this->type;
@@ -328,6 +339,7 @@ final class Field {
 	 * @param mixed  $fallback Returned when absent.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		return $this->config[ $key ] ?? $fallback;
@@ -339,6 +351,7 @@ final class Field {
 	 * @param string $key Config key.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $key ): bool {
 		return isset( $this->config[ $key ] ) && '' !== $this->config[ $key ] && [] !== $this->config[ $key ];
@@ -348,6 +361,7 @@ final class Field {
 	 * Get the whole config.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function config(): array {
 		return $this->config;
@@ -357,6 +371,7 @@ final class Field {
 	 * Get the current value, falling back to the configured default.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function value(): mixed {
 		return null === $this->value || '' === $this->value
@@ -368,6 +383,7 @@ final class Field {
 	 * Get the raw value with no default applied.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function raw_value(): mixed {
 		return $this->value;
@@ -379,6 +395,7 @@ final class Field {
 	 * @param mixed $value New value.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function with_value( mixed $value ): self {
 		return new self( $this->key, $this->type, $this->config, $value );
@@ -393,6 +410,7 @@ final class Field {
 	 * @param array<string, mixed> $config Config to merge.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function with_config( array $config ): self {
 		return new self( $this->key, $this->type, array_merge( $this->config, $config ), $this->value );
@@ -402,6 +420,7 @@ final class Field {
 	 * The field's human label.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function label(): string {
 		return (string) $this->get( 'label', '' );
@@ -415,6 +434,7 @@ final class Field {
 	 * screen's own configuration is being built.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function description(): string {
 		$description = $this->get( 'description', '' );
@@ -430,6 +450,7 @@ final class Field {
 	 * The input `name` attribute.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function input_name(): string {
 		return (string) $this->get( 'input_name', $this->key );
@@ -439,6 +460,7 @@ final class Field {
 	 * The input `id` attribute.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function input_id(): string {
 		return (string) $this->get( 'input_id', sanitize_key( str_replace( [ '[', ']' ], '_', $this->input_name() ) ) );
@@ -448,6 +470,7 @@ final class Field {
 	 * Whether the field is required.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_required(): bool {
 		return (bool) $this->get( 'required', false );
@@ -457,6 +480,7 @@ final class Field {
 	 * The field's placeholder, if any.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function placeholder(): string {
 		return (string) $this->get( 'placeholder', '' );
@@ -478,6 +502,7 @@ final class Field {
 	 * `'options' => my_options( ... )`.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function options(): array {
 		$options = $this->get( 'options', [] );
@@ -501,6 +526,7 @@ final class Field {
 	 * keep working.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function sub_fields(): array {
 		$fields = $this->get( 'fields', $this->get( 'sub_fields', [] ) );

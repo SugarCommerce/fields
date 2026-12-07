@@ -31,6 +31,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * and every tabbed metabox on the demo came out as one flat list with no
  * tabs anywhere. Splitting is the part they were missing; how a group is
  * drawn is theirs, and it is passed in.
+ *
+ * @since 1.0.0
  */
 final class Sections {
 
@@ -55,6 +57,7 @@ final class Sections {
 	 *
 	 * @return array{kind: string, lead: array, sections: array<int, array{field: Field, fields: array}>, tail: array}|array
 	 *         An empty array when there is nothing to divide.
+	 * @since 1.0.0
 	 */
 	public static function split( array $fields ): array {
 		$kind     = '';
@@ -122,6 +125,7 @@ final class Sections {
 	 * @param Field $field The marker.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function ends( Field $field ): bool {
 		$type = $field->type();
@@ -142,6 +146,7 @@ final class Sections {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_marker( Field $field ): bool {
 		return '' !== $field->type()->opens_section();
@@ -161,6 +166,7 @@ final class Sections {
 	 * @param string   $scope  Something unique to this set, for ids.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( array $layout, callable $render, string $scope ): string {
 		// Anything before the first marker, drawn ahead of the sections.
@@ -244,6 +250,7 @@ final class Sections {
 	 * @param callable $render Given Field[], returns the markup for a group.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function tail( array $layout, callable $render ): string {
 		$tail = (array) ( $layout['tail'] ?? [] );
@@ -262,6 +269,7 @@ final class Sections {
 	 * @param int    $count How many sections it has.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function scope_id( string $scope, int $count ): string {
 		return Runtime::handle( 'section' ) . '-' . substr( md5( $scope . $count ), 0, 8 );

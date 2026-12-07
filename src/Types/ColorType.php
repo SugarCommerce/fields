@@ -33,6 +33,8 @@ use SugarCommerce\Text\Display\Color;
  * Asking for core's picker -- `picker`, see uses_wordpress() -- gives Iris
  * instead, for anybody who wants its look or its alpha channel; `alpha` on
  * its own implies it, since a native picker has no alpha.
+ *
+ * @since 1.0.0
  */
 final class ColorType extends AbstractInputType {
 
@@ -40,6 +42,7 @@ final class ColorType extends AbstractInputType {
 	 * The HTML input type of the field itself: the hex box.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -72,6 +75,7 @@ final class ColorType extends AbstractInputType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -151,6 +155,7 @@ final class ColorType extends AbstractInputType {
 	 * @param bool   $disabled Whether the field is disabled.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function presets_markup( Field $field, string $value, bool $disabled ): string {
 		$presets = self::presets( $field->get( 'presets', $field->get( 'palette', [] ) ) );
@@ -222,6 +227,7 @@ final class ColorType extends AbstractInputType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_wordpress( Field $field, Attributes $attributes ): string {
 		$palette = array_keys( self::presets( $field->get( 'presets', $field->get( 'palette', [] ) ) ) );
@@ -243,6 +249,7 @@ final class ColorType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -263,6 +270,7 @@ final class ColorType extends AbstractInputType {
 	 * Nothing beyond the kit's own script, for the native control.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -299,6 +307,7 @@ final class ColorType extends AbstractInputType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

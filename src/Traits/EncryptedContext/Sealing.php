@@ -19,6 +19,8 @@ use SugarCommerce\Security\Encryption\Cipher;
  * Sealing and opening a value for a purpose, and recognising what an older key sealed.
  *
  * Part of EncryptedContext: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Sealing {
 
@@ -35,6 +37,7 @@ trait Sealing {
 	 * @param mixed $value The value as stored.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_legacy( mixed $value ): bool {
 		return self::is_ciphertext( $value ) && ! str_starts_with( (string) $value, self::PREFIX_PURPOSE );
@@ -55,6 +58,7 @@ trait Sealing {
 	 * @return string|null The new stored value, or null when it does not
 	 *                     open (or encryption is not possible here) -- stop
 	 *                     rather than overwrite it.
+	 * @since 1.0.0
 	 */
 	public static function reseal( string $stored, string $purpose ): ?string {
 		$purpose = self::clean_purpose( $purpose ) ?: self::DEFAULT_PURPOSE;
@@ -97,6 +101,7 @@ trait Sealing {
 	 * @param mixed $value The value as stored.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_ciphertext( mixed $value ): bool {
 		return is_string( $value ) && str_starts_with( $value, self::PREFIX );
@@ -106,6 +111,7 @@ trait Sealing {
 	 * Whether encryption is possible in this environment.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function available(): bool {
 		return null !== self::cipher( self::DEFAULT_PURPOSE );
@@ -119,6 +125,7 @@ trait Sealing {
 	 *
 	 * @return Cipher|null Null without OpenSSL's AES-256-GCM or any key
 	 *                     material.
+	 * @since 1.0.0
 	 */
 	private static function cipher( string $purpose ): ?Cipher {
 		if ( ! isset( self::$ciphers[ $purpose ] ) ) {
@@ -137,6 +144,7 @@ trait Sealing {
 	 * are now. For tests that change them.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$ciphers = [];
@@ -152,6 +160,7 @@ trait Sealing {
 	 * from them, and it lets those values be read and saved again.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function old_key_material(): string {
 		$material = '';
@@ -174,6 +183,7 @@ trait Sealing {
 	 * @param string $purpose The purpose.
 	 *
 	 * @return string|null Null when encryption failed.
+	 * @since 1.0.0
 	 */
 	private static function encrypt( string $json, string $purpose ): ?string {
 		$sealed = self::cipher( $purpose )?->seal( $json );
@@ -187,6 +197,7 @@ trait Sealing {
 	 * @param string $value Stored value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_json( string $value ): bool {
 		return str_starts_with( $value, self::PREFIX_PURPOSE ) || str_starts_with( $value, self::PREFIX_JSON );
@@ -202,6 +213,7 @@ trait Sealing {
 	 * @param string $purpose The purpose it was sealed for.
 	 *
 	 * @return string|null Null when the value is unreadable.
+	 * @since 1.0.0
 	 */
 	private static function decrypt( string $value, string $purpose ): ?string {
 		// Longest markers first: both JSON ones begin with the legacy one,

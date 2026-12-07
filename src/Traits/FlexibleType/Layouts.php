@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * Drawing a flexible field's rows, each in its own layout, and one Add per layout.
  *
  * Part of FlexibleType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Layouts {
 

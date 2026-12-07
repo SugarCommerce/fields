@@ -23,6 +23,8 @@ use WP_Term;
  * Drawing a taxonomy's fields on its Add and Edit forms.
  *
  * Part of TermFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
@@ -34,6 +36,7 @@ trait Rendering {
 	 * wrapper differs here.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_add_form(): void {
 		wp_nonce_field( 'save_' . $this->id, $this->id . '_nonce' );
@@ -76,6 +79,7 @@ trait Rendering {
 	 * @param string  $taxonomy The taxonomy.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_edit_form( WP_Term $term, string $taxonomy ): void {
 		// Inside the table core opened, so the nonce gets a row of its own
@@ -132,6 +136,7 @@ trait Rendering {
 	 * @param array<string, string>        $errors Messages from the last save, keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_edit_table( array $fields, array $errors ): string {
 		ob_start();
@@ -150,6 +155,7 @@ trait Rendering {
 	 * @param array<string, string>        $errors Messages from the last save, keyed by field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_edit_rows( array $fields, array $errors ): void {
 		foreach ( $fields as $field ) {

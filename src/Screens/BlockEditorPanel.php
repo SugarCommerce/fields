@@ -54,6 +54,8 @@ use SugarCommerce\Fields\Traits\BlockEditorPanel\ScriptData;
  *
  * Everything else stays in the metabox, which the block editor still shows
  * under the content, and which then draws and saves only those fields.
+ *
+ * @since 1.0.0
  */
 final class BlockEditorPanel {
 
@@ -133,13 +135,15 @@ final class BlockEditorPanel {
 	private array $keys;
 
 	/**
-	 * Construct.
+	 * Put a metabox's eligible fields in the block editor's sidebar.
 	 *
 	 * @param string                              $id       The metabox's identifier.
 	 * @param array<string, mixed>                $config   The metabox's configuration.
 	 * @param array<string, array<string, mixed>> $fields   Every field, prefixed.
 	 * @param Context                             $context  Where values live.
 	 * @param TypeRegistry                        $registry The type registry.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id, array $config, array $fields, Context $context, TypeRegistry $registry ) {
 		$this->id       = $id;
@@ -160,6 +164,7 @@ final class BlockEditorPanel {
 	 * The fields that go in the sidebar, wherever the post type allows it.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function keys(): array {
 		return $this->keys;
@@ -177,6 +182,7 @@ final class BlockEditorPanel {
 	 * @param string $post_type The post type.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function keys_for( string $post_type ): array {
 		return post_type_supports( $post_type, 'custom-fields' ) ? $this->keys : [];
@@ -186,6 +192,7 @@ final class BlockEditorPanel {
 	 * Whether the screen being drawn is the block editor.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function on_screen(): bool {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -202,6 +209,7 @@ final class BlockEditorPanel {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function eligible( string $key, array $config ): bool {
 		$type = (string) ( $config['type'] ?? 'text' );
@@ -265,6 +273,7 @@ final class BlockEditorPanel {
 	 * @param string[] $keys The fields eligible on their own terms.
 	 *
 	 * @return string[] The ones that stay eligible, in configuration order.
+	 * @since 1.0.0
 	 */
 	private function settle( array $keys ): array {
 		$in = array_fill_keys( $keys, true );
@@ -301,6 +310,7 @@ final class BlockEditorPanel {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function named( array $config ): array {
 		return Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] )->fields();
@@ -312,6 +322,7 @@ final class BlockEditorPanel {
 	 * @param array<string, mixed> $config Field configuration.
 	 *
 	 * @return array<int, array<string, mixed>> Each a condition, or an `any` of groups of them.
+	 * @since 1.0.0
 	 */
 	private function conditions( array $config ): array {
 		return Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] )->to_array();
@@ -335,6 +346,7 @@ final class BlockEditorPanel {
 	 * @param array<string, array<string, mixed>> $fields Every field, prefixed.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function registration( array $fields ): array {
 		foreach ( $this->keys as $key ) {
@@ -369,6 +381,7 @@ final class BlockEditorPanel {
 	 * @param bool   $has_default Whether the field has a default to show.
 	 *
 	 * @return callable
+	 * @since 1.0.0
 	 */
 	private function rest_value( string $key, bool $has_default ): callable {
 		return static function ( $value, $request, $args ) use ( $key, $has_default ) {
@@ -388,6 +401,7 @@ final class BlockEditorPanel {
 	 * Attach what has to run outside wp-admin: the REST save.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_hooks(): void {
 		foreach ( (array) $this->config['post_types'] as $post_type ) {
@@ -411,6 +425,7 @@ final class BlockEditorPanel {
 	 * @param mixed $request The REST request that saved it.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function clear_unmet( mixed $post, mixed $request = null ): void {
 		if ( ! is_object( $post ) || ! isset( $post->ID, $post->post_type ) ) {

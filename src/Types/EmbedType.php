@@ -34,6 +34,8 @@ use SugarCommerce\Plugin\Build;
  * The embeds package is suggested rather than required, so a plugin with no
  * embed field does not carry it. Without it the field is a link with no
  * player, and any link is taken.
+ *
+ * @since 1.0.0
  */
 final class EmbedType extends AbstractInputType {
 
@@ -48,6 +50,7 @@ final class EmbedType extends AbstractInputType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -58,6 +61,7 @@ final class EmbedType extends AbstractInputType {
 	 * A url input.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -65,9 +69,10 @@ final class EmbedType extends AbstractInputType {
 	}
 
 	/**
-	 * Defaults.
+	 * Configuration defaults: the player is previewed under the link.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -81,6 +86,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -130,6 +136,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -143,6 +150,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -171,6 +179,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param string   $title     What the player is of, for its title.
 	 *
 	 * @return array{html: string, platform: string, label: string, url: string}|null
+	 * @since 1.0.0
 	 */
 	public static function preview( string $url, array $platforms = [], string $title = '' ): ?array {
 		$embeds = self::embeds();
@@ -200,6 +209,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param string[] $platforms Platform ids allowed; empty for every one.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function refusal( array $platforms = [] ): string {
 		$names = array_map( static fn( object $platform ): string => $platform->label(), self::cases( $platforms ) );
@@ -217,6 +227,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param array<int, string> $asked The field's `platforms`; empty for every one.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function platforms( array $asked ): array {
 		$asked = array_map( 'strval', $asked );
@@ -230,6 +241,7 @@ final class EmbedType extends AbstractInputType {
 	 * @param string[] $platforms Platform ids.
 	 *
 	 * @return \UnitEnum[] The embeds package's Models\Platform cases.
+	 * @since 1.0.0
 	 */
 	private static function cases( array $platforms ): array {
 		$cases    = [];
@@ -258,6 +270,7 @@ final class EmbedType extends AbstractInputType {
 	 * unprefixed copy, or another plugin's.
 	 *
 	 * @return class-string|null
+	 * @since 1.0.0
 	 */
 	private static function embeds(): ?string {
 		$embeds = Build::sibling( __NAMESPACE__, 3, 'Embeds\\Embeds' );
@@ -269,6 +282,7 @@ final class EmbedType extends AbstractInputType {
 	 * Not in a list table's row: a player does not fit one.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -279,6 +293,7 @@ final class EmbedType extends AbstractInputType {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

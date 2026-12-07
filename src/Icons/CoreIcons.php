@@ -15,8 +15,6 @@ namespace SugarCommerce\Fields\Icons;
 use WP_Icons_Registry;
 
 /**
- * Class CoreIcons
- *
  * WordPress 7.1 has an Icons API: `WP_Icons_Registry`, `wp_register_icon()`
  * and `wp_get_icon()`, with the block editor's icon library registered in
  * the `core` collection from `wp-includes/images/icon-library`. The

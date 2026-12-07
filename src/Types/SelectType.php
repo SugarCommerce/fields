@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Field;
  * drawn is `options` (the list for the value saved); the script swaps in
  * the other field's list as it changes, keeping the choice where the new
  * list has it -- or, `creatable`, as typed (assets/js/fields/choices/options-by.js).
+ *
+ * @since 1.0.0
  */
 class SelectType extends AbstractType {
 
@@ -30,6 +32,7 @@ class SelectType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -75,6 +78,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_options( Field $field ): string {
 		$selected = $this->selected_values( $field );
@@ -130,6 +134,7 @@ class SelectType extends AbstractType {
 	 * @param string[] $selected Currently selected values.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_created_options( Field $field, array $selected ): string {
 		if ( ! (bool) $field->get( 'creatable', false ) ) {
@@ -175,6 +180,7 @@ class SelectType extends AbstractType {
 	 * @param string[] $selected Currently selected values.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_option( string $value, string $label, array $selected ): string {
 		return sprintf(
@@ -200,6 +206,7 @@ class SelectType extends AbstractType {
 	 * @param string $value Option value.
 	 *
 	 * @return string Attribute markup, already escaped, with a leading space.
+	 * @since 1.0.0
 	 */
 	protected function option_attributes( string $value ): string {
 		return '';
@@ -227,6 +234,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	protected function selected_values( Field $field ): array {
 		$value = $field->value();
@@ -240,6 +248,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function is_multiple( Field $field ): bool {
 		return (bool) $field->get( 'multiple', false );
@@ -257,6 +266,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function default_placeholder( Field $field ): string {
 		if ( (bool) $field->get( 'creatable', false ) ) {
@@ -274,6 +284,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function uses_enhanced_ui( Field $field ): bool {
 		return (bool) $field->get( 'searchable', false );
@@ -289,6 +300,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -320,6 +332,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	protected function allowed_values( Field $field ): array {
 		// A creatable control has no allow-list by definition — the point of
@@ -349,6 +362,7 @@ class SelectType extends AbstractType {
 	 * The placeholder becomes the empty option's label.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -365,6 +379,7 @@ class SelectType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -392,6 +407,7 @@ class SelectType extends AbstractType {
 	 * A dropdown fits a row, searchable or not — and assigning something from a list is most of what quick edit is for.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -402,6 +418,7 @@ class SelectType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

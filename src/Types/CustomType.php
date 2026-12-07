@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Field;
  * hand-written control inherits the labelling rather than starting from
  * nothing. A callback that ignores them is on its own, which is why they are
  * passed rather than merely available.
+ *
+ * @since 1.0.0
  */
 final class CustomType extends AbstractType {
 
@@ -30,6 +32,7 @@ final class CustomType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -82,6 +85,7 @@ final class CustomType extends AbstractType {
 	 * @param callable $callback The callback.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function accepts_contract( callable $callback ): bool {
 		try {
@@ -122,6 +126,7 @@ final class CustomType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -142,6 +147,7 @@ final class CustomType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

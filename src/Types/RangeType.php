@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * The readout uses `<output for>` and `aria-live="polite"`, so the value is
  * announced as it changes rather than being a number only sighted users can
  * see. A slider with no visible value is a common accessibility failure.
+ *
+ * @since 1.0.0
  */
 final class RangeType extends NumberType {
 
@@ -25,6 +27,7 @@ final class RangeType extends NumberType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -35,6 +38,7 @@ final class RangeType extends NumberType {
 	 * A slider has no placeholder to show.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -45,6 +49,7 @@ final class RangeType extends NumberType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -66,6 +71,7 @@ final class RangeType extends NumberType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function current_value( Field $field ): string {
 		$value = $field->value();
@@ -97,6 +103,7 @@ final class RangeType extends NumberType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -127,6 +134,7 @@ final class RangeType extends NumberType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

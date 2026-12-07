@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * Both halves get a real visible label rather than being distinguished only
  * by position, and the pair is a fieldset so the two are announced as
  * belonging to one question.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractRangePairType extends AbstractType {
 
@@ -25,6 +27,7 @@ abstract class AbstractRangePairType extends AbstractType {
 	 * The HTML input type for both halves.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function input_type(): string;
 
@@ -35,6 +38,7 @@ abstract class AbstractRangePairType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -69,6 +73,7 @@ abstract class AbstractRangePairType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array{from: string, to: string}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -84,6 +89,7 @@ abstract class AbstractRangePairType extends AbstractType {
 	 * Needs a fieldset and legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -96,6 +102,7 @@ abstract class AbstractRangePairType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {

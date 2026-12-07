@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  *
  * The underlying control stays a textarea, so the field still works — and
  * stays keyboard accessible — if the editor script fails to load.
+ *
+ * @since 1.0.0
  */
 final class CodeType extends TextareaType implements AdminOnly {
 
@@ -25,6 +27,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -41,6 +44,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -66,6 +70,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -83,6 +88,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * the asset registrar make that call once per language actually used.
 	 *
 	 * @return array{scripts: string[], styles: string[], code_editors: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -120,6 +126,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * CodeMirror has to be started in JavaScript, and quick edit clones its panel before anything runs in it — so the editor comes up as a bare textarea, or not at all.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -130,6 +137,7 @@ final class CodeType extends TextareaType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

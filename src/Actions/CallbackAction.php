@@ -25,6 +25,8 @@ use Throwable;
  * These run from a button on an admin screen, and a consumer's licence
  * server timing out should show a message, not an empty response the field
  * cannot explain.
+ *
+ * @since 1.0.0
  */
 final class CallbackAction implements Action, RichPayload {
 
@@ -57,12 +59,15 @@ final class CallbackAction implements Action, RichPayload {
 	private array $rich;
 
 	/**
-	 * Construct.
+	 * Wrap a consumer's callable as a named action, run only for those with
+	 * the capability.
 	 *
 	 * @param string   $name       Action name.
 	 * @param callable $callback   The consumer's callable.
 	 * @param string   $capability Capability required to run it.
 	 * @param string[] $rich       The payload keys that carry markup.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $name, callable $callback, string $capability = 'manage_options', array $rich = [] ) {
 		$this->name       = $name;
@@ -75,6 +80,7 @@ final class CallbackAction implements Action, RichPayload {
 	 * The payload keys that carry markup.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function rich(): array {
@@ -85,6 +91,7 @@ final class CallbackAction implements Action, RichPayload {
 	 * The name a field refers to this action by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -95,6 +102,7 @@ final class CallbackAction implements Action, RichPayload {
 	 * The capability required to run it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -107,6 +115,7 @@ final class CallbackAction implements Action, RichPayload {
 	 * @param array<string, mixed> $payload Sanitized payload.
 	 *
 	 * @return array{success: bool, message?: string, data?: array<string, mixed>}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function handle( array $payload ): array {

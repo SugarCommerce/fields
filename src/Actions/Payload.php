@@ -18,6 +18,8 @@ namespace SugarCommerce\Fields\Actions;
  *
  * Its own class so that the rule can be read, and tested, without a REST
  * request to carry it.
+ *
+ * @since 1.0.0
  */
 final class Payload {
 
@@ -37,6 +39,7 @@ final class Payload {
 	 * @param string[]             $rich    The keys that carry markup.
 	 *
 	 * @return array<string, scalar|array<int, scalar>>
+	 * @since 1.0.0
 	 */
 	public static function clean( array $payload, array $rich = [] ): array {
 		$clean = [];

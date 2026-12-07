@@ -11,6 +11,8 @@ namespace SugarCommerce\Fields\Context;
 
 /**
  * Fields stored as comment metadata.
+ *
+ * @since 1.0.0
  */
 final class CommentMetaContext extends AbstractMetaContext {
 
@@ -18,6 +20,7 @@ final class CommentMetaContext extends AbstractMetaContext {
 	 * The metadata type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function meta_type(): string {

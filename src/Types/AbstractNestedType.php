@@ -22,6 +22,8 @@ use SugarCommerce\Fields\Renderer;
  * predecessor libraries re-implemented a cut-down renderer for nested
  * fields, which is why a group rendered as a single empty text input when
  * its config used `fields` rather than `sub_fields`.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractNestedType extends AbstractType {
 
@@ -40,6 +42,7 @@ abstract class AbstractNestedType extends AbstractType {
 	 *                                     label association below the first.
 	 *
 	 * @return Field|null
+	 * @since 1.0.0
 	 */
 	protected function child( Field $owner, string $key, array $config, mixed $value, string $prefix, string $scope = '' ): ?Field {
 		$registry = $this->registry ?? new Registry();
@@ -76,6 +79,7 @@ abstract class AbstractNestedType extends AbstractType {
 	 * normal labels, so it inherits the empty list.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	protected function child_config_extras(): array {
 		return [];
@@ -84,12 +88,16 @@ abstract class AbstractNestedType extends AbstractType {
 	/**
 	 * Render every child of a parent.
 	 *
-	 * @param Field                $owner  Parent field.
-	 * @param array<string, mixed> $values Current values keyed by child key.
-	 * @param string               $prefix Input-name prefix.
-	 * @param string               $scope  Extra id discriminator.
+	 * @param Field                $owner       Parent field.
+	 * @param array<string, mixed> $values      Current values keyed by child key.
+	 * @param string               $prefix      Input-name prefix.
+	 * @param string               $scope       Extra id discriminator.
+	 * @param array|null           $fields      The children, where the owner's own
+	 *                                          sub_fields() are not the list.
+	 * @param bool                 $with_labels Whether each child draws its label.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_children( Field $owner, array $values, string $prefix, string $scope = '', ?array $fields = null, bool $with_labels = true ): string {
 		$renderer = new Renderer();
@@ -123,6 +131,7 @@ abstract class AbstractNestedType extends AbstractType {
 	 * @param array<string, mixed> $stored What the children currently hold.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	protected function sanitize_children( Field $owner, mixed $value, ?array $fields = null, array $stored = [] ): array {
 		$registry = $this->registry ?? new Registry();
@@ -164,6 +173,7 @@ abstract class AbstractNestedType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {

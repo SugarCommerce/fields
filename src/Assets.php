@@ -30,6 +30,8 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
  * vendor folder, a Strauss copy, a theme or a symlinked plugin. What stays
  * here is what is this package's own: the handles, the script's dependencies
  * and configuration, and code editors.
+ *
+ * @since 1.0.0
  */
 final class Assets {
 
@@ -47,6 +49,7 @@ final class Assets {
 	 * a screen with no fields on it loads nothing.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		if ( self::$registered ) {
@@ -102,6 +105,7 @@ final class Assets {
 	 * @param array{scripts?: string[], styles?: string[], code_editors?: string[], editor?: bool} $dependencies What the fields need.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue_front( array $dependencies = [] ): void {
 		$this->register();
@@ -122,6 +126,7 @@ final class Assets {
 	 * @param array{scripts?: string[], styles?: string[], code_editors?: string[], editor?: bool} $dependencies What the fields need.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue( array $dependencies = [] ): void {
 		$this->register();
@@ -166,6 +171,7 @@ final class Assets {
 	 * @param string[] $handles Script handles this screen needs.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function depend_on( array $handles ): void {
 		$script = wp_scripts()->query( Runtime::handle(), 'registered' );
@@ -198,6 +204,7 @@ final class Assets {
 	 * @param string[] $types Mime types to prepare.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function enqueue_code_editors( array $types ): void {
 		$settings = [];
@@ -231,6 +238,7 @@ final class Assets {
 	 * The configuration handed to the script.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function config(): array {
 		return [

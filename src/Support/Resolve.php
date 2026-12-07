@@ -32,6 +32,8 @@ namespace SugarCommerce\Fields\Support;
  * The last one is not optional. Without it a `load` callback returning
  * `get_post( $id )` populated nothing at all and the panel opened with every
  * field empty — which is what this library's own README example does.
+ *
+ * @since 1.0.0
  */
 final class Resolve {
 
@@ -42,6 +44,7 @@ final class Resolve {
 	 * @param string $key    What to look for.
 	 *
 	 * @return mixed Null when it is not there.
+	 * @since 1.0.0
 	 */
 	public static function value( mixed $source, string $key ): mixed {
 		if ( ! $source ) {

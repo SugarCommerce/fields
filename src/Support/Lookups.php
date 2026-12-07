@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Registry;
  *
  * One registry for the request, filled as field sets are built and read by
  * the endpoint, the same arrangement as search sources and actions.
+ *
+ * @since 1.0.0
  */
 final class Lookups {
 
@@ -41,6 +43,7 @@ final class Lookups {
 	 * The registry for this request.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function shared(): self {
 		if ( null === self::$shared ) {
@@ -58,6 +61,7 @@ final class Lookups {
 	 * @param string   $capability What asking needs; empty for anyone.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function register( string $name, callable $handler, string $capability = 'edit_posts' ): self {
 		$this->handlers[ sanitize_key( $name ) ] = [ $handler, $capability ];
@@ -80,6 +84,7 @@ final class Lookups {
 	 * @param Registry|null                       $registry The type registry.
 	 *
 	 * @return array<string, array<string, mixed>> The configuration, with the names.
+	 * @since 1.0.0
 	 */
 	public static function register_configs( string $prefix, array $configs, ?Registry $registry = null ): array {
 		$registry = $registry ?? new Registry();
@@ -114,6 +119,7 @@ final class Lookups {
 	 * @param string $name Handler name.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has( string $name ): bool {
 		return isset( $this->handlers[ sanitize_key( $name ) ] );
@@ -125,6 +131,7 @@ final class Lookups {
 	 * @param string $name Handler name.
 	 *
 	 * @return callable|null
+	 * @since 1.0.0
 	 */
 	public function handler( string $name ): ?callable {
 		return $this->handlers[ sanitize_key( $name ) ][0] ?? null;
@@ -136,6 +143,7 @@ final class Lookups {
 	 * @param string $name Handler name.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public function capability( string $name ): ?string {
 		return $this->handlers[ sanitize_key( $name ) ][1] ?? null;

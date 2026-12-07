@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * Decorative, so it is hidden from assistive technology: announcing
  * "separator" between every group is noise, and the grouping is already
  * carried by headings and fieldsets.
+ *
+ * @since 1.0.0
  */
 final class SeparatorType extends AbstractLayoutType {
 
@@ -28,6 +30,7 @@ final class SeparatorType extends AbstractLayoutType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {

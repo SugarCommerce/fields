@@ -67,6 +67,12 @@ function form( chosen = 'aws' ) {
 	};
 }
 
+/**
+ * Choose an option as a person would: set it, then say so.
+ *
+ * @param {HTMLSelectElement} select The select.
+ * @param {string}            value  The option's value.
+ */
 const choose = ( select, value ) => {
 	select.value = value;
 	select.dispatchEvent( new Event( 'change' ) );

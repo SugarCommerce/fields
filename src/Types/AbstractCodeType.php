@@ -22,6 +22,8 @@ use SugarCommerce\Fields\Field;
  * allow-list, and it is keyed the way the standards write the codes, in
  * upper case -- so a value is raised to match before it is checked, rather
  * than rejected for its case and stored as nothing.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractCodeType extends SelectType {
 
@@ -32,6 +34,7 @@ abstract class AbstractCodeType extends SelectType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -47,6 +50,7 @@ abstract class AbstractCodeType extends SelectType {
 	 * @param mixed $value Raw submitted value.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	private function uppercase( mixed $value ): mixed {
 		if ( is_array( $value ) ) {
@@ -67,6 +71,7 @@ abstract class AbstractCodeType extends SelectType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function uses_enhanced_ui( Field $field ): bool {
@@ -77,6 +82,7 @@ abstract class AbstractCodeType extends SelectType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

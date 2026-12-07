@@ -33,6 +33,8 @@ use SugarCommerce\Text\Booleans;
  * Nothing here reads or writes storage. Read the value first — through the
  * library's own accessor, so decryption and defaults apply — then ask what it
  * means.
+ *
+ * @since 1.0.0
  */
 final class Value {
 
@@ -51,6 +53,7 @@ final class Value {
 	 * @param mixed $value Stored value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_on( mixed $value ): bool {
 		return Booleans::truthy( $value );
@@ -68,6 +71,7 @@ final class Value {
 	 * @param string $option The option to look for.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function includes( mixed $value, string $option ): bool {
 		if ( ! is_array( $value ) ) {
@@ -83,6 +87,7 @@ final class Value {
 	 * @param mixed $value Stored value.
 	 *
 	 * @return int Zero when nothing is selected.
+	 * @since 1.0.0
 	 */
 	public static function id( mixed $value ): int {
 		if ( is_array( $value ) ) {
@@ -105,6 +110,7 @@ final class Value {
 	 * @param mixed $value Stored value.
 	 *
 	 * @return int[]
+	 * @since 1.0.0
 	 */
 	public static function ids( mixed $value ): array {
 		// Only a list or a scalar can hold ids. Core drops a nested array or
@@ -125,6 +131,7 @@ final class Value {
 	 *                         for it. Empty means the site's home page.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function url( mixed $value, string $fallback = '' ): string {
 		$id = self::id( $value );
@@ -165,6 +172,7 @@ final class Value {
 	 * @param string $type  What the id refers to: post, term or user.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_viewing( mixed $value, string $type = 'post' ): bool {
 		$id = self::id( $value );
@@ -192,6 +200,7 @@ final class Value {
 	 * @param string $separator Separator, when the value is a string.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function list( mixed $value, string $separator = ',' ): array {
 		if ( '' === $value || null === $value ) {

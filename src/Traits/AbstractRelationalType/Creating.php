@@ -19,6 +19,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * Adding a new item from the search: what it is called, who may, and what is sent.
  *
  * Part of AbstractRelationalType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Creating {
 

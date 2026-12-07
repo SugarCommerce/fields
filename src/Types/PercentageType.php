@@ -22,6 +22,8 @@ namespace SugarCommerce\Fields\Types;
  * the step decides the stored type a fractional one would turn every
  * percentage into a float. A caller that needs "2.5%" sets `step => 0.01`
  * and gets one. The width is the number field's small one: three digits.
+ *
+ * @since 1.0.0
  */
 final class PercentageType extends NumberType {
 
@@ -29,6 +31,7 @@ final class PercentageType extends NumberType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {

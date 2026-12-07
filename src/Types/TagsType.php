@@ -21,6 +21,8 @@ use SugarCommerce\Fields\Support\Rules;
  * The token UI, when it loads, mirrors that input rather than replacing it,
  * and the current tags are mirrored into a polite live region so adding and
  * removing one is announced.
+ *
+ * @since 1.0.0
  */
 final class TagsType extends AbstractInputType {
 
@@ -28,6 +30,7 @@ final class TagsType extends AbstractInputType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -41,6 +44,7 @@ final class TagsType extends AbstractInputType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -79,6 +83,7 @@ final class TagsType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_value( Field $field ): string {
@@ -98,6 +103,7 @@ final class TagsType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -120,6 +126,7 @@ final class TagsType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -138,6 +145,7 @@ final class TagsType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -151,6 +159,7 @@ final class TagsType extends AbstractInputType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

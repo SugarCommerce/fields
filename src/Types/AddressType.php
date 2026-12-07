@@ -49,6 +49,8 @@ use SugarCommerce\Fields\Traits\AddressType\Values;
  * country requires, and a postcode in the country's own pattern where geo
  * knows it, are checked on save whether or not the field is required.
  * `required` makes an empty one a refusal too, and marks the parts.
+ *
+ * @since 1.0.0
  */
 final class AddressType extends AbstractType {
 
@@ -87,9 +89,11 @@ final class AddressType extends AbstractType {
 	];
 
 	/**
-	 * Defaults.
+	 * Configuration defaults: the address alone, with no name or company,
+	 * a second street line, and no country chosen to start with.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -112,6 +116,7 @@ final class AddressType extends AbstractType {
 	 * @param string $country Country code, or empty.
 	 *
 	 * @return array{country: string, lines: array<int, string[]>, labels: array<string, string>, required: array<string, bool>, regions: array<int, array{id: string, text: string}>, postcode_pattern: string, postcode_example: string}
+	 * @since 1.0.0
 	 */
 	public static function layout( string $country ): array {
 		$country = (string) ( Countries::sanitize( $country ) ?? '' );
@@ -197,6 +202,7 @@ final class AddressType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -257,6 +263,7 @@ final class AddressType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -270,6 +277,7 @@ final class AddressType extends AbstractType {
 	 * Several boxes under one name: a fieldset and a legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -280,6 +288,7 @@ final class AddressType extends AbstractType {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

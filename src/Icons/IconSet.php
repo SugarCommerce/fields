@@ -16,8 +16,6 @@ use SugarCommerce\Security\Svg;
 use SugarCommerce\Text\Text;
 
 /**
- * Class IconSet
- *
  * A named collection of icons and where they come from: a folder of SVG
  * files, a callback that returns them, or an icon font that draws them from
  * a class name.
@@ -37,6 +35,10 @@ final class IconSet {
 	 * URL, so neither may hold anything that needs escaping in any of them.
 	 */
 	public const string ID_PATTERN = '/^[a-z0-9][a-z0-9-]*$/';
+
+	/**
+	 * What an icon name may be: as a set id, and an underscore besides.
+	 */
 	public const string NAME_PATTERN = '/^[a-z0-9][a-z0-9_-]*$/';
 
 	/**
@@ -170,7 +172,8 @@ final class IconSet {
 	private array $clean = [];
 
 	/**
-	 * Construct.
+	 * Make an icon set from its registration: a folder of SVGs or a callable,
+	 * with its label, prefix, licence, style, keywords and labels.
 	 *
 	 * @param string               $id   The set's id.
 	 * @param array<string, mixed> $args See Icons::register().
@@ -517,6 +520,7 @@ final class IconSet {
 	 * The set's names, with where each one's markup is.
 	 *
 	 * @return array<string, string> Markup or a path, by name; '' for a font icon.
+	 * @since 1.0.0
 	 */
 	private function index(): array {
 		if ( null !== $this->index ) {
@@ -556,6 +560,7 @@ final class IconSet {
 	 * @param string $value What the callback gave for an icon.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_file( string $value ): bool {
 		return '' !== $value && ! str_starts_with( ltrim( $value ), '<' ) && str_ends_with( strtolower( $value ), '.svg' );
@@ -567,6 +572,7 @@ final class IconSet {
 	 * @param mixed $keywords `name => [words]` or `name => 'words'`.
 	 *
 	 * @return array<string, string[]>
+	 * @since 1.0.0
 	 */
 	private static function keyword_map( mixed $keywords ): array {
 		$map = [];

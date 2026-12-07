@@ -33,6 +33,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  *   `aria-invalid` and announces through `role="alert"`.
  * - a self-labelling control (a checkbox with its text beside the box) is not
  *   given a second label above it.
+ *
+ * @since 1.0.0
  */
 final class Renderer {
 
@@ -67,6 +69,7 @@ final class Renderer {
 	 *                           read as a duplicate.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render( Field $field, string $error = '', bool $with_label = true ): string {
 
@@ -124,6 +127,7 @@ final class Renderer {
 	 * @param string $error Validation message, if any.
 	 *
 	 * @return Attributes
+	 * @since 1.0.0
 	 */
 	public function control_attributes( Field $field, string $error = '' ): Attributes {
 		$attributes = new Attributes();
@@ -176,6 +180,7 @@ final class Renderer {
 	 * @param string $error Validation message, if any.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function describedby_ids( Field $field, string $error ): array {
 		$ids = [];
@@ -198,6 +203,7 @@ final class Renderer {
 	 * @param string $error Validation message, if any.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function describer_markup( Field $field, string $error ): string {
 		$markup = '';
@@ -239,8 +245,11 @@ final class Renderer {
 	 * @param Field  $field      The field.
 	 * @param string $control    Rendered control markup.
 	 * @param string $describers Description and error markup.
+	 * @param bool   $with_label False when the caller draws the heading itself:
+	 *                           the label, badge and tooltip are left out.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function wrap_labelled( Field $field, string $control, string $describers, bool $with_label = true ): string {
 		$label = '';
@@ -314,8 +323,13 @@ final class Renderer {
 	 * @param Field  $field      The field.
 	 * @param string $control    Rendered control markup.
 	 * @param string $describers Description and error markup.
+	 * @param string $error      The field's error message, if any: the
+	 *                           fieldset is described by it.
+	 * @param bool   $with_label False when the caller draws the heading itself:
+	 *                           the legend is hidden, not dropped.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function wrap_fieldset( Field $field, string $control, string $describers, string $error = '', bool $with_label = true ): string {
 		// The legend is never dropped, only hidden. A fieldset without one is
@@ -386,6 +400,7 @@ final class Renderer {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function required_marker( Field $field ): string {
 		return Markup::required_marker( $field->is_required() );
@@ -398,6 +413,7 @@ final class Renderer {
 	 * @param string $inner Inner markup.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function wrapper( Field $field, string $inner ): string {
 		$attributes = new Attributes();
@@ -452,6 +468,7 @@ final class Renderer {
 	 * @param mixed $by The field's `words_by`.
 	 *
 	 * @return array<string, mixed>|null Null when there is nothing to follow.
+	 * @since 1.0.0
 	 */
 	private static function words_by( mixed $by ): ?array {
 		if ( ! is_array( $by ) || '' === (string) ( $by['field'] ?? '' ) ) {

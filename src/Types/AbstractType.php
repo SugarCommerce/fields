@@ -25,6 +25,8 @@ use SugarCommerce\Fields\Support\Rules;
  * rather than a copy of an existing one — which is how the predecessor
  * libraries drifted into six sanitizers of the same name with six different
  * bodies.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractType implements FieldType {
 
@@ -40,9 +42,11 @@ abstract class AbstractType implements FieldType {
 	protected ?Registry $registry;
 
 	/**
-	 * Construct.
+	 * Make a type, knowing the registry that made it.
 	 *
 	 * @param Registry|null $registry The registry that produced this type.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( ?Registry $registry = null ) {
 		$this->registry = $registry;
@@ -55,6 +59,7 @@ abstract class AbstractType implements FieldType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	abstract public function render( Field $field, Attributes $attributes ): string;
@@ -66,6 +71,7 @@ abstract class AbstractType implements FieldType {
 	 * needed where the id does not follow from the name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -79,6 +85,7 @@ abstract class AbstractType implements FieldType {
 	 * Config defaults for this type.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -95,6 +102,7 @@ abstract class AbstractType implements FieldType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -110,6 +118,7 @@ abstract class AbstractType implements FieldType {
 	 * @param mixed $value Raw submitted value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function scalar( mixed $value ): string {
 		return is_scalar( $value ) ? (string) $value : '';
@@ -155,6 +164,7 @@ abstract class AbstractType implements FieldType {
 	 * @param Field $field The field.
 	 *
 	 * @return string|callable|null
+	 * @since 1.0.0
 	 */
 	protected function rule( Field $field ): string|callable|null {
 		$rule = $field->get( 'validate' );
@@ -174,6 +184,7 @@ abstract class AbstractType implements FieldType {
 	 * Whether a placeholder is meaningful.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -184,6 +195,7 @@ abstract class AbstractType implements FieldType {
 	 * Whether the type stores a value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function stores_value(): bool {
@@ -194,6 +206,7 @@ abstract class AbstractType implements FieldType {
 	 * Whether the control labels itself.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_self_labelling(): bool {
@@ -204,6 +217,7 @@ abstract class AbstractType implements FieldType {
 	 * Whether the control is a group of inputs.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -220,6 +234,7 @@ abstract class AbstractType implements FieldType {
 	 * gave them a spanning cell with no header.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function spans_row(): bool {
@@ -254,6 +269,7 @@ abstract class AbstractType implements FieldType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -264,6 +280,7 @@ abstract class AbstractType implements FieldType {
 	 * Script and style handles this type needs.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -286,6 +303,7 @@ abstract class AbstractType implements FieldType {
 	 * @param bool   $visible Whether the label is visible or screen-reader only.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function sub_label( string $target, string $text, bool $visible = true ): string {
 		return sprintf(
@@ -308,6 +326,7 @@ abstract class AbstractType implements FieldType {
 	 * @param bool       $first  Whether this is the part the label points at.
 	 *
 	 * @return Attributes
+	 * @since 1.0.0
 	 */
 	protected function part_attributes( Attributes $source, string $part, bool $first = false ): Attributes {
 		$attributes = new Attributes();
@@ -336,6 +355,7 @@ abstract class AbstractType implements FieldType {
 	 * and breaking is worse than one not appearing until someone asks for it.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -349,6 +369,7 @@ abstract class AbstractType implements FieldType {
 	 * parent::config_keys(), so an abstract's keys are not lost.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

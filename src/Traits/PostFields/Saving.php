@@ -21,6 +21,8 @@ use WP_Post;
  * Saving a post's fields, only the ones the user may see and change.
  *
  * Part of PostFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Saving {
 
@@ -31,6 +33,7 @@ trait Saving {
 	 * @param WP_Post $post    The post.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function save( int $post_id, WP_Post $post ): void {
 		// An autosave is not a submission: the fields are not in it, and
@@ -86,6 +89,7 @@ trait Saving {
 	 * @param string[] $skip    Fields saved somewhere else.
 	 *
 	 * @return FieldSet
+	 * @since 1.0.0
 	 */
 	private function permitted_set( int $post_id, array $skip = [] ): FieldSet {
 		$allowed = array_filter(
@@ -105,6 +109,7 @@ trait Saving {
 	 * @param string[] $skip    Fields drawn somewhere else.
 	 *
 	 * @return Field[]
+	 * @since 1.0.0
 	 */
 	private function visible_fields( int $post_id, array $skip = [] ): array {
 		$fields = [];
@@ -129,6 +134,7 @@ trait Saving {
 	 * @param int                  $post_id The post being edited.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function permitted( array $config, int $post_id ): bool {
 		$capability = (string) ( $config['capability'] ?? $this->config['capability'] );

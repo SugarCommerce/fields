@@ -13,6 +13,8 @@ use SugarCommerce\Fields\Field;
 
 /**
  * A hidden input.
+ *
+ * @since 1.0.0
  */
 final class HiddenType extends AbstractInputType {
 
@@ -20,6 +22,7 @@ final class HiddenType extends AbstractInputType {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -33,6 +36,7 @@ final class HiddenType extends AbstractInputType {
 	 * @param Field $field The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -45,6 +49,7 @@ final class HiddenType extends AbstractInputType {
 	 * Nothing to edit, and a hidden input in a bulk edit would write the same value to every selected object.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {

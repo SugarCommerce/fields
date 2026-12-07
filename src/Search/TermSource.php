@@ -19,6 +19,8 @@ use WP_Term_Query;
  * the post source checks its post type: it arrives from the page.
  *
  * It can also add a term, for a picker that offers to.
+ *
+ * @since 1.0.0
  */
 final class TermSource implements Source, Creates {
 
@@ -26,6 +28,7 @@ final class TermSource implements Source, Creates {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -36,6 +39,7 @@ final class TermSource implements Source, Creates {
 	 * The capability required to search it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -51,6 +55,7 @@ final class TermSource implements Source, Creates {
 	 * @param int                  $limit Results per page.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {
@@ -99,6 +104,7 @@ final class TermSource implements Source, Creates {
 	 * @param array<string, mixed> $args Arguments the field supplied.
 	 *
 	 * @return string|string[]
+	 * @since 1.0.0
 	 */
 	private function taxonomy( array $args ): string|array {
 		$requested = $args['taxonomy'] ?? 'category';

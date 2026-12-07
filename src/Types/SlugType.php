@@ -33,6 +33,8 @@ use SugarCommerce\Fields\Field;
  * The field asks it as somebody types, through the lookup endpoint, and the
  * save asks it again -- a slug taken between the two is still refused. The
  * slug the field already holds is never checked against itself.
+ *
+ * @since 1.0.0
  */
 final class SlugType extends AbstractInputType implements Lookup {
 
@@ -40,6 +42,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * A text input.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -53,6 +56,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -85,6 +89,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function control( Field $field, Attributes $attributes ): string {
@@ -113,6 +118,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -126,6 +132,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param Field $field The field, carrying what is stored.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -148,6 +155,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param array<string, mixed> $config   The field's configuration, for the callback.
 	 *
 	 * @return array{slug: string, available: bool, suggestion: string, message: string}
+	 * @since 1.0.0
 	 */
 	public static function check( string $slug, mixed $callback, array $config = [] ): array {
 		$answer = is_callable( $callback ) && '' !== $slug ? $callback( $slug, $config ) : true;
@@ -178,6 +186,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return callable|null
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function lookup_handler( array $config ): ?callable {
@@ -194,6 +203,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function lookup_capability( array $config ): string {
@@ -204,6 +214,7 @@ final class SlugType extends AbstractInputType implements Lookup {
 	 * Configuration this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

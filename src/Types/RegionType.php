@@ -42,6 +42,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * list, so "new" narrows fifty states to four. Off by default, as it is on
  * a plain select: a list of eight Australian states does not need a search
  * box, and the form's author knows which countries it will be shown.
+ *
+ * @since 1.0.0
  */
 final class RegionType extends AbstractType {
 
@@ -58,6 +60,7 @@ final class RegionType extends AbstractType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -75,6 +78,7 @@ final class RegionType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -110,6 +114,7 @@ final class RegionType extends AbstractType {
 	 * @param Attributes $attributes Attributes the input will carry.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_text( Field $field, Attributes $attributes ): string {
 		$attributes->set( 'type', 'text' );
@@ -128,6 +133,7 @@ final class RegionType extends AbstractType {
 	 * @param array<string, string> $regions    Code => name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_select( Field $field, Attributes $attributes, array $regions ): string {
 		$attributes->add_class( 'field-kit__select', 'field-kit__region-select' );
@@ -180,6 +186,7 @@ final class RegionType extends AbstractType {
 	 * @param string     $sibling    Key of the field holding the country.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_pair( Field $field, Attributes $attributes, string $sibling ): string {
 		$wrapper = new Attributes();
@@ -217,6 +224,7 @@ final class RegionType extends AbstractType {
 	 * @param array<string, string> $regions Code => name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_options( Field $field, array $regions ): string {
 		$selected = $this->scalar( $field->value() );
@@ -249,6 +257,7 @@ final class RegionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function empty_label( Field $field ): string {
 		return '' !== $field->placeholder() ? $field->placeholder() : __( 'Select a region', 'sugarcommerce' );
@@ -271,6 +280,7 @@ final class RegionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -294,6 +304,7 @@ final class RegionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -318,6 +329,7 @@ final class RegionType extends AbstractType {
 	 * The text input takes one, and the select uses it as its empty option.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -334,6 +346,7 @@ final class RegionType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function fixed_country( Field $field ): string {
 		$country = $this->scalar( $field->get( 'country', '' ) );
@@ -351,6 +364,7 @@ final class RegionType extends AbstractType {
 	 * @param string $country Country code.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function regions( string $country ): array {
 		return class_exists( Regions::class ) ? Regions::for( $country ) : [];
@@ -360,6 +374,7 @@ final class RegionType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

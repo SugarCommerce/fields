@@ -25,6 +25,8 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * An activated key is masked, and the input becomes readonly rather than
  * disabled — a disabled input cannot be focused, so its value could not be
  * read by keyboard at all.
+ *
+ * @since 1.0.0
  */
 final class LicenseType extends AbstractInputType implements AdminOnly {
 
@@ -32,6 +34,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * The HTML input type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function input_type(): string {
@@ -45,6 +48,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -120,6 +124,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * @param bool  $active Whether the licence is active.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_state( Field $field, bool $active ): string {
 		$sites = (array) $field->get( 'sites', [] );
@@ -165,6 +170,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function render_value( Field $field ): string {
@@ -186,6 +192,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -200,6 +207,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * Activating a licence from a list-table row, against whichever posts happen to be selected, is not a thing anyone means to do.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -210,6 +218,7 @@ final class LicenseType extends AbstractInputType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

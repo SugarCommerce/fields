@@ -21,6 +21,8 @@ use SugarCommerce\Fields\Field;
  * literal backslash in the data is eaten. This is the single place that
  * happens; getting it wrong in five libraries independently is what this
  * class exists to prevent.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractMetaContext implements Context, Registrable {
 
@@ -28,6 +30,7 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	 * The metadata type: post, term, user or comment.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	abstract public function meta_type(): string;
@@ -40,9 +43,11 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	protected string $prefix;
 
 	/**
-	 * Construct.
+	 * Store fields as meta, every key under a prefix.
 	 *
 	 * @param string $prefix Prefix applied to every meta key.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $prefix = '' ) {
 		$this->prefix = $prefix;
@@ -54,6 +59,7 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function meta_key( Field $field ): string {
 		return (string) $field->get( 'meta_key', $this->prefix . $field->key() );
@@ -66,6 +72,7 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	 * @param Field      $field     The field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function read( int|string $object_id, Field $field ): mixed {
@@ -80,6 +87,7 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	 * @param mixed      $value     Sanitized, unslashed value.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function write( int|string $object_id, Field $field, mixed $value ): void {
@@ -94,6 +102,7 @@ abstract class AbstractMetaContext implements Context, Registrable {
 	 * @param Field      $field     The field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function delete( int|string $object_id, Field $field ): void {

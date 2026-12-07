@@ -40,6 +40,8 @@ use WP_REST_Server;
  * because it is the same sources, resolved the same way and claimed under
  * the same namespace -- a second controller would be a second claim that
  * could disagree with this one.
+ *
+ * @since 1.0.0
  */
 final class SearchController {
 
@@ -71,9 +73,11 @@ final class SearchController {
 	private static array $claimed = [];
 
 	/**
-	 * Construct.
+	 * Serve the search route from these sources, or the shared ones.
 	 *
 	 * @param Sources|null $sources The available sources.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( ?Sources $sources = null ) {
 		$this->sources = $sources ?? Sources::shared();
@@ -83,6 +87,7 @@ final class SearchController {
 	 * Hook the route registration.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function boot(): void {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
@@ -92,6 +97,7 @@ final class SearchController {
 	 * Register the routes.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$namespace = Runtime::rest_namespace();
@@ -159,6 +165,7 @@ final class SearchController {
 	 * Endpoint arguments.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function args(): array {
 		return [
@@ -204,6 +211,7 @@ final class SearchController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public function check_permission( WP_REST_Request $request ): bool|WP_Error {
 		$allowed = $this->check_logged_in_and_known( $request );
@@ -344,6 +352,7 @@ final class SearchController {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response
+	 * @since 1.0.0
 	 */
 	public function search( WP_REST_Request $request ): WP_REST_Response {
 		$source = $this->sources->get( (string) $request->get_param( 'source' ) );
@@ -373,6 +382,7 @@ final class SearchController {
 	 * @param array<string, mixed> $args Raw arguments.
 	 *
 	 * @return array<string, scalar|array<int, scalar>>
+	 * @since 1.0.0
 	 */
 	private function clean_args( array $args ): array {
 		$clean = [];

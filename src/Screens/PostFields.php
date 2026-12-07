@@ -42,6 +42,8 @@ use SugarCommerce\Fields\Traits\PostFields\Instances;
  * With `block_editor`, the fields the block editor's sidebar can draw go
  * there instead (BlockEditorPanel), and the metabox keeps the rest. On the
  * classic editor nothing changes: every field is in the metabox, as before.
+ *
+ * @since 1.0.0
  */
 class PostFields {
 
@@ -112,10 +114,13 @@ class PostFields {
 	private static array $instances = [];
 
 	/**
-	 * Construct.
+	 * Make a metabox: its fields flattened from its panels, stored as post
+	 * meta through the encrypting context.
 	 *
 	 * @param string               $id     Metabox identifier.
 	 * @param array<string, mixed> $config Metabox configuration.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id, array $config ) {
 		$this->id     = $id;
@@ -170,6 +175,7 @@ class PostFields {
 	 * @param array<string, mixed> $config Supplied configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function defaults( array $config ): array {
 		$config = array_merge(
@@ -206,6 +212,7 @@ class PostFields {
 	 * @param array<string, mixed> $config Metabox configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function from_panels( array $config ): array {
 		$fields = (array) ( $config['fields'] ?? [] );
@@ -226,6 +233,7 @@ class PostFields {
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function prefixed( array $fields ): array {
 		$prefix = (string) $this->config['prefix'];
@@ -254,6 +262,7 @@ class PostFields {
 	 * attached here: on init, because a REST request never reaches admin_init.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_meta(): void {
 		$fields = $this->panel ? $this->panel->registration( $this->fields ) : $this->fields;
@@ -269,6 +278,7 @@ class PostFields {
 	 * Attach the metabox's hooks.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function load_hooks(): void {
 		add_action( 'add_meta_boxes', [ $this, 'add_meta_box' ] );
@@ -284,6 +294,7 @@ class PostFields {
 	 * Register the metabox with WordPress.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function add_meta_box(): void {
 		foreach ( (array) $this->config['post_types'] as $post_type ) {
@@ -308,6 +319,7 @@ class PostFields {
 	 * Enqueue the kit on this metabox's screens only.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -333,6 +345,7 @@ class PostFields {
 	 * @param string $post_type The post type.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function panel_keys( string $post_type ): array {
 		return $this->panel ? $this->panel->keys_for( $post_type ) : [];
@@ -345,6 +358,7 @@ class PostFields {
 	 * @param string $post_type The post type.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function sidebar_keys( string $post_type ): array {
 		return null !== $this->panel && BlockEditorPanel::on_screen() ? $this->panel_keys( $post_type ) : [];
@@ -359,6 +373,7 @@ class PostFields {
 	 * @param string $post_type The post type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function has_metabox_fields( string $post_type ): bool {
 		$skip = $this->sidebar_keys( $post_type );
@@ -382,6 +397,7 @@ class PostFields {
 	 * Get this metabox's identifier.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function get_id(): string {
 		return $this->id;
@@ -391,6 +407,7 @@ class PostFields {
 	 * Get the metabox configuration.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function get_config(): array {
 		return $this->config;
@@ -400,6 +417,7 @@ class PostFields {
 	 * Get the field configuration, with prefixes applied.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function get_fields(): array {
 		return $this->fields;
@@ -409,6 +427,7 @@ class PostFields {
 	 * Get the block editor's sidebar, when the metabox asked for one.
 	 *
 	 * @return BlockEditorPanel|null
+	 * @since 1.0.0
 	 */
 	public function get_panel(): ?BlockEditorPanel {
 		return $this->panel;

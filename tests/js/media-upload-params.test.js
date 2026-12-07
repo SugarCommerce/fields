@@ -62,6 +62,12 @@ function stubFrame( made ) {
 	return frame;
 }
 
+/**
+ * A file URL field's wrapper, with upload parameters if given.
+ *
+ * @param {string} params The `data-upload-params` value, if any.
+ * @return {HTMLElement} The wrapper.
+ */
 const field = ( params ) => {
 	const wrap = document.createElement( 'div' );
 

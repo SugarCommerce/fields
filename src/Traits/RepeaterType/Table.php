@@ -16,6 +16,8 @@ use SugarCommerce\Fields\Renderer;
  * A repeater drawn as a table: one head, one line per row.
  *
  * Part of RepeaterType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Table {
 
@@ -30,6 +32,7 @@ trait Table {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function is_table( Field $field ): bool {
 		return 'table' === (string) $field->get( 'layout', 'stacked' );
@@ -44,6 +47,7 @@ trait Table {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_head( Field $field ): string {
 		$cells = '';
@@ -77,6 +81,7 @@ trait Table {
 	 * @param string               $position Human row position.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_table_row( Field $field, int $index, array $row, string $position ): string {
 		$total = count( $this->rows( $field ) );

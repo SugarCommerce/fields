@@ -15,6 +15,8 @@ use SugarCommerce\Fields\Support\Markup;
 
 /**
  * A multi-line text control.
+ *
+ * @since 1.0.0
  */
 class TextareaType extends AbstractType {
 
@@ -22,6 +24,7 @@ class TextareaType extends AbstractType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -35,6 +38,7 @@ class TextareaType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -72,6 +76,7 @@ class TextareaType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -90,6 +95,7 @@ class TextareaType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -100,6 +106,7 @@ class TextareaType extends AbstractType {
 	 * A textarea takes a placeholder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -112,6 +119,7 @@ class TextareaType extends AbstractType {
 	 * A plain textarea, which needs nothing started.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -122,6 +130,7 @@ class TextareaType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

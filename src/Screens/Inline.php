@@ -21,6 +21,8 @@ use SugarCommerce\Fields\Registry;
  *
  * One answer for both screens: the same field array is usually registered
  * on each, and a field one of them withholds is withheld by the other too.
+ *
+ * @since 1.0.0
  */
 final class Inline {
 
@@ -36,6 +38,7 @@ final class Inline {
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function fields( array $fields ): array {
 		$registry = new Registry();
@@ -66,6 +69,7 @@ final class Inline {
 	 * @param int   $post_id The post, or 0 for the screen as a whole.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function permitted( Field $field, int $post_id = 0 ): bool {
 		$capability = (string) $field->get( 'capability', '' );

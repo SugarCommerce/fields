@@ -21,6 +21,8 @@ use SugarCommerce\Geo\Regions;
  * Reading, cleaning, checking and formatting an address.
  *
  * Part of AddressType: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Values {
 
@@ -31,6 +33,7 @@ trait Values {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	private function read( mixed $value, Field $field ): array {
 		$value   = is_array( $value ) ? $value : [];
@@ -65,6 +68,7 @@ trait Values {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -114,6 +118,7 @@ trait Values {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -170,6 +175,7 @@ trait Values {
 	 * @param bool  $with_country Whether the country's name is the last line.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function format( mixed $value, bool $with_country = false ): array {
 		return is_array( $value ) ? Addresses::format( $value, $with_country ) : [];

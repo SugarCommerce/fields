@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * Distinct from `file`, which stores an attachment id. The input stays a
  * visible, editable text field so a URL can also be typed or pasted — the
  * picker is an affordance, not the only way in.
+ *
+ * @since 1.0.0
  */
 final class FileUrlType extends FileType {
 
@@ -40,6 +42,7 @@ final class FileUrlType extends FileType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -209,6 +212,7 @@ final class FileUrlType extends FileType {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function has_selection( Field $field ): bool {
@@ -222,6 +226,7 @@ final class FileUrlType extends FileType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -232,6 +237,7 @@ final class FileUrlType extends FileType {
 	 * A URL field takes a placeholder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_placeholder(): bool {
@@ -244,6 +250,7 @@ final class FileUrlType extends FileType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {

@@ -29,6 +29,8 @@ use SugarCommerce\Fields\Support\Rules;
  * `tags` is the other way to collect several short strings and is a different
  * control: one input, separated by commas, no order to speak of. This is for
  * a list whose order is the point and whose entries are sentences.
+ *
+ * @since 1.0.0
  */
 final class ListType extends RepeaterType {
 
@@ -43,6 +45,7 @@ final class ListType extends RepeaterType {
 	 * The type's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function id(): string {
@@ -53,6 +56,7 @@ final class ListType extends RepeaterType {
 	 * One column, stacked, worded for entries rather than rows.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -77,6 +81,7 @@ final class ListType extends RepeaterType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	protected function rows( Field $field ): array {
@@ -105,6 +110,7 @@ final class ListType extends RepeaterType {
 	 * @param Field $field The field.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): array {
@@ -133,6 +139,7 @@ final class ListType extends RepeaterType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function validate( mixed $value, Field $field ): string {
@@ -157,6 +164,7 @@ final class ListType extends RepeaterType {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {

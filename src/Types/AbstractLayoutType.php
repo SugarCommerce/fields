@@ -17,6 +17,8 @@ use SugarCommerce\Fields\Field;
  * Saying so once here keeps "is this field actually a field?" out of every
  * save path, which is where the predecessor libraries leaked separators into
  * the options table.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractLayoutType extends AbstractType {
 
@@ -24,6 +26,7 @@ abstract class AbstractLayoutType extends AbstractType {
 	 * Nothing to store.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function stores_value(): bool {
@@ -38,6 +41,7 @@ abstract class AbstractLayoutType extends AbstractType {
 	 * than being silently ignored.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_self_labelling(): bool {
@@ -51,6 +55,7 @@ abstract class AbstractLayoutType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return null
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -61,6 +66,7 @@ abstract class AbstractLayoutType extends AbstractType {
 	 * A heading, a notice or a rule has no label to sit beside.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function spans_row(): bool {

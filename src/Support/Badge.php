@@ -28,6 +28,8 @@ use SugarCommerce\Fields\Icons\Icons;
  * this install already have the feature?" — true means yes, so there is
  * nothing to sell and nothing to lock. A callable is accepted so the answer
  * can be a licence check made at render time rather than at registration.
+ *
+ * @since 1.0.0
  */
 final class Badge {
 
@@ -38,6 +40,7 @@ final class Badge {
 	 *
 	 * @return array{text: string, url: string, class: string, icon: string}|null
 	 *         Null when there is no badge to show.
+	 * @since 1.0.0
 	 */
 	public static function resolve( mixed $badge ): ?array {
 		if ( is_string( $badge ) ) {
@@ -72,6 +75,7 @@ final class Badge {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function locks( Field $field ): bool {
 		return null !== self::resolve( $field->get( 'badge' ) );
@@ -83,6 +87,7 @@ final class Badge {
 	 * @param array{text: string, url: string, class: string, icon: string} $badge Resolved badge.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function render( array $badge ): string {
 		$icon = '' === $badge['icon']
@@ -121,6 +126,7 @@ final class Badge {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function for_field( Field $field ): string {
 		$badge = self::resolve( $field->get( 'badge' ) );

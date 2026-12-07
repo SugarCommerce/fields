@@ -33,6 +33,8 @@ use SugarCommerce\Fields\Utils\Runtime;
  * marks and the warning on leaving the page, and starts again when the
  * panel saves. Elsewhere in a page, code about to remove a guarded form
  * asks its build's `modules.Guard.confirm( element )` first.
+ *
+ * @since 1.0.0
  */
 final class Guard {
 
@@ -51,6 +53,7 @@ final class Guard {
 	 * @param string $selector A CSS selector for forms or their containers.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function enable( string $selector ): void {
 		$selector = trim( wp_strip_all_tags( $selector ) );

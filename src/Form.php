@@ -47,6 +47,8 @@ use SugarCommerce\Security\Tokens\Signer;
  * page and the answer drawn into it; without a script it posts as any form
  * does. A type that only works in wp-admin -- media, a code editor, a search
  * over users -- is left off with a notice under WP_DEBUG.
+ *
+ * @since 1.0.0
  */
 final class Form {
 
@@ -76,7 +78,9 @@ final class Form {
 	private array $fields;
 
 	/**
-	 * Arguments.
+	 * The form's settings, over the defaults: what runs on submit, where
+	 * values are kept, the button's and the thank-you's words, and whether
+	 * it posts over REST.
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -135,6 +139,8 @@ final class Form {
 	 *     @type string   $class      Classes for the form element.
 	 * }
 	 * @param Registry|null                       $registry The type registry.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id, array $fields, array $args = [], ?Registry $registry = null ) {
 		$this->id       = sanitize_key( $id );
@@ -177,6 +183,7 @@ final class Form {
 	 * @param array<string, mixed>                $args   As for the constructor.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, array $fields, array $args = [] ): self {
 		$form = new self( $id, $fields, $args );
@@ -201,6 +208,7 @@ final class Form {
 	 * @param string $id The form's id.
 	 *
 	 * @return self|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $id ): ?self {
 		return self::$forms[ sanitize_key( $id ) ] ?? null;
@@ -212,6 +220,7 @@ final class Form {
 	 * follows does not send it again.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function handle_early(): void {
 		foreach ( self::$forms as $form ) {
@@ -232,6 +241,7 @@ final class Form {
 	 * The form's id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function id(): string {
 		return $this->id;
@@ -241,6 +251,7 @@ final class Form {
 	 * The fields the form draws: every one given, less the admin-only.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		return $this->fields;
@@ -250,6 +261,7 @@ final class Form {
 	 * What the fields need on the page, from the front-end stylesheet down.
 	 *
 	 * @return array{scripts: string[], styles: string[], code_editors: string[], editor: bool}
+	 * @since 1.0.0
 	 */
 	public function dependencies(): array {
 		return $this->set( new ArrayContext() )->dependencies();
@@ -263,6 +275,7 @@ final class Form {
 	 * the head.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		if ( function_exists( 'wp_enqueue_script' ) ) {
@@ -276,6 +289,7 @@ final class Form {
 	 * @param Context $context Where values are read from.
 	 *
 	 * @return FieldSet
+	 * @since 1.0.0
 	 */
 	private function set( Context $context ): FieldSet {
 		return new FieldSet( $this->fields, $context, $this->id, $this->registry );
@@ -285,6 +299,7 @@ final class Form {
 	 * The context submissions are checked against.
 	 *
 	 * @return Context
+	 * @since 1.0.0
 	 */
 	private function context(): Context {
 		return $this->args['context'] instanceof Context ? $this->args['context'] : new ArrayContext();
@@ -294,6 +309,7 @@ final class Form {
 	 * The object the context's values belong to.
 	 *
 	 * @return int|string
+	 * @since 1.0.0
 	 */
 	private function object_id(): int|string {
 		$id = $this->args['object_id'];
@@ -310,6 +326,7 @@ final class Form {
 	 *
 	 * @return string `_sugarcommerce_fields_form`, or the same behind a
 	 *                prefixed build's own name.
+	 * @since 1.0.0
 	 */
 	public static function field(): string {
 		return '_' . Runtime::key( 'form' );
@@ -319,6 +336,7 @@ final class Form {
 	 * The nonce's action: this build's own.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function nonce_action(): string {
 		return Runtime::key( 'form_' . $this->id );
@@ -328,6 +346,7 @@ final class Form {
 	 * The nonce's input name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function nonce_name(): string {
 		return '_' . $this->id . '_nonce';
@@ -337,6 +356,7 @@ final class Form {
 	 * The honeypot's input name: one a person's browser will not fill.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function honeypot_name(): string {
 		return '_' . $this->id . '_' . FormGuard::TRAP;
@@ -346,6 +366,7 @@ final class Form {
 	 * The stamp's input name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function stamp_name(): string {
 		return '_' . $this->id . FormGuard::STAMP;
@@ -356,6 +377,7 @@ final class Form {
 	 * salt to sign with -- where the trap still stands.
 	 *
 	 * @return FormGuard|null
+	 * @since 1.0.0
 	 */
 	private function form_guard(): ?FormGuard {
 		try {
@@ -374,6 +396,7 @@ final class Form {
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private function public_fields( array $fields ): array {
 		$kept = [];

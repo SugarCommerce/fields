@@ -45,6 +45,8 @@ namespace SugarCommerce\Fields\Support;
  * which is a value and reads as one. The consequence: `text( true )` is "Yes"
  * and `text( false )` is a dash, which looks asymmetric until you remember
  * they arrive from different places.
+ *
+ * @since 1.0.0
  */
 final class Display {
 
@@ -54,6 +56,7 @@ final class Display {
 	 * @param mixed $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_empty( mixed $value ): bool {
 		return null === $value || '' === $value || false === $value;
@@ -67,6 +70,7 @@ final class Display {
 	 * over in silence by others, and neither says what it means.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function placeholder(): string {
 		return '<span aria-hidden="true">&mdash;</span><span class="screen-reader-text">'
@@ -92,6 +96,7 @@ final class Display {
 	 *                            The accessible dash when not given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function text( mixed $value, string $placeholder = '' ): string {
 		if ( self::is_empty( $value ) ) {

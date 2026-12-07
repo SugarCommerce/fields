@@ -30,6 +30,8 @@ use SugarCommerce\Fields\Field;
  * show. Both are resolved here, once, so a type that checks each item — tags,
  * list — and one that checks the whole value reach the same verdict for the
  * same rule.
+ *
+ * @since 1.0.0
  */
 final class Rules {
 
@@ -72,6 +74,7 @@ final class Rules {
 	 * @param Field           $field The field.
 	 *
 	 * @return string An empty string when the value passes, otherwise the message.
+	 * @since 1.0.0
 	 */
 	public static function check( string|callable $rule, mixed $value, Field $field ): string {
 		if ( ! self::is_known( $rule, $field ) ) {
@@ -93,6 +96,7 @@ final class Rules {
 	 * @param Field             $field The field.
 	 *
 	 * @return string An empty string when every item passes, otherwise the message.
+	 * @since 1.0.0
 	 */
 	public static function check_each( string|callable $rule, array $items, Field $field ): string {
 		if ( ! self::is_known( $rule, $field ) ) {
@@ -124,6 +128,7 @@ final class Rules {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function name( Field $field ): string {
 		$label = $field->label();
@@ -140,6 +145,7 @@ final class Rules {
 	 * @param string|callable $rule The rule.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_named( string|callable $rule ): bool {
 		return is_string( $rule ) && in_array( $rule, self::NAMES, true );
@@ -157,6 +163,7 @@ final class Rules {
 	 * @param Field           $field The field, for the message.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_known( string|callable $rule, Field $field ): bool {
 		if ( self::is_named( $rule ) || is_callable( $rule ) ) {
@@ -192,6 +199,7 @@ final class Rules {
 	 * @param Field           $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function verdict( string|callable $rule, mixed $value, Field $field ): string {
 		if ( self::is_named( $rule ) ) {
@@ -226,6 +234,7 @@ final class Rules {
 	 * @param mixed  $value The sanitized value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function passes( string $rule, mixed $value ): bool {
 		$text = is_scalar( $value ) ? (string) $value : '';
@@ -253,6 +262,7 @@ final class Rules {
 	 * @param string $text The value as text.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_url( string $text ): bool {
 		if ( false === filter_var( $text, FILTER_VALIDATE_URL ) ) {
@@ -275,6 +285,7 @@ final class Rules {
 	 * @param Field  $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function message( string $rule, Field $field ): string {
 		$name = self::name( $field );
@@ -326,6 +337,7 @@ final class Rules {
 	 * @param string $offenders The first few, already shortened and joined.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function item_message( string $rule, int $count, string $offenders ): string {
 		$text = match ( $rule ) {
@@ -361,6 +373,7 @@ final class Rules {
 	 * @param array<int, mixed> $failed Every item that failed.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function offenders( array $failed ): string {
 		$shown = [];

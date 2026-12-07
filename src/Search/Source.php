@@ -20,6 +20,8 @@ namespace SugarCommerce\Fields\Search;
  * config and had to resolve it from the request; a name resolved against a
  * server-side registry means a request can only ever reach a source someone
  * deliberately registered.
+ *
+ * @since 1.0.0
  */
 interface Source {
 
@@ -27,6 +29,7 @@ interface Source {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function name(): string;
 
@@ -38,11 +41,12 @@ interface Source {
 	 * one blanket check.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function capability(): string;
 
 	/**
-	 * Search.
+	 * One page of what matches a term.
 	 *
 	 * @param string               $term  Search term, already sanitized.
 	 * @param array<string, mixed> $args  Arguments the field supplied.
@@ -50,6 +54,7 @@ interface Source {
 	 * @param int                  $limit Results per page.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	public function search( string $term, array $args, int $page, int $limit ): array;
 }

@@ -20,6 +20,8 @@ use SugarCommerce\Security\RateLimit\Limiter;
  * Taking a public form's submission: checked, refused or stored, over a post or REST.
  *
  * Part of Form: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Submission {
 
@@ -27,6 +29,7 @@ trait Submission {
 	 * Whether this request is this form being sent.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function submitted(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only which form; handle() checks the nonce.
@@ -43,6 +46,7 @@ trait Submission {
 	 *                                         values are under the form's id.
 	 *
 	 * @return array{ok: bool, values: array<string, mixed>, errors: array<string, string>, message: string}
+	 * @since 1.0.0
 	 */
 	public function handle( ?array $input = null ): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified below, before anything is used.
@@ -142,6 +146,7 @@ trait Submission {
 	 * @param array<string, mixed> $values The fields' values, still slashed.
 	 *
 	 * @return array<string, string> A message per refused field.
+	 * @since 1.0.0
 	 */
 	public function validate( array $values ): array {
 		return $this->set( $this->context() )->validate( $values, $this->object_id() );
@@ -151,6 +156,7 @@ trait Submission {
 	 * The last submission's outcome, or null before one.
 	 *
 	 * @return array{ok: bool, values: array<string, mixed>, errors: array<string, string>, message: string}|null
+	 * @since 1.0.0
 	 */
 	public function result(): ?array {
 		return $this->result;
@@ -161,6 +167,7 @@ trait Submission {
 	 * accepted.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function values(): array {
 		return $this->result['values'] ?? [];
@@ -170,6 +177,7 @@ trait Submission {
 	 * The refusals of the last submission, by field.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function errors(): array {
 		return $this->result['errors'] ?? [];
@@ -181,6 +189,7 @@ trait Submission {
 	 * @param array<string, mixed> $input The submission, still slashed.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function respond( array $input ): array {
 		$result = $this->handle( $input );
@@ -208,6 +217,7 @@ trait Submission {
 	 * @param string               $name  The input's name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function posted( array $input, string $name ): string {
 		return is_scalar( $input[ $name ] ?? null ) ? wp_unslash( (string) $input[ $name ] ) : '';

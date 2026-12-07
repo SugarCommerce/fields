@@ -22,6 +22,8 @@ use WP_Query;
  *
  * It can also make a post from a title, for a picker that offers to: see
  * create() for the status it is given.
+ *
+ * @since 1.0.0
  */
 final class PostSource implements Source, Creates {
 
@@ -29,6 +31,7 @@ final class PostSource implements Source, Creates {
 	 * The name a field refers to this source by.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function name(): string {
@@ -39,6 +42,7 @@ final class PostSource implements Source, Creates {
 	 * The capability required to search it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function capability(): string {
@@ -54,6 +58,7 @@ final class PostSource implements Source, Creates {
 	 * @param int                  $limit Results per page.
 	 *
 	 * @return array{results: array<int, array{id: string, text: string}>, more: bool}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function search( string $term, array $args, int $page, int $limit ): array {
@@ -116,6 +121,7 @@ final class PostSource implements Source, Creates {
 	 * @param array<string, mixed> $args Arguments the field supplied.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private function post_type( array $args ): array {
 		$requested = $args['post_type'] ?? 'post';
@@ -133,6 +139,7 @@ final class PostSource implements Source, Creates {
 	 * @param string $post_type The post type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function can_edit( string $post_type ): bool {
 		$object = get_post_type_object( $post_type );

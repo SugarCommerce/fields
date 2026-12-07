@@ -19,6 +19,8 @@ use SugarCommerce\Fields\Field;
  * there is no single element for a `<label for>` to point at, and without the
  * fieldset a screen reader announces each option with no idea what question
  * it answers.
+ *
+ * @since 1.0.0
  */
 class RadioType extends AbstractType {
 
@@ -29,6 +31,7 @@ class RadioType extends AbstractType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -73,6 +76,7 @@ class RadioType extends AbstractType {
 	 * @param Field      $field  The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_option( Attributes $option, string $label, Field $field ): string {
 		return sprintf(
@@ -86,6 +90,7 @@ class RadioType extends AbstractType {
 	 * The input type each option renders as.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function input_type(): string {
 		return 'radio';
@@ -99,6 +104,7 @@ class RadioType extends AbstractType {
 	 * tell whether anything renders it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function wrapper_class(): string {
 		return 'field-kit__radio-group';
@@ -111,6 +117,7 @@ class RadioType extends AbstractType {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): string {
@@ -124,6 +131,7 @@ class RadioType extends AbstractType {
 	 * Needs a fieldset and legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function is_grouped(): bool {
@@ -136,6 +144,7 @@ class RadioType extends AbstractType {
 	 * A short list of options, which a row can take.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function supports_inline(): bool {
@@ -146,6 +155,7 @@ class RadioType extends AbstractType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

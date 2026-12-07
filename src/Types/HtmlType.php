@@ -20,6 +20,8 @@ use SugarCommerce\Fields\Support\Invokable;
  * from plugin code rather than a request, but a field type that prints
  * whatever it is handed is the kind of thing that later gets pointed at a
  * database value.
+ *
+ * @since 1.0.0
  */
 final class HtmlType extends AbstractLayoutType {
 
@@ -30,6 +32,7 @@ final class HtmlType extends AbstractLayoutType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -51,6 +54,7 @@ final class HtmlType extends AbstractLayoutType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

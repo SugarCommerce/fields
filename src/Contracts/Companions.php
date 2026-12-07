@@ -41,6 +41,7 @@ interface Companions {
 	 *
 	 * @return string[] Empty when the field, as configured, stores nothing
 	 *                  more.
+	 * @since 1.0.0
 	 */
 	public function companion_keys( Field $field ): array;
 
@@ -52,6 +53,7 @@ interface Companions {
 	 * @param mixed  $raw   What was submitted under it, unslashed.
 	 *
 	 * @return mixed What to store; empty to remove it.
+	 * @since 1.0.0
 	 */
 	public function companion_value( Field $field, string $key, mixed $raw ): mixed;
 }

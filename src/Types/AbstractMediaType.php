@@ -21,20 +21,30 @@ use SugarCommerce\Fields\Contracts\AdminOnly;
  * button to open the picker and a real button to clear it. Buttons rather
  * than clickable divs or anchors with `href="#"`: they are focusable and
  * respond to Enter and Space without any of that being rebuilt.
+ *
+ * @since 1.0.0
  */
 abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 
 	/**
 	 * The media frame's title.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function frame_title( ?Field $field = null ): string;
 
 	/**
 	 * The button that opens the picker.
 	 *
+	 * @param Field|null $field The field, when there is one: a label of its own
+	 *                         wins where the type reads one.
+	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function choose_label( ?Field $field = null ): string;
 
@@ -48,6 +58,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field|null $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function replace_label( ?Field $field = null ): string {
 		return '';
@@ -60,6 +71,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function button_label( Field $field ): string {
 		$replace = $this->replace_label( $field );
@@ -73,6 +85,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * Mime types the picker offers, or an empty string for all.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function mime_type(): string {
 		return '';
@@ -91,6 +104,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string Empty for every kind.
+	 * @since 1.0.0
 	 */
 	protected function picker_mime( Field $field ): string {
 		$own = $this->mime_type();
@@ -111,6 +125,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -142,6 +157,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function render_preview( Field $field ): string;
 
@@ -155,6 +171,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function render_controls( Field $field ): string {
 		// absint rather than a string comparison, so an id of 0 left behind
@@ -222,6 +239,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * it read as a line of text on a white panel.
 	 *
 	 * @return string SVG markup, or '' for none.
+	 * @since 1.0.0
 	 */
 	protected function choose_icon(): string {
 		return '';
@@ -248,6 +266,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param bool   $hidden Whether it starts hidden.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function inline_button( Field $field, string $action, string $icon, string $label, bool $hidden = false ): string {
 		$button = new Attributes();
@@ -269,6 +288,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function choose_button( Field $field ): string {
 		return $this->inline_button(
@@ -290,6 +310,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param bool  $has_value Whether anything is selected.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function clear_button( Field $field, bool $has_value ): string {
 		return $this->inline_button(
@@ -318,6 +339,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param int    $count   How many controls $buttons holds.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function input_group( string $input, string $buttons, int $count = 1 ): string {
 		return sprintf(
@@ -334,6 +356,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	protected function has_selection( Field $field ): bool {
 		return absint( $field->value() ) > 0;
@@ -350,6 +373,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * subclass declaring what it actually stores.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
@@ -367,6 +391,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * Scripts the media frame needs.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function dependencies(): array {
@@ -382,6 +407,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function schema( Field $field ): array {
@@ -398,6 +424,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * @param Field $field The field.
 	 *
 	 * @return string '' when there are none.
+	 * @since 1.0.0
 	 */
 	public static function upload_params( Field $field ): string {
 		$params = [];
@@ -415,6 +442,7 @@ abstract class AbstractMediaType extends AbstractType implements AdminOnly {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

@@ -35,6 +35,8 @@ use SugarCommerce\Fields\Traits\TermFields\Saving;
  * That is the whole point of the split. This class carried its own renderer,
  * its own sanitizer and its own eight-type switch, and supported eight of the
  * fifty-odd types its sibling libraries did. It now supports all of them.
+ *
+ * @since 1.0.0
  */
 class TermFields {
 
@@ -88,12 +90,15 @@ class TermFields {
 	private static array $instances = [];
 
 	/**
-	 * Construct.
+	 * Add the fields to a taxonomy's add and edit screens, stored as term meta
+	 * through the encrypting context.
 	 *
 	 * @param string                              $taxonomy The taxonomy slug.
 	 * @param array<string, array<string, mixed>> $fields   Field configuration.
 	 *
 	 * @throws Exception If the taxonomy is empty.
+	 *
+	 * @since 1.0.0
 	 */
 	public function __construct( string $taxonomy, array $fields ) {
 		self::declare_config_keys();
@@ -144,6 +149,7 @@ class TermFields {
 	 * field's own type, exactly as a submitted one does.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_meta(): void {
 		$this->set->register_meta( $this->taxonomy );
@@ -153,6 +159,7 @@ class TermFields {
 	 * Attach the taxonomy's hooks.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function load_hooks(): void {
 		add_action( "{$this->taxonomy}_add_form_fields", [ $this, 'render_add_form' ] );
@@ -166,6 +173,7 @@ class TermFields {
 	 * Enqueue the kit on this taxonomy's screens only.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -193,6 +201,7 @@ class TermFields {
 	 * @param array<string, array<string, mixed>> $fields     Field configuration, keyed by meta key.
 	 *
 	 * @return self[] One instance per taxonomy registered.
+	 * @since 1.0.0
 	 */
 	public static function register( string|array $taxonomies, array $fields ): array {
 		$instances = [];
@@ -220,6 +229,7 @@ class TermFields {
 	 * @param mixed  $fallback Returned when the field is unknown or unset.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public static function value( int $term_id, string $key, mixed $fallback = null ): mixed {
 		$term = get_term( $term_id );
@@ -238,6 +248,7 @@ class TermFields {
 	 * @param string $taxonomy The taxonomy.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public static function get_fields( string $taxonomy ): array {
 		return isset( self::$instances[ $taxonomy ] ) ? self::$instances[ $taxonomy ]->fields : [];
@@ -249,6 +260,7 @@ class TermFields {
 	 * @param string $taxonomy The taxonomy.
 	 *
 	 * @return self|null
+	 * @since 1.0.0
 	 */
 	public static function get_instance( string $taxonomy ): ?self {
 		return self::$instances[ $taxonomy ] ?? null;
@@ -263,6 +275,7 @@ class TermFields {
 	 * the warning it exists to give, aimed at the wrong thing.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function declare_config_keys(): void {
 		static $declared = false;
@@ -290,6 +303,7 @@ class TermFields {
 	 * @param mixed  $fallback  Returned when the field is unknown or unset.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get_value( int $term_id, string $key, mixed $fallback = null ): mixed {
 		$field = $this->set->field( $key, $term_id );

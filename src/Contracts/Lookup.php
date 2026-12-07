@@ -20,6 +20,8 @@ namespace SugarCommerce\Fields\Contracts;
  * callable, a geocoder -- so it cannot be put in the page; the field set
  * registers it under a name when it is built, the field emits the name, and
  * the lookup endpoint finds the handler again on the later request.
+ *
+ * @since 1.0.0
  */
 interface Lookup {
 
@@ -32,6 +34,7 @@ interface Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return callable|null
+	 * @since 1.0.0
 	 */
 	public function lookup_handler( array $config ): ?callable;
 
@@ -41,6 +44,7 @@ interface Lookup {
 	 * @param array<string, mixed> $config The field's configuration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function lookup_capability( array $config ): string;
 }

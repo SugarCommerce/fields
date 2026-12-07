@@ -22,6 +22,8 @@ use SugarCommerce\Fields\Field;
  * required marker and every accessibility association around it belong to the
  * renderer, so no type can forget them — which is how the five predecessor
  * libraries ended up with inconsistent labelling.
+ *
+ * @since 1.0.0
  */
 interface FieldType {
 
@@ -29,6 +31,7 @@ interface FieldType {
 	 * The type's identifier, as written in field config.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function id(): string;
 
@@ -36,6 +39,7 @@ interface FieldType {
 	 * Config defaults merged under a field of this type.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function defaults(): array;
 
@@ -48,6 +52,7 @@ interface FieldType {
 	 *                               accessibility association.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function render( Field $field, Attributes $attributes ): string;
 
@@ -58,6 +63,7 @@ interface FieldType {
 	 * @param Field $field The normalized field.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function sanitize( mixed $value, Field $field ): mixed;
 
@@ -82,6 +88,7 @@ interface FieldType {
 	 * Whether a `placeholder` is meaningful for this type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function supports_placeholder(): bool;
 
@@ -89,6 +96,7 @@ interface FieldType {
 	 * Whether this field opens a new section, and of what kind.
 	 *
 	 * @return string '', 'tab' or 'accordion'.
+	 * @since 1.0.0
 	 */
 	public function opens_section(): string;
 
@@ -108,6 +116,7 @@ interface FieldType {
 	 * the other.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function supports_inline(): bool;
 
@@ -118,6 +127,7 @@ interface FieldType {
 	 * nothing. Saying so here keeps that knowledge out of every save path.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function stores_value(): bool;
 
@@ -128,6 +138,7 @@ interface FieldType {
 	 * also emit a `<label>` above it.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_self_labelling(): bool;
 
@@ -138,6 +149,7 @@ interface FieldType {
 	 * for>` at, so the renderer wraps them in a fieldset with a legend.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_grouped(): bool;
 
@@ -150,6 +162,7 @@ interface FieldType {
 	 * a value and still cannot sit in a cell built for one control.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function spans_row(): bool;
 
@@ -165,6 +178,7 @@ interface FieldType {
 	 * @param Field $field The field, since the shape can depend on its config.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function schema( Field $field ): array;
 
@@ -172,6 +186,7 @@ interface FieldType {
 	 * Script and style handles this type needs.
 	 *
 	 * @return array{scripts: string[], styles: string[]}
+	 * @since 1.0.0
 	 */
 	public function dependencies(): array;
 
@@ -188,6 +203,7 @@ interface FieldType {
 	 * every field has — live on Field and are not repeated here.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function config_keys(): array;
 }

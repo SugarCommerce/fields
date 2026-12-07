@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Icons;
 
 /**
- * Class Glyphs
- *
  * The icons on the controls the kit draws itself -- a tooltip's "?", the
  * "×" that clears a value, a drag handle, a row's bin -- named once, by what
  * they are for.

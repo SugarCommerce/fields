@@ -23,6 +23,8 @@ use WP_User;
  * Drawing user fields on a profile and on the Add New User form.
  *
  * Part of UserFields: only the class uses it.
+ *
+ * @since 1.0.0
  */
 trait Rendering {
 
@@ -32,6 +34,7 @@ trait Rendering {
 	 * @param WP_User $user The user being edited.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_profile( WP_User $user ): void {
 		$fields = $this->visible_fields( $user->ID, 'profile' );
@@ -56,6 +59,7 @@ trait Rendering {
 	 * @param string $context Which add-user form is being drawn.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render_add_form( string $context ): void {
 		// The other context is "add-existing-user" on multisite, which adds
@@ -89,6 +93,7 @@ trait Rendering {
 	 * @param array<string, string>        $errors Messages from the last save, keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_sections( array $fields, array $errors ): string {
 		$layout = Sections::split( $fields );
@@ -113,6 +118,7 @@ trait Rendering {
 	 * @param array<string, string>        $errors Messages from the last save, keyed by field.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function render_table( array $fields, array $errors ): string {
 		ob_start();
@@ -139,6 +145,7 @@ trait Rendering {
 	 * @param array<string, string>      $errors Messages from the last save, keyed by field.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function render_row( $field, array $errors ): void {
 		$type = $field->type();

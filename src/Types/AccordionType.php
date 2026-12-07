@@ -17,8 +17,6 @@ use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 
 /**
- * Class AccordionType
- *
  * Divides the fields that follow it into a collapsible section, up to the
  *
  * next marker.
@@ -29,6 +27,8 @@ use SugarCommerce\Fields\Field;
  * only knows about itself.
  *
  * Set `open` to have the first state be expanded.
+ *
+ * @since 1.0.0
  */
 final class AccordionType extends AbstractLayoutType {
 
@@ -68,6 +68,7 @@ final class AccordionType extends AbstractLayoutType {
 	 * @param int   $index Its position among the sections.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function starts_open( Field $field, int $index ): bool {
 		return (bool) $field->get( 'open', 0 === $index );
@@ -89,6 +90,7 @@ final class AccordionType extends AbstractLayoutType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {

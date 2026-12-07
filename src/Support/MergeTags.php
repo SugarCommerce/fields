@@ -39,6 +39,8 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * together under it, in the order the groups first appear, and any without
  * one come last. Give none and the list is flat, as it always was. The
  * heading is searched too, so typing "payment" leaves the payment tags.
+ *
+ * @since 1.0.0
  */
 final class MergeTags {
 
@@ -48,6 +50,7 @@ final class MergeTags {
 	 * @param mixed $tags Configured tags in any accepted shape.
 	 *
 	 * @return array<int, array{name: string, tag: string, description: string, group: string}>
+	 * @since 1.0.0
 	 */
 	public static function resolve( mixed $tags ): array {
 		if ( ! is_array( $tags ) ) {
@@ -78,6 +81,7 @@ final class MergeTags {
 	 * @param array<int, array{name: string, tag: string, description: string, group: string}> $tags Resolved tags.
 	 *
 	 * @return array<int, array{name: string, tag: string, description: string, group: string}>
+	 * @since 1.0.0
 	 */
 	private static function grouped( array $tags ): array {
 		$groups = [];
@@ -101,6 +105,7 @@ final class MergeTags {
 	 * @param mixed      $value Array value.
 	 *
 	 * @return array{name: string, tag: string, description: string, group: string}|null
+	 * @since 1.0.0
 	 */
 	private static function entry( int|string $key, mixed $value ): ?array {
 		if ( is_array( $value ) ) {
@@ -145,6 +150,7 @@ final class MergeTags {
 	 * @param string $modal_id  The dialog it opens.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function button( string $editor_id, string $modal_id ): string {
 		$button = new Attributes();
@@ -182,6 +188,7 @@ final class MergeTags {
 	 * @param array<int, array{name: string, tag: string, description: string, group: string}> $tags     Resolved tags.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function modal( string $modal_id, array $tags ): string {
 		if ( [] === $tags ) {

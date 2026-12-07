@@ -18,6 +18,8 @@ use SugarCommerce\Fields\Field;
  * The level is configurable and defaults to h3, because a heading that skips
  * levels breaks the document outline screen-reader users navigate by. It is
  * rendered as a real heading rather than a styled div for the same reason.
+ *
+ * @since 1.0.0
  */
 final class HeadingType extends AbstractLayoutType {
 
@@ -25,6 +27,7 @@ final class HeadingType extends AbstractLayoutType {
 	 * Config defaults.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function defaults(): array {
@@ -38,6 +41,7 @@ final class HeadingType extends AbstractLayoutType {
 	 * @param Attributes $attributes Prepared attributes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function render( Field $field, Attributes $attributes ): string {
@@ -57,6 +61,7 @@ final class HeadingType extends AbstractLayoutType {
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {
