@@ -1,5 +1,10 @@
 /**
  * Panel tabs: the tab markers' tab list, from the keyboard as well.
+ *
+ * A switch (`field-kit__panel-tabs--switch`) is drawn with every panel
+ * showing, so it reads as a list of sets without the script; taking it over
+ * here hides all but the chosen one and marks it `is-enhanced`, which shows
+ * the segments and drops the panels' own headings.
  */
 
 import { ours } from '../lib/dom';
@@ -35,6 +40,10 @@ const PanelTabs = {
 			return;
 		}
 
+		const switcher = wrap.classList.contains(
+			'field-kit__panel-tabs--switch'
+		);
+
 		/**
 		 * Show one tab's panel and hide the rest.
 		 *
@@ -58,12 +67,22 @@ const PanelTabs = {
 
 				if ( panel ) {
 					panel.hidden = ! chosen;
+					panel.classList.toggle( 'is-selected', chosen );
 				}
 			} );
 
 			if ( moveFocus ) {
 				tabs[ index ].focus();
 			}
+		}
+
+		if ( switcher ) {
+			const chosen = tabs.findIndex(
+				( tab ) => tab.getAttribute( 'aria-selected' ) === 'true'
+			);
+
+			select( Math.max( 0, chosen ), false );
+			wrap.classList.add( 'is-enhanced' );
 		}
 
 		tabs.forEach( function ( tab, index ) {

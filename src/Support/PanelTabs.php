@@ -44,44 +44,96 @@ use SugarCommerce\Fields\Utils\Runtime;
  * The colours are core's: `--wp-admin-theme-color` for the selection, so the
  * component follows whatever scheme the user picked rather than being blue
  * because blue is what core happened to ship with.
+ *
+ * The other appearance, `switch`, is a row of segments across the top of
+ * the panel -- two or three sets of the same fields, one shown at a time,
+ * such as a gateway's test and live keys. A tab can carry a state beside
+ * its label (a dot and a word: "Connected"), so the set not on screen still
+ * says how it stands, and a line at the top of its panel. Without the
+ * script nothing is hidden: every panel is drawn under its own heading, one
+ * after the other, and the segments are not drawn at all.
  */
 final class PanelTabs {
 
 	/**
+	 * The tones a tab's state can be drawn in.
+	 *
+	 * @var string[]
+	 */
+	private const array TONES = [ 'success', 'warning', 'error', 'info', 'neutral' ];
+
+	/**
 	 * Render a tabbed panel.
 	 *
-	 * @param string                                                            $id     Base id for the tabs and panels.
-	 * @param array<string, array{label?: string, content?: string}> $panels Panels, keyed by slug.
+	 * @param string                                                                                                   $id     Base id for the tabs and panels.
+	 * @param array<string, array{label?: string, content?: string, status?: mixed, description?: string}> $panels Panels, keyed by slug:
+	 *                                                                                                                         a `status` (a word, or `label` and `tone`) beside
+	 *                                                                                                                         the label and a `description` atop the panel.
+	 * @param array{appearance?: string, selected?: string}                                                          $args   `appearance`, `rail` (the default) or `switch`;
+	 *                                                                                                                         `selected`, the slug open first (the first
+	 *                                                                                                                         panel when it names none).
 	 *
 	 * @return string
 	 */
-	public static function render( string $id, array $panels ): string {
+	public static function render( string $id, array $panels, array $args = [] ): string {
 		if ( [] === $panels ) {
 			return '';
 		}
 
-		$first = (string) array_key_first( $panels );
-		$tabs  = '';
-		$body  = '';
+		$is_switch = 'switch' === ( $args['appearance'] ?? '' );
+		$selected = (string) ( $args['selected'] ?? '' );
+		$selected = isset( $panels[ $selected ] ) ? $selected : (string) array_key_first( $panels );
+		$tabs     = '';
+		$body     = '';
 
 		foreach ( $panels as $slug => $panel ) {
 			$slug     = (string) $slug;
-			$selected = $slug === $first;
+			$chosen   = $slug === $selected;
 			$tab_id   = sprintf( '%s-tab-%s', $id, $slug );
 			$panel_id = sprintf( '%s-panel-%s', $id, $slug );
+			$panel    = (array) $panel;
 
-			$tabs .= self::tab( $tab_id, $panel_id, (array) $panel, $selected );
-			$body .= self::panel( $tab_id, $panel_id, (string) ( $panel['content'] ?? '' ), $selected );
+			$tabs .= self::tab( $tab_id, $panel_id, $panel, $chosen );
+			$body .= self::panel( $tab_id, $panel_id, $panel, $chosen, $is_switch );
 		}
 
 		return sprintf(
-			'<div class="field-kit__panel-tabs"' . Runtime::stamp() . ' data-tabs="%s">' .
-			'<div class="field-kit__panel-tablist" role="tablist" aria-orientation="vertical">%s</div>' .
+			'<div class="field-kit__panel-tabs%s"' . Runtime::stamp() . ' data-tabs="%s">' .
+			'<div class="field-kit__panel-tablist" role="tablist" aria-orientation="%s">%s</div>' .
 			'<div class="field-kit__panel-bodies">%s</div>' .
 			'</div>',
+			$is_switch ? ' field-kit__panel-tabs--switch' : '',
 			esc_attr( $id ),
+			$is_switch ? 'horizontal' : 'vertical',
 			$tabs,
 			$body
+		);
+	}
+
+	/**
+	 * A tab's state, as a dot and a word.
+	 *
+	 * @param mixed $status A word, an array of `label` and `tone`, or a
+	 *                      closure returning either.
+	 *
+	 * @return string Safe markup; empty for none.
+	 */
+	public static function status( mixed $status ): string {
+		if ( $status instanceof \Closure ) {
+			$status = $status();
+		}
+
+		$label = is_array( $status ) ? (string) ( $status['label'] ?? '' ) : ( is_string( $status ) ? $status : '' );
+		$tone  = is_array( $status ) ? (string) ( $status['tone'] ?? '' ) : '';
+
+		if ( '' === $label ) {
+			return '';
+		}
+
+		return sprintf(
+			'<span class="field-kit__panel-tab-status field-kit__panel-tab-status--%s">%s</span>',
+			esc_attr( in_array( $tone, self::TONES, true ) ? $tone : 'neutral' ),
+			esc_html( $label )
 		);
 	}
 
@@ -118,26 +170,34 @@ final class PanelTabs {
 		 * row look like a toolbar from some other application.
 		 */
 		return sprintf(
-			'<button%s><span class="field-kit__panel-tab-label">%s</span></button>',
+			'<button%s><span class="field-kit__panel-tab-label">%s</span>%s</button>',
 			$button->render(),
-			esc_html( (string) ( $panel['label'] ?? '' ) )
+			esc_html( (string) ( $panel['label'] ?? '' ) ),
+			self::status( $panel['status'] ?? null )
 		);
 	}
 
 	/**
 	 * One panel.
 	 *
-	 * @param string $tab_id   The tab that names it.
-	 * @param string $panel_id The panel's id.
-	 * @param string $content  Already-built markup.
-	 * @param bool   $selected Whether it is the selected panel.
+	 * A switch's panels are never hidden here: the script hides all but the
+	 * chosen one when it takes over, and until then -- or without it --
+	 * each stands under its own heading (hidden once the segments work, as
+	 * the tab names the panel then).
+	 *
+	 * @param string               $tab_id   The tab that names it.
+	 * @param string               $panel_id The panel's id.
+	 * @param array<string, mixed> $panel    Panel configuration.
+	 * @param bool                 $selected Whether it is the selected panel.
+	 * @param bool                 $is_switch Whether it is a switch's.
 	 *
 	 * @return string
 	 */
-	private static function panel( string $tab_id, string $panel_id, string $content, bool $selected ): string {
+	private static function panel( string $tab_id, string $panel_id, array $panel, bool $selected, bool $is_switch ): string {
 		$region = new Attributes();
 		$region->set( 'id', $panel_id );
 		$region->add_class( 'field-kit__panel-body' );
+		$region->set_if( $selected, 'class', 'is-selected' );
 		$region->set( 'role', 'tabpanel' );
 		$region->set( 'aria-labelledby', $tab_id );
 
@@ -145,8 +205,19 @@ final class PanelTabs {
 		// a panel whose first control is halfway down is otherwise reached
 		// only by tabbing past everything above it.
 		$region->set( 'tabindex', '0' );
-		$region->set_if( ! $selected, 'hidden', true );
+		$region->set_if( ! $selected && ! $is_switch, 'hidden', true );
 
-		return sprintf( '<div%s>%s</div>', $region->render(), $content );
+		$heading = $is_switch
+			? sprintf(
+				'<h3 class="field-kit__panel-heading">%s%s</h3>',
+				esc_html( (string) ( $panel['label'] ?? '' ) ),
+				self::status( $panel['status'] ?? null )
+			)
+			: '';
+
+		$description = (string) ( $panel['description'] ?? '' );
+		$description = '' === $description ? '' : sprintf( '<div class="field-kit__panel-description">%s</div>', wp_kses_post( $description ) );
+
+		return sprintf( '<div%s>%s%s%s</div>', $region->render(), $heading, $description, (string) ( $panel['content'] ?? '' ) );
 	}
 }

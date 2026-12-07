@@ -35,6 +35,12 @@ final class StylesheetTest extends TestCase {
 	 * @var string[]
 	 */
 	private const BUILT_AT_RUNTIME = [
+		// PanelTabs::status(): 'field-kit__panel-tab-status--' . $tone.
+		'field-kit__panel-tab-status--success',
+		'field-kit__panel-tab-status--warning',
+		'field-kit__panel-tab-status--error',
+		'field-kit__panel-tab-status--info',
+
 		// CheckboxGroupType writes this one directly.
 		'field-kit__checkbox-group',
 

@@ -74,12 +74,24 @@ final class AccordionType extends AbstractLayoutType {
 	}
 
 	/**
+	 * Whether a marker closes the accordion rather than opening a region.
+	 *
+	 * @param Field $field The marker.
+	 *
+	 * @return bool
+	 * @since 1.1.0
+	 */
+	public static function ends( Field $field ): bool {
+		return (bool) $field->get( 'endpoint', false );
+	}
+
+	/**
 	 * The configuration keys this type reads.
 	 *
 	 * @return string[]
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'open' ] );
+		return array_merge( parent::config_keys(), [ 'open', 'endpoint' ] );
 	}
 }

@@ -303,4 +303,73 @@ final class SectionsTest extends TestCase {
 		$this->assertStringContainsString( 'role="tablist"', $markup );
 		$this->assertStringContainsString( '<p>second</p><p>more</p>', $markup );
 	}
+
+	/**
+	 * An endpoint closes the tabs: what follows it is drawn under them,
+	 * in no tab, and the endpoint itself draws nothing.
+	 *
+	 * @return void
+	 */
+	public function test_an_endpoint_closes_the_tabs(): void {
+		$markup = $this->render( [
+			'one_tab' => [ 'type' => 'tab', 'label' => 'One' ],
+			'alpha'   => [ 'type' => 'text', 'label' => 'Alpha' ],
+			'two_tab' => [ 'type' => 'tab', 'label' => 'Two' ],
+			'beta'    => [ 'type' => 'text', 'label' => 'Beta' ],
+			'end_tab' => [ 'type' => 'tab', 'endpoint' => true ],
+			'gamma'   => [ 'type' => 'text', 'label' => 'Gamma' ],
+		] );
+
+		$this->assertSame( 2, substr_count( $markup, 'role="tab"' ) );
+
+		$after = substr( $markup, (int) strrpos( $markup, 'role="tabpanel"' ) );
+		$tabs  = substr( $markup, 0, (int) strpos( $markup, 'fk_test[gamma]' ) );
+
+		$this->assertStringContainsString( 'fk_test[gamma]', $after );
+		$this->assertGreaterThan( strrpos( $tabs, 'field-kit__panel-bodies' ), strpos( $markup, 'fk_test[gamma]' ) );
+
+		// Outside every panel: the last panel's markup closes before it.
+		$panels = explode( 'role="tabpanel"', $markup );
+		$last   = end( $panels );
+
+		$this->assertLessThan( strpos( $last, 'fk_test[gamma]' ), strpos( $last, '</div></div></div>' ) );
+	}
+
+	/**
+	 * A switch: the first marker says so, any marker can be the one open
+	 * first (a closure, asked as the page is drawn), and each says how its
+	 * set stands.
+	 *
+	 * @return void
+	 */
+	public function test_a_switch_opens_on_the_marker_that_says_so(): void {
+		$markup = $this->render( [
+			'test_tab' => [
+				'type'       => 'tab',
+				'label'      => 'Test',
+				'appearance' => 'switch',
+				'status'     => [ 'label' => 'Connected', 'tone' => 'success' ],
+				'selected'   => static fn(): bool => false,
+			],
+			'alpha'    => [ 'type' => 'text', 'label' => 'Alpha' ],
+			'live_tab' => [
+				'type'        => 'tab',
+				'label'       => 'Live',
+				'status'      => static fn(): array => [ 'label' => 'Needs keys', 'tone' => 'warning' ],
+				'selected'    => static fn(): bool => true,
+				'description' => 'Your live keys.',
+			],
+			'beta'     => [ 'type' => 'text', 'label' => 'Beta' ],
+		] );
+
+		$this->assertStringContainsString( 'field-kit__panel-tabs--switch', $markup );
+		$this->assertMatchesRegularExpression( '/role="tab"[^>]*aria-selected="false"[^>]*>.*?Test.*?Connected/s', $markup );
+		$this->assertMatchesRegularExpression( '/role="tab"[^>]*aria-selected="true"[^>]*>.*?Live.*?Needs keys/s', $markup );
+		$this->assertStringContainsString( '<div class="field-kit__panel-description">Your live keys.</div>', $markup );
+
+		// Both sets are in the form, neither hidden by the server.
+		$this->assertStringContainsString( 'fk_test[alpha]', $markup );
+		$this->assertStringContainsString( 'fk_test[beta]', $markup );
+		$this->assertSame( 0, preg_match_all( '/role="tabpanel"[^>]*\shidden/', $markup ) );
+	}
 }

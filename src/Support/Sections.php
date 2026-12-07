@@ -14,6 +14,7 @@ namespace SugarCommerce\Fields\Support;
 
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Types\AccordionType;
+use SugarCommerce\Fields\Types\TabType;
 use SugarCommerce\Fields\Utils\Runtime;
 
 /**
@@ -38,6 +39,9 @@ final class Sections {
 	 *
 	 * Anything before the first marker belongs to no section and is returned
 	 * as `lead`, so a set can open with a few fields and then start tabbing.
+	 * A marker of the same kind marked `endpoint` closes the last section:
+	 * what follows it is `tail`, drawn after the sections (ACF's endpoint),
+	 * so a set can go on under its tabs with fields every tab shares.
 	 *
 	 * One marker is not a division, so a single tab is treated as no tabs at
 	 * all -- a tab strip with one tab is furniture that does nothing.
@@ -49,16 +53,30 @@ final class Sections {
 	 *
 	 * @param array<int, Field|mixed> $fields The built fields, and anything drawn between them.
 	 *
-	 * @return array{kind: string, lead: array, sections: array<int, array{field: Field, fields: array}>}|array
+	 * @return array{kind: string, lead: array, sections: array<int, array{field: Field, fields: array}>, tail: array}|array
 	 *         An empty array when there is nothing to divide.
 	 */
 	public static function split( array $fields ): array {
 		$kind     = '';
 		$lead     = [];
 		$sections = [];
+		$tail     = [];
+		$ended    = false;
 
 		foreach ( $fields as $field ) {
 			$opens = $field instanceof Field ? $field->type()->opens_section() : '';
+
+			if ( $ended ) {
+				$tail[] = $field;
+
+				continue;
+			}
+
+			if ( '' !== $opens && self::ends( $field ) && ( '' === $kind || $opens === $kind ) ) {
+				$ended = [] !== $sections;
+
+				continue;
+			}
 
 			if ( '' !== $opens ) {
 				// The first marker decides the kind. Mixing tabs and
@@ -94,7 +112,25 @@ final class Sections {
 			'kind'     => $kind,
 			'lead'     => $lead,
 			'sections' => $sections,
+			'tail'     => $tail,
 		];
+	}
+
+	/**
+	 * Whether a marker closes its kind's sections (`endpoint`).
+	 *
+	 * @param Field $field The marker.
+	 *
+	 * @return bool
+	 */
+	private static function ends( Field $field ): bool {
+		$type = $field->type();
+
+		return match ( true ) {
+			$type instanceof TabType       => TabType::ends( $field ),
+			$type instanceof AccordionType => AccordionType::ends( $field ),
+			default                        => false,
+		};
 	}
 
 	/**
@@ -164,19 +200,55 @@ final class Sections {
 				);
 			}
 
-			return $markup . '</div>';
+			return $markup . '</div>' . self::tail( $layout, $render );
 		}
 
-		$panels = [];
+		// The first marker says how the strip looks; any marker can say it
+		// is the one open first.
+		$panels   = [];
+		$selected = '';
+		$first    = $layout['sections'][0]['field'];
 
 		foreach ( $layout['sections'] as $index => $section ) {
-			$panels[ 'section-' . $index ] = [
-				'label'   => $section['field']->label(),
-				'content' => $render( $section['fields'] ),
+			$field = $section['field'];
+			$slug  = 'section-' . $index;
+
+			if ( '' === $selected && TabType::selected( $field ) ) {
+				$selected = $slug;
+			}
+
+			$panels[ $slug ] = [
+				'label'       => $field->label(),
+				'status'      => TabType::status( $field ),
+				'description' => $field->description(),
+				'content'     => $render( $section['fields'] ),
 			];
 		}
 
-		return $markup . PanelTabs::render( self::scope_id( $scope, count( $layout['sections'] ) ), $panels );
+		$markup .= PanelTabs::render(
+			self::scope_id( $scope, count( $layout['sections'] ) ),
+			$panels,
+			[
+				'appearance' => TabType::appearance( $first ),
+				'selected'   => $selected,
+			]
+		);
+
+		return $markup . self::tail( $layout, $render );
+	}
+
+	/**
+	 * What follows an endpoint, drawn after the sections.
+	 *
+	 * @param array    $layout The result of split().
+	 * @param callable $render Given Field[], returns the markup for a group.
+	 *
+	 * @return string
+	 */
+	private static function tail( array $layout, callable $render ): string {
+		$tail = (array) ( $layout['tail'] ?? [] );
+
+		return [] === $tail ? '' : (string) $render( $tail );
 	}
 
 	/**

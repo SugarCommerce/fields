@@ -876,6 +876,45 @@ what it holds while it is hidden.
 'to' => [ 'kind' => 'site', 'label' => __( 'To you', 'my-plugin' ), 'field' => 'recipient', 'address' => __( 'To %s', 'my-plugin' ) ],
 ```
 
+## Tabs and accordions
+
+A `tab` or `accordion` field is a marker: it opens a section holding every
+field after it, up to the next marker. Two or more make a layout; one is
+ignored. A marker with `endpoint` closes the sections, and what follows is
+drawn under them, shared by every tab.
+
+Tabs run down the side by default. `'appearance' => 'switch'` on the first
+marker draws segments across the top instead: two or three sets of the
+same fields, one shown at a time. Without the script nothing is hidden --
+each set stands under its own heading -- so a switch is safe for fields
+that must all be saved.
+
+```php
+'test_tab' => [
+    'type'       => 'tab',
+    'label'      => 'Test',
+    'appearance' => 'switch',
+    'selected'   => fn() => is_test_mode(),
+    'status'     => [ 'label' => 'Connected', 'tone' => 'success' ],
+],
+// … the test fields …
+'live_tab' => [
+    'type'        => 'tab',
+    'label'       => 'Live',
+    'description' => 'Your live keys.',
+    'status'      => fn() => [ 'label' => 'Needs keys', 'tone' => 'warning' ],
+],
+// … the live fields …
+'keys_end' => [ 'type' => 'tab', 'endpoint' => true ],
+'shared'   => [ 'type' => 'text', 'label' => 'Under both' ],
+```
+
+`selected` (a bool or a closure) opens that tab first; `status` (a word, or
+`label` and `tone` -- success, warning, error, info -- or a closure) is a
+dot and a word beside the label, so a set not on screen still says how it
+stands; `description` is a line atop its panel. An accordion marker takes
+`open` and `endpoint`.
+
 ## Facts
 
 **`facts`** -- how something works, as short facts to scan instead of
