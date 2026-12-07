@@ -6779,11 +6779,17 @@ button.field-kit__attachment-body:focus-visible {
 .field-kit__facts {
 	container-type: inline-size;
 	display: grid;
-	gap: 22px;
+	gap: 12px;
 }
 
+/* Each section is a quiet panel, so the facts read as notes about the
+   setting rather than more of the form. */
 .field-kit__facts-section {
 	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid #e2e4e7;
+	border-radius: 8px;
+	background: #f6f7f7;
 }
 
 .field-kit__facts .field-kit__facts-heading {
