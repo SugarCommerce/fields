@@ -148,7 +148,7 @@ final class LicenseStateTest extends TestCase {
 	 * while the field stops responding.
 	 */
 	public function test_the_script_reads_only_attributes_the_field_writes(): void {
-		$script = Scripts::source( 'fields/action-button' );
+		$script = Scripts::source( 'fields/actions/action-button' );
 
 		// applyState is the only function that reads them, so only its body
 		// is scanned — elsewhere in the script `dataset.action` belongs to

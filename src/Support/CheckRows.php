@@ -17,7 +17,7 @@ use SugarCommerce\Fields\Icons\Glyphs;
  * readers), a short label in bold and the detail beside it, and a value
  * in code with a Copy button where there is one to copy (an address, a
  * command). The script draws the same rows from a handler's `data.rows`
- * (fields/action-button.js), so the two stay one shape.
+ * (fields/actions/action-button.js), so the two stay one shape.
  *
  * A row: `tone` (success, warning, error), `label`, `detail`, and `code`
  * (copied by its button).

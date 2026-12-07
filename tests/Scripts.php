@@ -31,7 +31,7 @@ final class Scripts {
 	/**
 	 * One module's source, or every one the field kit's entry is built from.
 	 *
-	 * @param string $module A module's path under assets/js, without `.js`, such as `fields/icon-picker`; '' for all.
+	 * @param string $module A module's path under assets/js, without `.js`, such as `fields/media/icon-picker`; '' for all.
 	 *
 	 * @return string
 	 */

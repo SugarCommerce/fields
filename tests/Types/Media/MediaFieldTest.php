@@ -274,7 +274,7 @@ final class MediaFieldTest extends TestCase {
 	 * was saved and reloaded.
 	 */
 	public function test_the_script_updates_the_name_input(): void {
-		$js = Scripts::source( 'fields/media' );
+		$js = Scripts::source( 'fields/media/media' );
 
 		$this->assertStringContainsString( 'input.field-kit__media-filename', $js );
 		$this->assertMatchesRegularExpression( '/filenameInput\.value = attachment\.filename/', $js );

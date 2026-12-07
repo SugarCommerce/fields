@@ -4,7 +4,7 @@
  * the page, its answer drawn where the server would have drawn it.
  */
 
-import Address from '../fields/address';
+import Address from '../fields/choices/address';
 import { config, t } from '../lib/config';
 import { ask, fieldOf } from '../lib/lookups';
 import Guard from './guard';

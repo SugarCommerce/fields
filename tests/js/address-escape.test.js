@@ -10,7 +10,7 @@ vi.mock( '@wordpress/api-fetch', () => ( {
 } ) );
 
 const { default: Address } =
-	await import( '../../assets/js/fields/address.js' );
+	await import( '../../assets/js/fields/choices/address.js' );
 
 describe( 'Address.escape', () => {
 	test( 'escapes the quotes, the angle brackets and the ampersand', () => {

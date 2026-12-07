@@ -19,7 +19,7 @@ use SugarCommerce\Fields\Field;
  * 'options' => [ that field's value => [ value => label ] ] ]`. The list
  * drawn is `options` (the list for the value saved); the script swaps in
  * the other field's list as it changes, keeping the choice where the new
- * list has it -- or, `creatable`, as typed (assets/js/fields/options-by.js).
+ * list has it -- or, `creatable`, as typed (assets/js/fields/choices/options-by.js).
  */
 class SelectType extends AbstractType {
 

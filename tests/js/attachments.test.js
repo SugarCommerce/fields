@@ -156,7 +156,7 @@ beforeAll( async () => {
 	await import( '../../assets/js/field-kit.js' );
 
 	modules = window.SugarCommerceFields[ 'sugarcommerce-fields' ].modules;
-	helpers = await import( '../../assets/js/fields/attachments.js' );
+	helpers = await import( '../../assets/js/fields/media/attachments.js' );
 } );
 
 afterEach( () => {

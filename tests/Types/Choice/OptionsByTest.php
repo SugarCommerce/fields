@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * `options_by` draws the list given, and hands the script the field it
- * follows and that field's lists (assets/js/fields/options-by.js).
+ * follows and that field's lists (assets/js/fields/choices/options-by.js).
  */
 final class OptionsByTest extends TestCase {
 

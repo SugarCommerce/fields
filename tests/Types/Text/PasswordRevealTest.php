@@ -64,7 +64,7 @@ final class PasswordRevealTest extends TestCase {
 	 * the translation.
 	 */
 	public function test_both_labels_are_localised(): void {
-		$js     = Scripts::source( 'fields/password-reveal' );
+		$js     = Scripts::source( 'fields/inputs/password-reveal' );
 		$assets = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Assets.php' );
 
 		foreach ( [ 'showPassword', 'hidePassword' ] as $key ) {

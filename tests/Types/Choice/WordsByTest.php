@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * `words_by` draws the field's own words, and hands the script the field
  * it follows and the words for each of its values
- * (assets/js/fields/words-by.js).
+ * (assets/js/fields/choices/words-by.js).
  */
 final class WordsByTest extends TestCase {
 
