@@ -460,7 +460,8 @@ final class Renderer {
 	 * A field's `words_by`, as its wrapper carries it: `field`, the key of
 	 * the field whose value decides, and `label`, `placeholder` and
 	 * `description`, each a map of that field's values to the words to show
-	 * (assets/js/fields/choices/words-by.js). What is drawn is the field's own words;
+	 * (assets/js/fields/choices/words-by.js); a map's `*` is the words for
+	 * any value it does not name. What is drawn is the field's own words;
 	 * the script puts the other field's value's words on at once -- a
 	 * repeater row's own, whatever the first row says -- and again each time
 	 * that field changes.

@@ -113,8 +113,13 @@ Any field's words can follow another field the same way: `'words_by' => [
 ID' ], 'placeholder' => [ … ], 'description' => [ … ] ]` changes its label,
 its box's placeholder and its description to that field's value's -- when
 the form loads (each repeater row its own row's) and as it changes. Give a
-value for every choice (an empty string for "none"): a value the map does
-not name gets the words the field was drawn with.
+value for every choice (an empty string for "none"), or a `'*'` for every
+value the map does not name -- an address's postcode box is `[ '*' =>
+'Postcode', 'US' => 'ZIP code', … ]` under its country select; without
+one, a value the map does not name gets the words the field was drawn with.
+The placeholder goes on every box in the field (a `region`'s list and its
+text box alike), and a control named by an `aria-label` that says what the
+label said is renamed with it.
 
 A `money` field keeps what was typed for its caller to parse, unless it is
 in one currency known when it is drawn: `'minor' => true, 'currency' =>

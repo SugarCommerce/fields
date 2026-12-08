@@ -52,6 +52,27 @@ final class WordsByTest extends TestCase {
 		$this->assertStringContainsString( '>Access key ID</label>', $html );
 	}
 
+	public function test_a_map_may_name_words_for_every_other_value(): void {
+		$field = new Field(
+			'postcode',
+			( new Registry() )->get( 'text' ),
+			[
+				'label'      => 'Postcode',
+				'input_name' => 'postcode',
+				'words_by'   => [
+					'field' => 'country',
+					'label' => [
+						'*'  => 'Postcode',
+						'US' => 'ZIP code',
+					],
+				],
+			],
+			null
+		);
+
+		$this->assertStringContainsString( '{&quot;*&quot;:&quot;Postcode&quot;,&quot;US&quot;:&quot;ZIP code&quot;}', ( new Renderer() )->render( $field ) );
+	}
+
 	public function test_a_field_without_it_says_nothing(): void {
 		$field = new Field(
 			'plain',

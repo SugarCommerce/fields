@@ -151,4 +151,71 @@ describe( 'WordsBy', () => {
 		expect( pound.getAttribute( 'placeholder' ) ).toBe( '20-20-15' );
 		expect( euro.hasAttribute( 'placeholder' ) ).toBe( false );
 	} );
+
+	test( 'a value the map does not name gets its "*" words when it has some', () => {
+		const words = {
+			field: 'country',
+			label: { '*': 'Postcode', US: 'ZIP code' },
+			placeholder: { '*': 'Postcode', US: 'ZIP code' },
+		};
+
+		document.body.innerHTML =
+			'<form><select name="s[country]"><option value="GB">GB</option><option value="US">US</option><option value="FR">FR</option></select>' +
+			`<div class="field-kit__field" data-words-by='${ JSON.stringify(
+				words
+			) }'><label for="pc">ZIP code</label><input id="pc" name="s[pc]" placeholder="ZIP code"></div></form>`;
+
+		const country = document.querySelector( 'select' );
+
+		country.value = 'US';
+		WordsBy.init( document );
+
+		const label = document.querySelector( 'label' );
+		const box = document.querySelector( 'input' );
+
+		expect( label.firstChild.nodeValue ).toBe( 'ZIP code' );
+
+		choose( country, 'FR' );
+
+		expect( label.firstChild.nodeValue ).toBe( 'Postcode' );
+		expect( box.getAttribute( 'placeholder' ) ).toBe( 'Postcode' );
+	} );
+
+	test( 'every box takes the placeholder, and a control named by its label is renamed', () => {
+		const words = {
+			field: 'country',
+			label: { '*': 'State', GB: 'County' },
+			placeholder: { '*': 'State', GB: 'County' },
+		};
+
+		document.body.innerHTML =
+			'<form><select name="s[country]"><option value="US">US</option><option value="GB">GB</option></select>' +
+			`<div class="field-kit__field" data-words-by='${ JSON.stringify(
+				words
+			) }'><label for="st">State</label>` +
+			'<select id="st" name="s[st]"></select>' +
+			'<input type="text" aria-label="State" placeholder="State">' +
+			'<input type="text" class="search" placeholder="State">' +
+			'<input type="hidden" name="s[other]" value="x">' +
+			'<select aria-label="Something else"></select></div></form>';
+
+		WordsBy.init( document );
+		choose( document.querySelector( 'select' ), 'GB' );
+
+		const boxes = document.querySelectorAll( 'input[type="text"]' );
+
+		expect( boxes[ 0 ].getAttribute( 'placeholder' ) ).toBe( 'County' );
+		expect( boxes[ 1 ].getAttribute( 'placeholder' ) ).toBe( 'County' );
+		expect( boxes[ 0 ].getAttribute( 'aria-label' ) ).toBe( 'County' );
+		expect(
+			document
+				.querySelector( 'input[type="hidden"]' )
+				.hasAttribute( 'placeholder' )
+		).toBe( false );
+		expect(
+			document
+				.querySelector( 'select[aria-label]' )
+				.getAttribute( 'aria-label' )
+		).toBe( 'Something else' );
+	} );
 } );

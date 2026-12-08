@@ -8,13 +8,25 @@
  * They are put on at once for the value the other field holds now, not
  * only when it changes: each repeater row is drawn with the field's own
  * words, whatever its row says (a euro account's row drawn with the
- * pound's example). A value the map does not name gets the words the
- * field was drawn with.
+ * pound's example). A value the map does not name gets the map's `*`
+ * words when it has some -- "Postcode" for every country but the few
+ * with a word of their own -- and otherwise the words the field was drawn
+ * with.
+ *
+ * The placeholder goes on every box in the field (a region's list and its
+ * text box alike), and a control named by an `aria-label` that says what
+ * the label says -- one with no `<label>` pointing at it -- is renamed with
+ * the label.
  */
 
 import { ours, sibling } from '../../lib/dom';
 
 const WordsBy = {
+	/**
+	 * The boxes a placeholder goes on.
+	 */
+	BOXES: 'input:not([type]), input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="search"], input[type="number"], textarea',
+
 	/**
 	 * Wire every following field within a root.
 	 *
@@ -81,28 +93,49 @@ const WordsBy = {
 	 * @param {Object}  drawn What it was drawn with.
 	 */
 	apply( wrap, words, value, drawn ) {
-		const pick = ( kind ) =>
-			words[ kind ] &&
-			Object.prototype.hasOwnProperty.call( words[ kind ], value )
-				? String( words[ kind ][ value ] )
+		const has = ( map, key ) =>
+			Object.prototype.hasOwnProperty.call( map, key );
+		const pick = ( kind ) => {
+			const map = words[ kind ];
+
+			if ( map && has( map, value ) ) {
+				return String( map[ value ] );
+			}
+
+			return map && has( map, '*' )
+				? String( map[ '*' ] )
 				: drawn[ kind ];
+		};
 
 		const label = WordsBy.labelText( wrap );
 
 		if ( label && words.label ) {
-			label.nodeValue = pick( 'label' );
+			const was = label.nodeValue.trim();
+			const now = pick( 'label' );
+
+			label.nodeValue = now;
+
+			wrap.querySelectorAll(
+				'input[aria-label], select[aria-label]'
+			).forEach( function ( control ) {
+				if ( control.getAttribute( 'aria-label' ) === was ) {
+					control.setAttribute( 'aria-label', now );
+				}
+			} );
 		}
 
 		const box = wrap.querySelector( 'input, textarea' );
 
-		if ( box && words.placeholder ) {
+		if ( words.placeholder ) {
 			const said = pick( 'placeholder' );
 
-			if ( said ) {
-				box.setAttribute( 'placeholder', said );
-			} else {
-				box.removeAttribute( 'placeholder' );
-			}
+			wrap.querySelectorAll( WordsBy.BOXES ).forEach( function ( each ) {
+				if ( said ) {
+					each.setAttribute( 'placeholder', said );
+				} else {
+					each.removeAttribute( 'placeholder' );
+				}
+			} );
 		}
 
 		if ( words.description ) {
