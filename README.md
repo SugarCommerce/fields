@@ -116,6 +116,15 @@ the form loads (each repeater row its own row's) and as it changes. Give a
 value for every choice (an empty string for "none"): a value the map does
 not name gets the words the field was drawn with.
 
+A `money` field keeps what was typed for its caller to parse, unless it is
+in one currency known when it is drawn: `'minor' => true, 'currency' =>
+'GBP'` stores minor units (4900), draws them in the currency's decimals
+("49.00") with its symbol, reads what is typed with sugarcommerce/money's
+`Money::parse()`, refuses an amount finer than the currency (49.999 dollars)
+or too large to hold, and takes `min` and `max` in minor units. An integer
+handed back is minor units already, so writing a stored value again changes
+nothing. It needs sugarcommerce/money; without it the field keeps the text.
+
 A field hidden by its `show_when` is not stored, so a stale value does not
 linger behind a switch that is off. `'keep_when_hidden' => true` keeps what it
 holds instead -- the keys under a "Use this service" toggle survive switching
