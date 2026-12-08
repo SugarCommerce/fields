@@ -451,7 +451,10 @@ field can name its own:
 ```php
 $context = new EncryptedContext( new OptionContext( 'my_plugin' ), 'my-plugin/settings' );
 
-'secret_key' => [ 'type' => 'password', 'label' => __( 'Secret key', 'my-plugin' ), 'encrypted' => 'my-plugin/stripe' ],
+// A field of its own:
+$fields = [
+	'secret_key' => [ 'type' => 'password', 'label' => __( 'Secret key', 'my-plugin' ), 'encrypted' => 'my-plugin/stripe' ],
+];
 ```
 
 A purpose is for good: a value sealed for one does not read under another, so
