@@ -2,6 +2,7 @@
  * Copying a field's value, with a button beside it.
  */
 
+import { copyText } from '../../clipboard';
 import { t } from '../../lib/config';
 import { announce, bound, mine } from '../../lib/dom';
 
@@ -63,45 +64,14 @@ const Clipboard = {
 	},
 
 	/**
-	 * Copy text, falling back where the async API is unavailable.
-	 *
-	 * navigator.clipboard needs a secure context, which a local admin
-	 * over plain http is not.
+	 * Copy text (../../clipboard, the module a page's own script imports
+	 * too).
 	 *
 	 * @param {string} text Text to copy.
 	 * @return {Promise<boolean>} Whether it worked.
 	 */
 	copy( text ) {
-		if ( navigator.clipboard && window.isSecureContext ) {
-			return navigator.clipboard
-				.writeText( text )
-				.then( function () {
-					return true;
-				} )
-				.catch( function () {
-					return false;
-				} );
-		}
-
-		const area = document.createElement( 'textarea' );
-		area.value = text;
-		area.setAttribute( 'readonly', '' );
-		area.style.position = 'fixed';
-		area.style.opacity = '0';
-		document.body.appendChild( area );
-		area.select();
-
-		let ok = false;
-
-		try {
-			ok = document.execCommand( 'copy' );
-		} catch {
-			ok = false;
-		}
-
-		document.body.removeChild( area );
-
-		return Promise.resolve( ok );
+		return copyText( text );
 	},
 };
 

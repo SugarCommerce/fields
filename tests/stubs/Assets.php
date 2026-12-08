@@ -47,6 +47,12 @@ if ( ! function_exists( 'wp_register_script' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_register_script_module' ) ) {
+	function wp_register_script_module( $id, $src = '', $deps = [], $ver = false ) {
+		$GLOBALS['fk_registered']['modules'][ $id ] = [ $src, $deps, $ver ];
+	}
+}
+
 if ( ! function_exists( 'wp_add_inline_script' ) ) {
 	function wp_add_inline_script( $handle, $data, $position = 'after' ) {
 		$GLOBALS['fk_registered']['inline'][ $handle ][] = $data;

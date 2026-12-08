@@ -1020,6 +1020,31 @@ out, and no rows draws nothing.
 `RowsType::list( $rows, $heading )` is the same list as markup, for a card
 a plugin draws itself.
 
+## The clipboard, for any script
+
+`assets/js/clipboard.js` is a script module with no dependencies:
+`copyText( text )` -- a promise of whether it was copied, by the clipboard
+API on a secure page and the older way on any other -- and `selectText(
+element )`, for copying by hand where neither would. The `clipboard` field's
+button is built from it, and a page's own module imports it by its id:
+
+```php
+use SugarCommerce\Fields\Clipboard;
+
+Clipboard::register();
+wp_register_script_module( 'my-plugin-keys', plugins_url( 'keys.js', __FILE__ ), [ Clipboard::id() ] );
+```
+
+```js
+// keys.js
+import { copyText } from 'sugarcommerce-clipboard';
+
+copyText( 'KEY-123' ).then( ( copied ) => {} );
+```
+
+`Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy
+of the package registers its own.
+
 ## Flexible content
 
 Rows that are each one of several layouts: a hero, then two columns of
