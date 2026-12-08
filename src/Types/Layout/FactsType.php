@@ -13,6 +13,7 @@ use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
 use SugarCommerce\Fields\Icons\Icons;
+use SugarCommerce\Fields\Support\Chips;
 use SugarCommerce\Fields\Support\Invokable;
 use SugarCommerce\Fields\Types\AbstractLayoutType;
 
@@ -25,7 +26,8 @@ use SugarCommerce\Fields\Types\AbstractLayoutType;
  * heading (`title`) over `rows`. A row is an `icon` (a `set:name` value), a
  * short `title` in bold, one plain sentence of `text`, and optionally a
  * `link` (`url`, `label`, `external` for a new tab), `chips` (a short list
- * -- payment methods, currencies -- drawn as pills) folded behind a "Show
+ * -- payment methods, currencies -- drawn as pills by Support\Chips, so a
+ * chip may be a `label` with a `state`, a `tone` and a `title`) folded behind a "Show
  * all" when `fold` is set (true, or the words for the disclosure), and a
  * `tone` (info, success, warning, error) that makes it a callout tinted in
  * the admin's notice colours, for something the reader has to act on.
@@ -116,7 +118,7 @@ final class FactsType extends AbstractLayoutType {
 		$title = self::text( $row['title'] ?? '' );
 		$text  = self::text( $row['text'] ?? '' );
 		$link  = self::link( $row['link'] ?? null );
-		$chips = self::chips( $row['chips'] ?? [], $row['fold'] ?? false );
+		$chips = Chips::html( $row['chips'] ?? [], [ 'fold' => $row['fold'] ?? false ] );
 
 		if ( '' === $title && '' === $text && '' === $link && '' === $chips ) {
 			return '';
@@ -187,43 +189,6 @@ final class FactsType extends AbstractLayoutType {
 				esc_html( $label ),
 				esc_html__( '(opens in a new tab)', 'sugarcommerce' )
 			);
-	}
-
-	/**
-	 * A row's chips, folded behind a disclosure when asked.
-	 *
-	 * @param mixed $chips A list of short words.
-	 * @param mixed $fold  True for "Show all", or the words to show; false
-	 *                     to show them as they are.
-	 *
-	 * @return string Safe markup; '' for none.
-	 * @since 1.0.0
-	 */
-	private static function chips( mixed $chips, mixed $fold ): string {
-		$items = '';
-
-		foreach ( is_array( $chips ) ? $chips : [] as $chip ) {
-			$chip   = self::text( $chip );
-			$items .= '' === $chip ? '' : '<li class="field-kit__chip">' . esc_html( $chip ) . '</li>';
-		}
-
-		if ( '' === $items ) {
-			return '';
-		}
-
-		$list = '<ul class="field-kit__chips" role="list">' . $items . '</ul>';
-
-		if ( empty( $fold ) ) {
-			return $list;
-		}
-
-		$summary = is_string( $fold ) && '' !== trim( $fold ) ? trim( $fold ) : __( 'Show all', 'sugarcommerce' );
-
-		return sprintf(
-			'<details class="field-kit__facts-fold"><summary>%s</summary>%s</details>',
-			esc_html( $summary ),
-			$list
-		);
 	}
 
 	/**

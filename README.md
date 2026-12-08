@@ -1008,7 +1008,8 @@ it). Each section is a small `title` over its `rows`; a row is
   `https` or a relative address
 - `chips` -- a short list (methods, currencies) drawn as pills, folded
   behind a disclosure when `fold` is `true` ("Show all") or the words to
-  show
+  show; a chip is a word, or a `label` with a `state` after it, a `tone`
+  and a `title` (below)
 - `tone` -- `info`, `success`, `warning` or `error`: a callout, tinted in
   core's notice colours, for something to act on; with no `icon` it takes
   the tone's own
@@ -1039,6 +1040,27 @@ say, and a section with no rows, are left out.
 		],
 	],
 ],
+```
+
+### Chips on their own
+
+The same pills, anywhere -- an `html` field, a panel:
+`Support\Chips::html( $chips, [ 'fold' => …, 'class' => … ] )`. A chip is a
+word, or an array: `label`, a `state` said after it ("VPN  Paid plans"),
+a `tone` the state is coloured in (`success`, `warning`, `muted`) and a
+`title` on hover. Every word is text and escaped; a chip with nothing to
+say is left out.
+
+```php
+use SugarCommerce\Fields\Support\Chips;
+
+echo Chips::html(
+	[
+		[ 'label' => __( 'Country', 'my-plugin' ), 'state' => __( 'Yes', 'my-plugin' ), 'tone' => 'success' ],
+		[ 'label' => __( 'VPN', 'my-plugin' ), 'state' => __( 'Paid plans', 'my-plugin' ), 'tone' => 'warning', 'title' => __( 'On the Pro plan and up.', 'my-plugin' ) ],
+		[ 'label' => __( 'Proxy', 'my-plugin' ), 'state' => __( 'No', 'my-plugin' ), 'tone' => 'muted' ],
+	]
+);
 ```
 
 ## Rows

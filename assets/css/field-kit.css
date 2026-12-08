@@ -7340,6 +7340,42 @@ button.field-kit__attachment-body:focus-visible {
 	white-space: nowrap;
 }
 
+/* A chip with a state after its label ("VPN  Paid plans"), in a tone:
+   Support\Chips. */
+.field-kit__chip:has(.field-kit__chip-state) {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	background: #fff;
+	border-color: #dcdcde;
+	color: #1d2327;
+}
+
+.field-kit__chip[title] {
+	cursor: help;
+}
+
+.field-kit__chip-state {
+	font-weight: 600;
+}
+
+.field-kit__chip--success .field-kit__chip-state {
+	color: #00733a;
+}
+
+.field-kit__chip--warning .field-kit__chip-state {
+	color: #8a5a00;
+}
+
+.field-kit__chip.field-kit__chip--muted {
+	background: #f6f7f7;
+}
+
+.field-kit__chip--muted .field-kit__chip-state {
+	color: #646970;
+	font-weight: 400;
+}
+
 .field-kit__facts-fold {
 	margin: 2px 0 0;
 }
