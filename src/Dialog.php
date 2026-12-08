@@ -1,0 +1,65 @@
+<?php
+/**
+ * The Dialog Module
+ *
+ * @package SugarCommerce\Fields
+ * @copyright Copyright (c) 2026, ArrayPress Limited
+ * @license GPL2+
+ * @since 1.0.0
+ */
+
+declare( strict_types=1 );
+
+namespace SugarCommerce\Fields;
+
+use SugarCommerce\Plugin\Assets as PackageAssets;
+
+/**
+ * Asking in the page rather than with the browser's confirm() and prompt(),
+ * as a script module with no dependencies (assets/js/dialog.js): `ask()`,
+ * a promise of yes or no; `askFor()`, of what was typed or null;
+ * `askBefore( element, options )`, a form or a button that asks before it
+ * goes. A native modal `<dialog>`, its stylesheet (assets/css/dialog.css)
+ * linked by the module. Any script module imports it by its id:
+ *
+ *     Dialog::register();
+ *     wp_register_script_module( 'my-plugin-devices', $url, [ Dialog::id() ] );
+ *
+ *     // In the module:
+ *     import { askBefore } from 'sugarcommerce-dialog';
+ *
+ * @since 1.0.0
+ */
+final class Dialog {
+
+	/**
+	 * The module's id for this copy of the package: `sugarcommerce-dialog`
+	 * unprefixed, so two plugins' prefixed copies register two.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	public static function id(): string {
+		return PackageAssets::handle( __NAMESPACE__, 'dialog' );
+	}
+
+	/**
+	 * Register the module, once. Safe to call on every request; it costs
+	 * nothing until a module that imports it is enqueued.
+	 *
+	 * @return string Its id.
+	 * @since 1.0.0
+	 */
+	public static function register(): string {
+		$id  = self::id();
+		$url = PackageAssets::url( __FILE__, 'js/dialog.js' );
+
+		if ( null !== $url && function_exists( 'wp_register_script_module' ) ) {
+			$path = PackageAssets::path( __FILE__, 'js/dialog.js' );
+
+			wp_register_script_module( $id, $url, [], null !== $path && is_file( $path ) ? (string) filemtime( $path ) : false );
+		}
+
+		return $id;
+	}
+}

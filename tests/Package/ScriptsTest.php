@@ -100,10 +100,11 @@ final class ScriptsTest extends TestCase {
 		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
 
 		foreach ( $files as $file ) {
-			// The clipboard module is served as it is written: a script
-			// module with no dependencies, nothing to build (Clipboard).
+			// The clipboard and dialog modules are served as they are
+			// written: script modules with no dependencies, nothing to build
+			// (Clipboard, Dialog).
 			if ( 'php' === $file->getExtension() ) {
-				$this->assertStringNotContainsString( "'js/", str_replace( "'js/clipboard.js'", '', (string) file_get_contents( $file->getPathname() ) ), $file->getFilename() );
+				$this->assertStringNotContainsString( "'js/", str_replace( [ "'js/clipboard.js'", "'js/dialog.js'" ], '', (string) file_get_contents( $file->getPathname() ) ), $file->getFilename() );
 			}
 		}
 	}

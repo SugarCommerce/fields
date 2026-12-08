@@ -1133,6 +1133,52 @@ copyText( 'KEY-123' ).then( ( copied ) => {} );
 `Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy
 of the package registers its own.
 
+## Asking before something happens
+
+`assets/js/dialog.js` is a script module with no dependencies, for any
+script -- admin or storefront -- that would call the browser's `confirm()`
+or `prompt()`: those stop the page, cannot be worded or styled by the
+site, and some browsers offer to stop showing them, after which every
+question is answered no. It asks in a native modal `<dialog>` instead:
+the page behind cannot be reached, Escape answers no, the focus starts on
+the answer that loses nothing and goes back where it was. Its stylesheet,
+`assets/css/dialog.css`, is linked by the module from beside it, all at
+`:where()`; a dark storefront sets `--sugarcommerce-dialog-background` and
+`--sugarcommerce-dialog-color`.
+
+```php
+use SugarCommerce\Fields\Dialog;
+
+Dialog::register();
+wp_register_script_module( 'my-plugin-devices', plugins_url( 'devices.js', __FILE__ ), [ Dialog::id() ] );
+```
+
+```js
+// devices.js
+import { ask, askFor, askBefore } from 'sugarcommerce-dialog';
+
+// Yes or no.
+if ( await ask( { title: 'Delete this file?', text: 'It cannot be undone.', accept: 'Delete', danger: true } ) ) {
+	// …
+}
+
+// Something typed, or null.
+const name = await askFor( { title: 'Rename the folder', label: 'Name', value: 'Loops', required: true } );
+
+// A form, button or link that asks first, then goes as it would have.
+document.querySelectorAll( 'form.myshop-revoke' ).forEach( ( form ) =>
+	askBefore( form, { title: 'Disconnect this device?', accept: 'Disconnect', danger: true } )
+);
+```
+
+`ask()` takes `title`, `text`, `accept`, `cancel` (English, "OK" and
+"Cancel", unless given), `danger`, `className` and `document`; `askFor()`
+those and `label`, `value`, `type`, `placeholder`, `required` and
+`multiline`. `askBefore( element, options )` takes the options or a
+function of the element returning them (null not to ask) and returns a
+function that stops it asking. `Dialog::id()` is `sugarcommerce-dialog`
+unprefixed.
+
 ## Preview
 
 **`preview`** -- what the server makes of what is being typed, drawn as it

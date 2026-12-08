@@ -1,0 +1,170 @@
+/**
+ * The dialog module: a question answered yes, no and with Escape; a box's
+ * answer; the focus where nothing is lost and back where it was; and a
+ * form that asks before it is sent, and is then sent with its button.
+ */
+
+import { afterEach, describe, expect, test } from 'vitest';
+
+import { ask, askBefore, askFor } from '../../assets/js/dialog';
+
+/**
+ * The dialog on show.
+ *
+ * @return {HTMLDialogElement|null} It, or null.
+ */
+const open = () => document.querySelector( 'dialog.sugarcommerce-dialog' );
+
+afterEach( () => {
+	document.body.innerHTML = '';
+	document.head.innerHTML = '';
+} );
+
+describe( 'ask', () => {
+	test( 'yes, in the caller’s words, its stylesheet linked once', async () => {
+		const answer = ask( {
+			title: 'Publish it?',
+			text: 'Everybody will see it.',
+			accept: 'Publish',
+			cancel: 'Not yet',
+			className: 'myshop-ask',
+		} );
+		const dialog = open();
+
+		expect( dialog.getAttribute( 'role' ) ).toBe( 'alertdialog' );
+		expect( dialog.classList ).toContain( 'myshop-ask' );
+		expect( dialog.querySelector( 'h2' ).textContent ).toBe(
+			'Publish it?'
+		);
+		expect(
+			document.getElementById( dialog.getAttribute( 'aria-describedby' ) )
+				.textContent
+		).toBe( 'Everybody will see it.' );
+		expect( document.activeElement.textContent ).toBe( 'Publish' );
+
+		dialog.querySelector( '.sugarcommerce-dialog__accept' ).click();
+
+		expect( await answer ).toBe( true );
+		expect( open() ).toBeNull();
+
+		ask( { title: 'Again?' } );
+		expect(
+			document.querySelectorAll( 'link[data-sugarcommerce-dialog]' )
+		).toHaveLength( 1 );
+	} );
+
+	test( 'no, and Escape is no; the focus goes back where it was', async () => {
+		document.body.innerHTML = '<button id="from">Delete</button>';
+		document.getElementById( 'from' ).focus();
+
+		const first = ask( { title: 'Delete it?', danger: true } );
+
+		// Danger: a red button, and the focus on the answer that loses nothing.
+		expect(
+			open().querySelector( '.sugarcommerce-dialog__accept' ).classList
+		).toContain( 'is-destructive' );
+		expect( document.activeElement.textContent ).toBe( 'Cancel' );
+
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		expect( await first ).toBe( false );
+		expect( document.activeElement.id ).toBe( 'from' );
+
+		const second = ask( { title: 'Delete it?' } );
+
+		open().dispatchEvent(
+			new window.KeyboardEvent( 'keydown', {
+				key: 'Escape',
+				bubbles: true,
+			} )
+		);
+		expect( await second ).toBe( false );
+	} );
+} );
+
+describe( 'askFor', () => {
+	test( 'what was typed, or null', async () => {
+		const typed = askFor( {
+			title: 'Rename the folder',
+			label: 'Name',
+			value: 'Old',
+		} );
+		const box = open().querySelector( 'input' );
+
+		expect( open().getAttribute( 'role' ) ).toBe( 'dialog' );
+		expect( document.activeElement ).toBe( box );
+		expect(
+			document.querySelector( `label[for="${ box.id }"]` ).textContent
+		).toBe( 'Name' );
+
+		box.value = 'New';
+		open()
+			.querySelector( 'form' )
+			.dispatchEvent(
+				new window.Event( 'submit', { cancelable: true } )
+			);
+		expect( await typed ).toBe( 'New' );
+
+		const none = askFor( {
+			title: 'Why?',
+			label: 'Reason',
+			multiline: true,
+		} );
+
+		expect( open().querySelector( 'textarea' ) ).not.toBeNull();
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		expect( await none ).toBeNull();
+	} );
+} );
+
+describe( 'askBefore', () => {
+	test( 'a form waits for yes, then goes with its button; no keeps it', async () => {
+		document.body.innerHTML =
+			'<form><button name="device" value="7">Disconnect</button></form>';
+
+		const form = document.querySelector( 'form' );
+		const sent = [];
+
+		askBefore( form, { title: 'Disconnect it?', danger: true } );
+
+		// Heard after the form's own listeners: what the browser would send.
+		const record = ( event ) => {
+			if ( ! event.defaultPrevented ) {
+				sent.push( event.submitter?.value );
+			}
+
+			event.preventDefault();
+		};
+
+		document.addEventListener( 'submit', record );
+
+		form.requestSubmit( form.querySelector( 'button' ) );
+		await Promise.resolve();
+		expect( sent ).toEqual( [] );
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( sent ).toEqual( [] );
+
+		form.requestSubmit( form.querySelector( 'button' ) );
+		open().querySelector( '.sugarcommerce-dialog__accept' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( sent ).toEqual( [ '7' ] );
+		document.removeEventListener( 'submit', record );
+	} );
+
+	test( 'a question of null lets it go without asking', () => {
+		document.body.innerHTML = '<a href="#gone">Go</a>';
+
+		const link = document.querySelector( 'a' );
+		let went = false;
+
+		link.addEventListener( 'click', ( event ) => {
+			went = ! event.defaultPrevented;
+			event.preventDefault();
+		} );
+		askBefore( link, () => null );
+		link.click();
+
+		expect( went ).toBe( true );
+		expect( open() ).toBeNull();
+	} );
+} );

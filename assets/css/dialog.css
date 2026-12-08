@@ -1,0 +1,78 @@
+/*
+ * The dialog module's look (assets/js/dialog.js): a small modal card over
+ * a dimmed page, its question, its words, a box when it asks for one, and
+ * its buttons on the right. Linked by the module itself. Everything is at
+ * :where(), so a site's or a screen's own rules win; a dark storefront sets
+ * --sugarcommerce-dialog-background and --sugarcommerce-dialog-color.
+ */
+
+:where(.sugarcommerce-dialog) {
+	box-sizing: border-box;
+	width: min(28rem, calc(100vw - 2rem));
+	max-height: calc(100vh - 2rem);
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: var(--sugarcommerce-dialog-background, #fff);
+	color: var(--sugarcommerce-dialog-color, #1e1e1e);
+	box-shadow: 0 12px 40px rgb(0 0 0 / 22%);
+	font: inherit;
+}
+
+:where(.sugarcommerce-dialog)::backdrop {
+	background: rgb(0 0 0 / 40%);
+}
+
+:where(.sugarcommerce-dialog__form) {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 20px 24px;
+}
+
+:where(.sugarcommerce-dialog__title) {
+	margin: 0;
+	padding: 0;
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+:where(.sugarcommerce-dialog__text) {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	opacity: 0.85;
+}
+
+:where(.sugarcommerce-dialog__label) {
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+:where(.sugarcommerce-dialog__box) {
+	box-sizing: border-box;
+	width: 100%;
+	margin: -6px 0 0;
+}
+
+:where(.sugarcommerce-dialog__actions) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 8px;
+}
+
+/* Yes destroys something: core's red, as an outline. */
+:where(.sugarcommerce-dialog__accept.is-destructive) {
+	border-color: #cc1818;
+	color: #cc1818;
+}
+
+:where(.sugarcommerce-dialog__accept.is-destructive):hover,
+:where(.sugarcommerce-dialog__accept.is-destructive):focus {
+	border-color: #9e1313;
+	color: #9e1313;
+}
+
