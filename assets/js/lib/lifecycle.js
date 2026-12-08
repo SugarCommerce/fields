@@ -40,6 +40,7 @@ export const ORDER = [
 	'Accordion',
 	'SettingsBar',
 	'Slug',
+	'Preview',
 	'Location',
 	'Embed',
 	'Address',

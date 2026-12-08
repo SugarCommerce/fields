@@ -123,6 +123,7 @@ final class Registry {
 		'html'            => Types\Layout\HtmlType::class,
 		'facts'           => Types\Layout\FactsType::class,
 		'rows'            => Types\Layout\RowsType::class,
+		'preview'         => Types\Layout\PreviewType::class,
 	];
 
 	/**

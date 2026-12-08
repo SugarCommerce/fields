@@ -24,12 +24,14 @@ use WP_REST_Server;
 /**
  * What a control asks the server while somebody is using it.
  *
- * Three routes, under this build's namespace:
+ * Four routes, under this build's namespace:
  *
  * - `GET /lookup?name=&q=` -- a field's own handler, registered by its field
  *   set: is this slug free, where is this address. Each handler names the
  *   capability asking needs; an empty one is open to anyone, which a public
  *   form's handler has to be.
+ * - `POST /preview` -- a preview's handler, with the values it follows:
+ *   what the server makes of what is being typed (Types\Layout\PreviewType).
  * - `GET /address/{country}` -- how an address is written in a country: the
  *   lines, the labels, the required parts, the regions and the postcode
  *   pattern. Public, like the data it is made from.
@@ -91,6 +93,27 @@ final class LookupController {
 						'type'              => 'string',
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_text_field',
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			$namespace,
+			'/preview',
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'preview' ],
+				'permission_callback' => [ $this, 'check_lookup' ],
+				'args'                => [
+					'name'   => [
+						'type'              => 'string',
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_key',
+					],
+					'values' => [
+						'type'    => 'object',
+						'default' => [],
 					],
 				],
 			]
@@ -187,6 +210,39 @@ final class LookupController {
 		}
 
 		return new WP_REST_Response( is_array( $answer ) ? $answer : [ 'result' => $answer ] );
+	}
+
+	/**
+	 * Ask a preview's handler (Types\Layout\PreviewType) with the values it
+	 * follows, as they were typed: a list of rules keeps its lines.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
+	 */
+	public function preview( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$handler = Lookups::shared()->handler( (string) $request->get_param( 'name' ) );
+
+		if ( null === $handler ) {
+			return new WP_Error( 'sugarcommerce_fields_unknown_lookup', __( 'Unknown lookup.', 'sugarcommerce' ), [ 'status' => 404 ] );
+		}
+
+		$values = array_map(
+			static fn( mixed $value ): string => is_scalar( $value ) ? (string) $value : '',
+			(array) $request->get_param( 'values' )
+		);
+		$answer = $handler( $values );
+
+		if ( is_wp_error( $answer ) ) {
+			$data = (array) $answer->get_error_data();
+
+			$answer->add_data( [ 'status' => (int) ( $data['status'] ?? 422 ) ] + $data );
+
+			return $answer;
+		}
+
+		return new WP_REST_Response( $answer );
 	}
 
 	/**

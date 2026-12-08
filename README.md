@@ -89,7 +89,7 @@ Compound
 : `group` `repeater` `flexible` `list` `key_value` `sortable` `amount_type` `money`
 
 Layout and display
-: `heading` `separator` `message` `html` `facts` `rows` `clipboard` `custom` `tab` `accordion` `icon`
+: `heading` `separator` `message` `html` `facts` `rows` `preview` `clipboard` `custom` `tab` `accordion` `icon`
 
 Purpose-built
 : `license` `email_editor` `action_button`
@@ -1044,6 +1044,44 @@ copyText( 'KEY-123' ).then( ( copied ) => {} );
 
 `Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy
 of the package registers its own.
+
+## Preview
+
+**`preview`** -- what the server makes of what is being typed, drawn as it
+is typed: the text a card statement will show for the name in the box, how
+each line of a list of rules will be read, whether a review will count as a
+verified purchase. The answer is the server's -- the same code the save
+runs -- never a second idea of it in a script. It draws and stores nothing
+itself.
+
+```php
+'statement_preview' => [
+	'type'     => 'preview',
+	'label'    => __( 'On a statement', 'my-plugin' ),
+	'watch'    => [ 'statement_name', 'statement_items' ],
+	'wait'     => 250,
+	'html'     => fn(): string => my_plugin_statement_html( get_option( 'my_statement_name' ), true ),
+	'callback' => static fn( array $values ): string => my_plugin_statement_html( $values['statement_name'], '1' === $values['statement_items'] ),
+],
+```
+
+- `watch` -- the controls it follows, by `name` or the end of one in
+  brackets (`statement_name` is `settings[statement_name]` too), anywhere
+  in the same form or panel
+- `callback` -- given those values (each as text, a list keeping its lines;
+  a ticked box its value, an unticked one `''`), returns markup -- built and
+  escaped by you, printed as it is -- or a `WP_Error`, which leaves the
+  preview as it was
+- `html` -- what shows before anything is typed (a string, or a Closure
+  asked as the field is drawn)
+- `wait` -- how long typing pauses before it asks, in milliseconds (300); a
+  choice or a switch asks at once
+- `lookup_capability` -- what asking needs (`edit_posts`)
+
+Only the latest answer is drawn, so a slow one for what was in the box a
+moment ago never replaces a fast one for what is in it now. It asks `POST
+/preview` under the kit's REST namespace, with the name its field set
+registered it under, the way a slug asks whether it is free.
 
 ## Flexible content
 

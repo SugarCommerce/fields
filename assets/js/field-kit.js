@@ -52,6 +52,7 @@ import Reorder from './fields/structure/reorder';
 import Repeater from './fields/structure/repeater';
 import SettingsBar from './fields/structure/settings-bar';
 import Slug from './fields/inputs/slug';
+import Preview from './fields/structure/preview';
 import TagModal from './fields/choices/tag-modal';
 import Tags from './fields/choices/tags';
 import Toggle from './fields/choices/toggle';
@@ -111,6 +112,7 @@ Object.assign( kit, {
 	Accordion,
 	SettingsBar,
 	Slug,
+	Preview,
 	Location,
 	Embed,
 	Address,

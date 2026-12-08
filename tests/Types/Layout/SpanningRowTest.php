@@ -45,7 +45,7 @@ final class SpanningRowTest extends TestCase {
 		sort( $spanning );
 
 		$this->assertSame(
-			[ 'accordion', 'email_editor', 'facts', 'heading', 'html', 'message', 'rows', 'separator', 'tab' ],
+			[ 'accordion', 'email_editor', 'facts', 'heading', 'html', 'message', 'preview', 'rows', 'separator', 'tab' ],
 			$spanning
 		);
 	}
