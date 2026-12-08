@@ -1020,6 +1020,48 @@ out, and no rows draws nothing.
 `RowsType::list( $rows, $heading )` is the same list as markup, for a card
 a plugin draws itself.
 
+## A sortable of your own rows
+
+**`sortable`** with a `row` callback lists rows of your own markup in an
+order the user sets: each row a grab handle, your markup, and with
+`selectable` a switch (`appearance` `switch`) and what you put after it --
+a list of payment gateways, each with its logo, its status and a Manage
+button. The handle is dragged -- the row lifted and following the pointer,
+a finger's too, while a gap marks where it will land -- or focused and moved
+with the arrow keys, and each move is said aloud ("Stripe moved to 2 of
+4."). A list of one has no handle.
+
+`row` is given the key, its label and whether it is on, and returns your
+markup (escaped by you), or `body`, `after` and `prefer`. `min` keeps that
+many switched on (the last one is ticked back, with the `min` words). `lead`
+shows the `[data-sortable-lead]` element of the first row on -- the first
+that says `prefer`, else the first -- after every move and switch.
+`keep_order` keeps the place of the rows switched off: the value is `order`
+(every key) and `on`, read back from `on` or from `off` (the keys not on),
+and a save keeps at least `min` on. `head` is markup drawn over the list,
+`labels` its words (`handle`, `help`, `moved`, `first`, `last`, `switch`,
+`switch_for`, `min`), and `class` goes on its wrapper. The rows are a
+`.field-kit__sortable-row` each, `is-off` when switched off, their parts
+`.field-kit__sortable-body`, `-on` and `-after`.
+
+```php
+'gateways' => [
+	'type'       => 'sortable',
+	'label'      => __( 'Payment gateways', 'my-plugin' ),
+	'options'    => [ 'stripe' => 'Stripe', 'paypal' => 'PayPal' ],
+	'selectable' => true,
+	'appearance' => 'switch',
+	'min'        => 1,
+	'keep_order' => true,
+	'lead'       => true,
+	'row'        => fn( string $key, string $label, bool $on ): array => [
+		'body'   => '<strong>' . esc_html( $label ) . '</strong> <span data-sortable-lead hidden>' . esc_html__( 'Default', 'my-plugin' ) . '</span>',
+		'after'  => '<a class="button" href="' . esc_url( my_plugin_gateway_url( $key ) ) . '">' . esc_html__( 'Manage', 'my-plugin' ) . '</a>',
+		'prefer' => my_plugin_gateway_ready( $key ),
+	],
+],
+```
+
 ## The clipboard, for any script
 
 `assets/js/clipboard.js` is a script module with no dependencies:

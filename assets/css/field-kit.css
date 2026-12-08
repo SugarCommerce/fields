@@ -816,6 +816,109 @@ li.field-kit__repeater-row {
 }
 
 /* -----------------------------------------------------------------------
+ * A sortable's own rows (`row`)
+ *
+ * A list of the caller's rows, a line between each: the handle, the row's
+ * markup taking the slack, its switch and whatever follows. The caller lays
+ * a row out further; this is enough for one that does not. Dragged, the
+ * row is lifted above the others and the gap where it will land is as tall
+ * as it is.
+ * -------------------------------------------------------------------- */
+
+.field-kit__sortable--rows {
+	max-width: none;
+	border-top: 1px solid #e3e3e6;
+}
+
+.field-kit__sortable--rows > .field-kit__sortable-row {
+	position: relative;
+	gap: 16px;
+	margin: 0;
+	padding: 16px 0;
+	border: 0;
+	border-bottom: 1px solid #e3e3e6;
+	border-radius: 0;
+	background: #fff;
+	cursor: auto;
+}
+
+.field-kit__sortable--rows > .field-kit__sortable-row:last-child {
+	border-bottom: 0;
+}
+
+.field-kit__sortable-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.wp-core-ui .field-kit__sortable--rows .field-kit__drag-handle {
+	width: 24px;
+	height: 40px;
+	margin: 0;
+	border-radius: 4px;
+	color: #8c8f94;
+}
+
+.wp-core-ui .field-kit__sortable--rows .field-kit__drag-handle:hover {
+	color: #1d2327;
+	background: #f0f0f1;
+}
+
+.wp-core-ui .field-kit__sortable--rows .field-kit__drag-handle:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+	color: #1d2327;
+}
+
+.field-kit__sortable-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.field-kit__sortable-switch input {
+	margin: 0 !important;
+}
+
+.field-kit__sortable-switch-text {
+	color: #50575e;
+	font-size: 13px;
+}
+
+[data-sortable-lead][hidden] {
+	display: none;
+}
+
+.field-kit__sortable--rows.is-dragging,
+.field-kit__sortable--rows.is-dragging * {
+	cursor: grabbing !important;
+	user-select: none;
+}
+
+.field-kit__sortable--rows > .field-kit__sortable-row.is-dragging {
+	padding-left: 12px;
+	padding-right: 12px;
+	margin-left: -12px;
+	border: 0;
+	border-radius: 8px;
+	box-shadow:
+		0 8px 24px rgba(17, 18, 20, 0.16),
+		0 0 0 1px rgba(17, 18, 20, 0.06);
+}
+
+.field-kit__sortable-gap {
+	margin: 0;
+	border-bottom: 1px solid #e3e3e6;
+	background: repeating-linear-gradient(
+		-45deg,
+		#f6f7f7 0 8px,
+		#f0f0f1 8px 16px
+	);
+	border-radius: 6px;
+	list-style: none;
+}
+
+/* -----------------------------------------------------------------------
  * Badges
  *
  * A pill beside a label marking a field this install cannot use. The field

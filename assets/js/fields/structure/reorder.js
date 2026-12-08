@@ -10,12 +10,17 @@
  * from one into another, or dropped on the heading of a row that holds one
  * (a closed group), and the arrow keys past either end of one carry it into
  * the one before or after. Its names follow it (Repeater.adopt()).
+ *
+ * A sortable of the caller's own rows (`data-drag="lift"`) is dragged by
+ * its handle with pointer events instead, the row lifted, and says each
+ * move aloud (sortable-rows.js).
  */
 
 import { announce, ours } from '../../lib/dom';
 import { t } from '../../lib/config';
 import { kit } from '../../lib/kit';
 import Combobox from '../choices/combobox';
+import Rows from './sortable-rows';
 
 const Reorder = {
 	/**
@@ -34,7 +39,12 @@ const Reorder = {
 
 			list.dataset.fkBound = '1';
 			Reorder.bindButtons( list );
-			Reorder.bindDrag( list );
+
+			if ( 'lift' === list.dataset.drag ) {
+				Rows.bind( list, Reorder.sync );
+			} else {
+				Reorder.bindDrag( list );
+			}
 		} );
 	},
 
@@ -171,6 +181,16 @@ const Reorder = {
 			}
 
 			Reorder.move( list, item, backward ? 'up' : 'down' );
+
+			// A list that says its moves aloud says this one, or that
+			// there was nowhere to go.
+			if ( list.dataset.moved ) {
+				if ( sibling ) {
+					Rows.moved( list, item );
+				} else {
+					Rows.edge( list, item, backward );
+				}
+			}
 
 			// Focus stays on the handle, which has moved with its row --
 			// so the arrow keys keep working and the new position is
@@ -427,6 +447,10 @@ const Reorder = {
 
 		if ( list.classList.contains( 'field-kit__combobox-chips' ) ) {
 			Combobox.syncOrder( list );
+		}
+
+		if ( 'lift' === list.dataset.drag ) {
+			Rows.refresh( list );
 		}
 
 		if (

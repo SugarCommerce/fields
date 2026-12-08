@@ -9,9 +9,11 @@
     "start": "wp-scripts start field-kit=./assets/js/field-kit.js block-editor=./assets/js/block-editor.js --output-path=assets/build",
     "test:js": "wp-scripts test-unit-js",
     "lint:js": "wp-scripts lint-js assets/js tests/js",
-    "format:js": "wp-scripts format assets/js tests/js"
+    "format:js": "wp-scripts format assets/js tests/js",
+    "test:browser": "playwright test --config tests/browser/playwright.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "~1.65.1",
     "@wordpress/api-fetch": "^8.1.0",
     "@wordpress/components": "^45.0.0",
     "@wordpress/data": "^11.2.0",
