@@ -122,6 +122,7 @@ final class Registry {
 		'message'         => Types\Layout\MessageType::class,
 		'html'            => Types\Layout\HtmlType::class,
 		'facts'           => Types\Layout\FactsType::class,
+		'rows'            => Types\Layout\RowsType::class,
 	];
 
 	/**

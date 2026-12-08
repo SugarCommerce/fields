@@ -89,7 +89,7 @@ Compound
 : `group` `repeater` `flexible` `list` `key_value` `sortable` `amount_type` `money`
 
 Layout and display
-: `heading` `separator` `message` `html` `facts` `clipboard` `custom` `tab` `accordion` `icon`
+: `heading` `separator` `message` `html` `facts` `rows` `clipboard` `custom` `tab` `accordion` `icon`
 
 Purpose-built
 : `license` `email_editor` `action_button`
@@ -994,6 +994,31 @@ say, and a section with no rows, are left out.
 	],
 ],
 ```
+
+## Rows
+
+**`rows`** -- a short list of things, a framed row each: a name in bold and
+a quiet line about it on the right (under it on a phone) -- the devices an
+app is connected on, the rules that stopped somebody most recently. It draws
+and stores nothing. `rows` is a list, or a Closure or a method returning one
+when the field is drawn; each row is a `title` and a `meta`, both text and
+escaped, or `meta_html` for markup you escaped (a date with its exact time
+on hover). `heading` is a small label over it. A row with no title is left
+out, and no rows draws nothing.
+
+```php
+'devices' => [
+	'type'    => 'rows',
+	'heading' => __( 'Connected', 'my-plugin' ),
+	'rows'    => fn(): array => array_map(
+		static fn( array $device ): array => [ 'title' => $device['name'], 'meta' => $device['last_used'] ],
+		my_plugin_devices()
+	),
+],
+```
+
+`RowsType::list( $rows, $heading )` is the same list as markup, for a card
+a plugin draws itself.
 
 ## Flexible content
 

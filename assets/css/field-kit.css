@@ -7282,3 +7282,60 @@ button.field-kit__attachment-body:focus-visible {
 .field-kit__facts-fold[open] > .field-kit__chips {
 	margin-top: 8px;
 }
+
+/* Rows ----------------------------------------------------------------------
+ * A short list, a framed row each: the name in bold, a quiet line about it
+ * on the right, under it on a phone (Types\Layout\RowsType). */
+.field-kit__rows-heading {
+	margin: 16px 0 8px;
+	color: #6d7175;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.field-kit__rows {
+	margin: 0 0 16px;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #e3e3e6;
+	border-radius: 8px;
+}
+
+.field-kit__rows li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 12px;
+	align-items: center;
+	margin: 0;
+	padding: 10px 14px;
+	border-top: 1px solid #f0f0f1;
+	font-size: 13px;
+}
+
+.field-kit__rows li:first-child {
+	border-top: 0;
+}
+
+.field-kit__rows-title {
+	color: #1d2327;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.field-kit__rows-meta {
+	color: #6d7175;
+	text-align: right;
+}
+
+@media (max-width: 600px) {
+	.field-kit__rows li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2px;
+	}
+
+	.field-kit__rows-meta {
+		text-align: left;
+	}
+}
