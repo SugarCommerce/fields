@@ -38,8 +38,8 @@ use SugarCommerce\Plugin\Build;
  * typed, and what was typed is what the caller parses.
  *
  * Unless the field is told to do it, with `minor`: for an amount in one
- * currency -- `currency` -- known when the field is drawn, such as a
- * setting in the shop's own. The value is then minor units, as money is
+ * currency -- `currency`, a code or a Closure giving one -- known when the
+ * field is drawn, such as a setting in the shop's own. The value is then minor units, as money is
  * kept: 4900 is drawn as "49.00" (the currency's decimals, never a
  * float), what is typed is read by sugarcommerce/money's `Money::parse()`
  * into minor units, an amount finer than the currency (49.999 dollars,
@@ -155,7 +155,7 @@ final class MoneyType extends AbstractType {
 			return $symbol;
 		}
 
-		$code       = (string) $field->get( 'currency', '' );
+		$code       = $this->code( $field );
 		$currencies = (array) $field->get( 'currencies', [] );
 
 		if ( isset( $currencies[ $code ] ) ) {
@@ -352,7 +352,24 @@ final class MoneyType extends AbstractType {
 	private function currency( Field $field ): string {
 		$money = (string) $this->money( $field );
 
-		return $money::currency( strtoupper( trim( (string) $field->get( 'currency', '' ) ) ) );
+		return $money::currency( strtoupper( $this->code( $field ) ) );
+	}
+
+	/**
+	 * The field's `currency`: a code, or a Closure that gives one -- asked
+	 * when the field is drawn or saved, as a setting that follows the
+	 * shop's currency is.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function code( Field $field ): string {
+		$code = $field->get( 'currency', '' );
+		$code = $code instanceof \Closure ? $code() : $code;
+
+		return is_string( $code ) ? trim( $code ) : '';
 	}
 
 	/**

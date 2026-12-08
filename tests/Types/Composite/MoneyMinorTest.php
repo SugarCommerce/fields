@@ -122,6 +122,24 @@ final class MoneyMinorTest extends TestCase {
 		$this->assertStringContainsString( 'value="49.999"', ( new Renderer() )->render( $field->with_value( '49.999' ) ) );
 	}
 
+	/**
+	 * A currency that follows a setting is asked when it is wanted.
+	 */
+	public function test_the_currency_can_be_worked_out_when_wanted(): void {
+		$asked = 0;
+
+		[ $type, $field ] = $this->field( 'GBP', [ 'currency' => static function () use ( &$asked ): string {
+			++$asked;
+
+			return 'JPY';
+		} ] );
+
+		$this->assertSame( 0, $asked );
+		$this->assertSame( 1000, $type->sanitize( '1000', $field ) );
+		$this->assertStringContainsString( '¥', ( new Renderer() )->render( $field->with_value( 1000 ) ) );
+		$this->assertGreaterThan( 0, $asked );
+	}
+
 	public function test_its_schema_is_an_integer_of_minor_units(): void {
 		[ $type, $field ] = $this->field(
 			'GBP',
