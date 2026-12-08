@@ -51,7 +51,7 @@ final class PreviewTest extends TestCase {
 			]
 		);
 
-		$this->assertStringContainsString( '<div class="field-kit__preview" data-preview="panel_preview" data-preview-watch="[&quot;what&quot;,&quot;type&quot;]" data-preview-wait="350" aria-live="polite"><p>Type something.</p></div>', $html );
+		$this->assertStringContainsString( '<div class="field-kit__preview" data-preview="panel_preview" data-preview-watch="[&quot;what&quot;,&quot;type&quot;]" data-preview-wait="350" aria-live="polite" data-field-kit-build="sugarcommerce-fields"><p>Type something.</p></div>', $html );
 
 		// Nothing to answer it: drawn, never asked.
 		$this->assertStringNotContainsString( 'data-preview=', $this->render( [ 'lookup_name' => 'panel_preview' ] ) );

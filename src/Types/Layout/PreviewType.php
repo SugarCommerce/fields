@@ -14,6 +14,7 @@ use SugarCommerce\Fields\Contracts\Lookup;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Support\Invokable;
 use SugarCommerce\Fields\Types\AbstractLayoutType;
+use SugarCommerce\Fields\Utils\Runtime;
 use WP_Error;
 
 /**
@@ -63,12 +64,14 @@ final class PreviewType extends AbstractLayoutType implements Lookup {
 		$watch = array_values( array_filter( array_map( 'strval', (array) $field->get( 'watch', [] ) ) ) );
 
 		return sprintf(
-			'<div class="field-kit__preview"%1$s data-preview-watch="%2$s" data-preview-wait="%3$d" aria-live="polite">%4$s</div>',
+			'<div class="field-kit__preview"%1$s data-preview-watch="%2$s" data-preview-wait="%3$d" aria-live="polite"%5$s>%4$s</div>',
 			// Asked only with something to answer it.
 			$field->has( 'callback' ) && $field->has( 'lookup_name' ) ? ' data-preview="' . esc_attr( (string) $field->get( 'lookup_name' ) ) . '"' : '',
 			esc_attr( (string) wp_json_encode( $watch ) ),
 			max( 0, (int) $field->get( 'wait', self::WAIT ) ),
-			$html
+			$html,
+			// This build's: its script drives only what it stamped.
+			Runtime::stamp()
 		);
 	}
 
