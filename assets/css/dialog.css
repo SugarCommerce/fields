@@ -2,7 +2,9 @@
  * The dialog module's look (assets/js/dialog.js): a small modal card over
  * a dimmed page, its question, its words, a box when it asks for one, and
  * its buttons on the right. Linked by the module itself. Everything is at
- * :where(), so a site's or a screen's own rules win; a dark storefront sets
+ * :where(), so a site's or a screen's own rules win -- but for the title's
+ * and the words' margins and the red of a destructive yes, at one class
+ * against the admin's own `h2`, `p` and `.button`. A dark storefront sets
  * --sugarcommerce-dialog-background and --sugarcommerce-dialog-color.
  */
 
@@ -30,7 +32,7 @@
 	padding: 20px 24px;
 }
 
-:where(.sugarcommerce-dialog__title) {
+.sugarcommerce-dialog .sugarcommerce-dialog__title {
 	margin: 0;
 	padding: 0;
 	font-size: 1.125rem;
@@ -38,7 +40,7 @@
 	line-height: 1.4;
 }
 
-:where(.sugarcommerce-dialog__text) {
+.sugarcommerce-dialog .sugarcommerce-dialog__text {
 	margin: 0;
 	font-size: 0.875rem;
 	line-height: 1.5;
@@ -65,13 +67,13 @@
 }
 
 /* Yes destroys something: core's red, as an outline. */
-:where(.sugarcommerce-dialog__accept.is-destructive) {
+.sugarcommerce-dialog .sugarcommerce-dialog__accept.is-destructive {
 	border-color: #cc1818;
 	color: #cc1818;
 }
 
-:where(.sugarcommerce-dialog__accept.is-destructive):hover,
-:where(.sugarcommerce-dialog__accept.is-destructive):focus {
+.sugarcommerce-dialog .sugarcommerce-dialog__accept.is-destructive:hover,
+.sugarcommerce-dialog .sugarcommerce-dialog__accept.is-destructive:focus {
 	border-color: #9e1313;
 	color: #9e1313;
 }

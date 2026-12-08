@@ -1142,8 +1142,9 @@ site, and some browsers offer to stop showing them, after which every
 question is answered no. It asks in a native modal `<dialog>` instead:
 the page behind cannot be reached, Escape answers no, the focus starts on
 the answer that loses nothing and goes back where it was. Its stylesheet,
-`assets/css/dialog.css`, is linked by the module from beside it, all at
-`:where()`; a dark storefront sets `--sugarcommerce-dialog-background` and
+`assets/css/dialog.css`, is linked by the module from beside it, at
+`:where()` but for the title's and words' margins and a destructive yes's
+red, at one class against the admin's own; a dark storefront sets `--sugarcommerce-dialog-background` and
 `--sugarcommerce-dialog-color`.
 
 ```php
