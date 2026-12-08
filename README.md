@@ -398,7 +398,11 @@ The route is searched with `search` and `per_page` and read with `include`;
 what a record is called; `perPage`, `debounce`, `noneLabel`, `className`
 and `labels` (`ORDERED_LABELS`: `find`, `help`, `moveUp`, `moveDown`,
 `remove`, `add`, `added`, `loading`, `gone`, `none`, `noMatch`, `failed`)
-change the rest. `useFetched( path, none )` is the request on its own, and
+change the rest. The ordered picker's layout is `pickers.css`, which the
+importing build puts in the block's editor stylesheet, at `:where()` so the
+block's own rules win; its classes are `sugarcommerce-ordered-picker` and
+its `__chosen`, `__found`, `__none`, `__missing` and `__actions`, with
+`className` beside them. `useFetched( path, none )` is the request on its own, and
 `recordsIn()`, `byId()`, `moved()` and `tokenIds()` the arithmetic.
 
 ## Adding an item from a search

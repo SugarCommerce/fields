@@ -161,11 +161,14 @@ describe( 'the ordered picker', () => {
 		buttons[ 2 ].props.onClick();
 		expect( changed.mock.calls ).toEqual( [ [ [ 8, 4 ] ], [ [ 8 ] ] ] );
 
-		expect( tree.props.className ).toBe( 'myshop-picker' );
+		expect( tree.props.className ).toBe(
+			'sugarcommerce-ordered-picker myshop-picker'
+		);
 		expect(
 			walk( tree ).some(
 				( element ) =>
-					'myshop-picker__none' === element.props?.className
+					'sugarcommerce-ordered-picker__none' ===
+					element.props?.className
 			)
 		).toBe( true );
 	} );

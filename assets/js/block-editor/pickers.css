@@ -1,0 +1,58 @@
+/*
+ * The ordered picker's layout (block-editor/pickers.js, OrderedPicker),
+ * brought into the importing block's editor stylesheet by its build. At
+ * :where(), so a block's own rules win.
+ */
+
+:where(.sugarcommerce-ordered-picker) {
+	display: grid;
+	gap: 12px;
+}
+
+:where(.sugarcommerce-ordered-picker__chosen, .sugarcommerce-ordered-picker__found) {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(.sugarcommerce-ordered-picker__found) {
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+:where(.sugarcommerce-ordered-picker__chosen, .sugarcommerce-ordered-picker__found) > li {
+	display: flex;
+	gap: 4px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 8px;
+	border: 1px solid #e0e0e0;
+	border-radius: 2px;
+}
+
+/* What a row draws takes the room the buttons leave. */
+:where(.sugarcommerce-ordered-picker__chosen, .sugarcommerce-ordered-picker__found) > li > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+:where(.sugarcommerce-ordered-picker__chosen) > li {
+	border-color: #949494;
+}
+
+:where(.sugarcommerce-ordered-picker__found) > li:where(.sugarcommerce-ordered-picker__none) {
+	color: #757575;
+	border-style: dashed;
+}
+
+:where(.sugarcommerce-ordered-picker__missing) {
+	color: #757575;
+	font-size: 12px;
+}
+
+:where(.sugarcommerce-ordered-picker__actions) {
+	display: flex;
+	flex: none;
+}

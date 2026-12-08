@@ -13,7 +13,9 @@
  * What a record is called and how it is drawn are the caller's (`toItem`,
  * `renderItem`), and so are the words (`labels`, English when left out).
  *
- * createElement rather than JSX, as the rest of the block editor's half.
+ * The ordered picker's layout is pickers.css, which the importing build
+ * puts in the block's editor stylesheet. createElement rather than JSX, as
+ * the rest of the block editor's half.
  */
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -32,6 +34,8 @@ import {
 } from '@wordpress/element';
 import { chevronDown, chevronUp, closeSmall, plus } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
+
+import './pickers.css';
 
 /**
  * Ask a route, and keep its answer while the question stands.
@@ -191,7 +195,7 @@ export const ORDERED_LABELS = {
  * @param {number}                  [props.perPage]   How many a search shows (20).
  * @param {number}                  [props.debounce]  How long typing pauses before a search (300 ms).
  * @param {Object}                  [props.labels]    The words (ORDERED_LABELS).
- * @param {string}                  [props.className] The wrapper's class.
+ * @param {string}                  [props.className] A class beside the wrapper's own (`sugarcommerce-ordered-picker`).
  * @return {Element} The chooser.
  */
 export function OrderedPicker( {
@@ -203,9 +207,10 @@ export function OrderedPicker( {
 	perPage = 20,
 	debounce = 300,
 	labels = {},
-	className = 'sugarcommerce-ordered-picker',
+	className = '',
 } ) {
 	const words = { ...ORDERED_LABELS, ...labels };
+	const base = 'sugarcommerce-ordered-picker';
 	const [ typed, setTyped ] = useState( '' );
 	const [ term, setTerm ] = useState( '' );
 	const settle = useDebounce( setTerm, debounce );
@@ -244,11 +249,11 @@ export function OrderedPicker( {
 
 	return h(
 		'div',
-		{ className },
+		{ className: [ base, className ].filter( Boolean ).join( ' ' ) },
 		ids.length > 0 &&
 			h(
 				'ol',
-				{ className: `${ className }__chosen` },
+				{ className: `${ base }__chosen` },
 				ids.map( ( id, index ) => {
 					const record = records.get( id );
 
@@ -259,12 +264,12 @@ export function OrderedPicker( {
 							? renderItem( record )
 							: h(
 									'span',
-									{ className: `${ className }__missing` },
+									{ className: `${ base }__missing` },
 									chosen.loading ? words.loading : words.gone
 								),
 						h(
 							'span',
-							{ className: `${ className }__actions` },
+							{ className: `${ base }__actions` },
 							action(
 								chevronUp,
 								words.moveUp,
@@ -301,7 +306,7 @@ export function OrderedPicker( {
 		found.loading && h( Spinner ),
 		h(
 			'ul',
-			{ className: `${ className }__found` },
+			{ className: `${ base }__found` },
 			foundList.map( ( record ) => {
 				const id = Number( record.id );
 				const added = ids.includes( id );
@@ -322,7 +327,7 @@ export function OrderedPicker( {
 				! foundList.length &&
 				h(
 					'li',
-					{ className: `${ className }__none` },
+					{ className: `${ base }__none` },
 					term ? words.noMatch : words.none
 				)
 		)
