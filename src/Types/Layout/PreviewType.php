@@ -34,8 +34,8 @@ use WP_Error;
  * what shows before anything is typed (a string, or a Closure asked as the
  * field is drawn). Asking needs `lookup_capability` (editors by default).
  *
- * It draws and stores nothing itself; without the script the first preview
- * stays as drawn.
+ * It stores nothing, and is read like a field, under its label. Without
+ * the script the first preview stays as drawn.
  *
  * @since 1.0.0
  */
@@ -73,6 +73,17 @@ final class PreviewType extends AbstractLayoutType implements Lookup {
 			// This build's: its script drives only what it stamped.
 			Runtime::stamp()
 		);
+	}
+
+	/**
+	 * A preview is read like a field: under its label, as a value is.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	#[\Override]
+	public function spans_row(): bool {
+		return false;
 	}
 
 	/**
