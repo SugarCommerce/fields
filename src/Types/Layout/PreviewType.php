@@ -64,14 +64,15 @@ final class PreviewType extends AbstractLayoutType implements Lookup {
 		$watch = array_values( array_filter( array_map( 'strval', (array) $field->get( 'watch', [] ) ) ) );
 
 		return sprintf(
-			'<div class="field-kit__preview"%1$s data-preview-watch="%2$s" data-preview-wait="%3$d" aria-live="polite"%5$s>%4$s</div>',
+			'<div id="%6$s" class="field-kit__preview"%1$s data-preview-watch="%2$s" data-preview-wait="%3$d" aria-live="polite"%5$s>%4$s</div>',
 			// Asked only with something to answer it.
 			$field->has( 'callback' ) && $field->has( 'lookup_name' ) ? ' data-preview="' . esc_attr( (string) $field->get( 'lookup_name' ) ) . '"' : '',
 			esc_attr( (string) wp_json_encode( $watch ) ),
 			max( 0, (int) $field->get( 'wait', self::WAIT ) ),
 			$html,
 			// This build's: its script drives only what it stamped.
-			Runtime::stamp()
+			Runtime::stamp(),
+			esc_attr( $field->input_id() )
 		);
 	}
 
@@ -83,6 +84,17 @@ final class PreviewType extends AbstractLayoutType implements Lookup {
 	 */
 	#[\Override]
 	public function spans_row(): bool {
+		return false;
+	}
+
+	/**
+	 * Its label is drawn over it, pointing at the preview, as a field's is.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	#[\Override]
+	public function is_self_labelling(): bool {
 		return false;
 	}
 

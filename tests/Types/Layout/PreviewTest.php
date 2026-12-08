@@ -45,13 +45,16 @@ final class PreviewTest extends TestCase {
 			[
 				'watch'       => [ 'what', 'type' ],
 				'wait'        => 350,
+				'label'       => 'On a statement',
 				'html'        => static fn(): string => '<p>Type something.</p>',
 				'lookup_name' => 'panel_preview',
 				'callback'    => static fn(): string => '',
 			]
 		);
 
-		$this->assertStringContainsString( '<div class="field-kit__preview" data-preview="panel_preview" data-preview-watch="[&quot;what&quot;,&quot;type&quot;]" data-preview-wait="350" aria-live="polite" data-field-kit-build="sugarcommerce-fields"><p>Type something.</p></div>', $html );
+		$this->assertStringContainsString( '<div id="preview" class="field-kit__preview" data-preview="panel_preview" data-preview-watch="[&quot;what&quot;,&quot;type&quot;]" data-preview-wait="350" aria-live="polite" data-field-kit-build="sugarcommerce-fields"><p>Type something.</p></div>', $html );
+
+		$this->assertStringContainsString( '<label for="preview">On a statement</label>', $html, 'Under its label, as a field is.' );
 
 		// Nothing to answer it: drawn, never asked.
 		$this->assertStringNotContainsString( 'data-preview=', $this->render( [ 'lookup_name' => 'panel_preview' ] ) );
