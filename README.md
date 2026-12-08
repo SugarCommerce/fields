@@ -359,6 +359,48 @@ own Custom Fields panel, when someone turns it on, posts every unprotected
 key it lists, so give these keys a leading underscore -- a `prefix` such as
 `_pack_` does it.
 
+### Choosers for a block's settings
+
+`assets/js/block-editor/pickers.js` is source a block's own build imports
+-- wp-scripts resolves its `@wordpress/*` packages to the editor's -- for a
+setting that chooses records a REST route lists. Each asks the route as the
+editor's user, asks again for what is chosen so its name shows when a
+search would not find it, and keeps only the newest answer. What a record
+is called and how it is drawn are the caller's, and so are the words.
+
+```js
+import {
+	OrderedPicker,
+	RecordTokens,
+	RecordSelect,
+} from '../../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/pickers';
+
+// Records one by one, in an order: search, add, move up and down, remove.
+<OrderedPicker
+	value={ attributes.reviews }
+	onChange={ ( reviews ) => setAttributes( { reviews } ) }
+	route="/my-plugin/v1/reviews"
+	listKey="reviews"
+	renderItem={ ( review ) => <span>{ review.title }</span> }
+	labels={ { find: __( 'Find a review', 'my-plugin' ), none: __( 'No reviews yet.', 'my-plugin' ) } }
+/>;
+
+// Records as tokens, by name.
+<RecordTokens value={ ids } onChange={ setIds } route="/my-plugin/v1/products" label={ __( 'Products', 'my-plugin' ) } />;
+
+// One record, or none.
+<RecordSelect value={ id } onChange={ setId } route="/my-plugin/v1/collections" label={ __( 'Collection', 'my-plugin' ) } />;
+```
+
+The route is searched with `search` and `per_page` and read with `include`;
+`listKey` names where the records are when it answers with an object.
+`toName` (tokens and the select) and `renderItem` (the ordered picker) say
+what a record is called; `perPage`, `debounce`, `noneLabel`, `className`
+and `labels` (`ORDERED_LABELS`: `find`, `help`, `moveUp`, `moveDown`,
+`remove`, `add`, `added`, `loading`, `gone`, `none`, `noMatch`, `failed`)
+change the rest. `useFetched( path, none )` is the request on its own, and
+`recordsIn()`, `byId()`, `moved()` and `tokenIds()` the arithmetic.
+
 ## Adding an item from a search
 
 A `post`, `page`, `taxonomy` or `user` picker with `'create' => true` offers
@@ -1593,7 +1635,8 @@ script's own handle), `request` (apiFetch, read the way a fetch Response was),
 `lookups` (the lookup routes' addresses), `dom`, `kit` (the published
 modules), `lifecycle` (`init()` and `destroy()`) and `jquery`. The block
 editor's sidebar is `block-editor/conditions` (the metabox's conditions, read
-as PHP reads them), `block-editor/controls` and `block-editor/panel`.
+as PHP reads them), `block-editor/controls` and `block-editor/panel`;
+`block-editor/pickers` is built by the blocks that import it (below).
 
 ### Globals and events
 
