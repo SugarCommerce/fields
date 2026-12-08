@@ -1152,6 +1152,31 @@ import { copyText } from 'sugarcommerce-clipboard';
 copyText( 'KEY-123' ).then( ( copied ) => {} );
 ```
 
+A page's copy buttons -- a licence key's "Copy" on a storefront, a list's
+copy cells -- are `copyOnClick( root, options )`: one listener, so rows
+drawn later copy too; the button marked `is-copied` for a moment
+(`copiedFor`, 2000 ms), its `label` element's words swapped for its
+`copied` words and put back, those words handed to `announce` (a screen
+reader's `wp.a11y.speak`), and where the clipboard says no, the element
+`fallback` names selected to copy by hand. Two copies of the package on a
+page copy a click once.
+
+```js
+import { copyOnClick } from 'sugarcommerce-clipboard';
+
+copyOnClick( document, {
+	selector: '[data-myshop-copy]',
+	value: ( button ) => button.dataset.myshopCopy,
+	label: '.myshop-copy__label',
+	fallback: ( button ) => button.parentElement.querySelector( 'code' ),
+} );
+```
+
+A webpack-built script of another SugarCommerce package that requires this
+one imports the same file from its sibling at build time
+(`../../../fields/assets/js/clipboard.js`), as the tables' copy cells and
+the panels' copy button do.
+
 `Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy
 of the package registers its own.
 
