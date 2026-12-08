@@ -1763,7 +1763,7 @@ differs from what was committed.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 
 The script's REST requests (searches, icon lists, action buttons, regions) go
 through apiFetch (`wp-api-fetch`), a dependency of the script, so a screen left open past
