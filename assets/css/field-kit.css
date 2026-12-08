@@ -5909,6 +5909,30 @@ a.field-kit__settings-title-section:focus {
 	padding-inline-end: 32px;
 }
 
+/* The room an affix takes, kept from the card's own padding above: without
+   it a money field's symbol sat on the first digit of the amount. */
+.field-kit__settings--modern .field-kit__field .field-kit__money input.field-kit__money-value,
+.field-kit__settings--modern .field-kit__field .field-kit__adorned--prefix > input.field-kit__input {
+	padding-inline-start: 2.75rem;
+}
+
+.field-kit__settings--modern .field-kit__field .field-kit__money--wide input.field-kit__money-value,
+.field-kit__settings--modern .field-kit__field .field-kit__adorned--wide-prefix > input.field-kit__input {
+	padding-inline-start: 3.75rem;
+}
+
+.field-kit__settings--modern .field-kit__field .field-kit__adorned--suffix > input.field-kit__input {
+	padding-inline-end: 2.25rem;
+}
+
+.field-kit__settings--modern .field-kit__field .field-kit__adorned--wide-suffix > input.field-kit__input {
+	padding-inline-end: 3.75rem;
+}
+
+.field-kit__settings--modern .field-kit__field .field-kit__adorned--long-suffix > input.field-kit__input {
+	padding-inline-end: 5.5rem;
+}
+
 .field-kit__settings--modern .field-kit__field textarea {
 	padding: 9px 12px;
 }
