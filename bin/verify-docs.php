@@ -12,9 +12,14 @@
  * configuration it can find, and checks each one against the registry and
  * against what the type says it reads.
  *
- * Usage, from a library that depends on the kit:
+ * Usage, from a library that depends on the kit, run from the sibling clone
+ * (this script is the kit's toolchain and is not shipped: .gitattributes
+ * keeps bin/ out of every install, so it is never in a vendor folder):
  *
- *   php vendor/sugarcommerce/fields/bin/verify-docs.php README.md EXAMPLES.md
+ *   php ../fields/bin/verify-docs.php README.md EXAMPLES.md
+ *
+ * It loads the library's own autoloader (vendor/ where it is run), which
+ * has the kit in it.
  *
  * A library with a vocabulary of its own declares it:
  *
@@ -47,8 +52,9 @@ declare( strict_types=1 );
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Registry;
 
-// The library being checked, or the kit itself.
-foreach ( [ __DIR__ . '/../../../autoload.php', __DIR__ . '/../vendor/autoload.php' ] as $autoload ) {
+// The library being checked (run from its folder, or from its vendor/), or
+// the kit itself.
+foreach ( [ getcwd() . '/vendor/autoload.php', __DIR__ . '/../../../autoload.php', __DIR__ . '/../vendor/autoload.php' ] as $autoload ) {
 	if ( file_exists( $autoload ) ) {
 		require $autoload;
 		break;
