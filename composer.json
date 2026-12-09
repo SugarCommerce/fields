@@ -12,6 +12,7 @@
   ],
   "require": {
     "php": ">=8.3",
+    "sugarcommerce/encryption": "dev-main",
     "sugarcommerce/geo": "dev-main",
     "sugarcommerce/plugin": "dev-main",
     "sugarcommerce/security": "dev-main",
@@ -41,6 +42,13 @@
     {
       "type": "path",
       "url": "../geo",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../encryption",
       "options": {
         "symlink": false
       }

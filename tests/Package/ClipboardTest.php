@@ -29,18 +29,18 @@ final class ClipboardTest extends TestCase {
 
 		[ $src, $deps, $ver ] = $GLOBALS['fk_registered']['modules']['sugarcommerce-clipboard'];
 
-		$this->assertStringEndsWith( '/assets/js/clipboard.js', $src );
+		$this->assertStringEndsWith( '/assets/js/copy.js', $src );
 		$this->assertSame( [], $deps );
 		$this->assertMatchesRegularExpression( '/^\d+$/', (string) $ver );
 	}
 
 	public function test_the_file_imports_nothing_and_the_buttons_use_it(): void {
-		$module = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/clipboard.js' );
+		$module = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/copy.js' );
 
 		$this->assertDoesNotMatchRegularExpression( '/^\s*import\s/m', $module );
 		$this->assertStringContainsString( 'export function copyText', $module );
 		$this->assertStringContainsString(
-			"import { copyText } from '../../clipboard';",
+			"import { copyText } from '../../copy';",
 			(string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/fields/actions/copy-button.js' )
 		);
 	}

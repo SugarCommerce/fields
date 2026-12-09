@@ -5,7 +5,7 @@
 
 import { afterEach, expect, test, vi } from 'vitest';
 
-import { copyOnClick, copyText, selectText } from '../../assets/js/clipboard';
+import { copyOnClick, copyText, selectText } from '../../assets/js/copy';
 
 afterEach( () => {
 	vi.unstubAllGlobals();

@@ -2,7 +2,7 @@
  * Copying a field's value, with a button beside it.
  */
 
-import { copyText } from '../../clipboard';
+import { copyText } from '../../copy';
 import { t } from '../../lib/config';
 import { announce, bound, mine } from '../../lib/dom';
 

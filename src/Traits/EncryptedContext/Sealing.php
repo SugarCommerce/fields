@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Traits\EncryptedContext;
 
 use RuntimeException;
-use SugarCommerce\Security\Encryption\Cipher;
+use SugarCommerce\Encryption\Cipher;
 
 /**
  * Sealing and opening a value for a purpose, and recognising what an older key sealed.

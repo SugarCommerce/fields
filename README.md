@@ -490,11 +490,11 @@ search is.
 
 `'encrypted' => true` on any field -- a string, a number, a group, a repeater --
 stores it encrypted, in an option or in post, term or user meta. The value is
-written as `fkenc:v3:` and the payload of `sugarcommerce/security`'s
-`Encryption\Cipher` (AES-256-GCM, so a value altered in the database does not
+written as `fkenc:v3:` and the payload of `sugarcommerce/encryption`'s
+`Cipher` (AES-256-GCM, so a value altered in the database does not
 decrypt) under a key derived from the site's -- `WP_ENCRYPTION_KEY`, or one
 made from the salts in `wp-config.php` -- for a **purpose**. Encryption is the
-security package's: this one keeps only the `fkenc:` markers. A value that will
+encryption package's: this one keeps only the `fkenc:` markers. A value that will
 not decrypt reads as empty and is never deleted by a blank save, and a field
 marked encrypted where encryption is not possible refuses to save rather than
 store plaintext. A value typed with the marker in front (`fkenc:…`) is refused
@@ -1155,7 +1155,7 @@ and a save keeps at least `min` on. `head` is markup drawn over the list,
 
 ## The clipboard, for any script
 
-`assets/js/clipboard.js` is a script module with no dependencies:
+`assets/js/copy.js` is a script module with no dependencies:
 `copyText( text )` -- a promise of whether it was copied, by the clipboard
 API on a secure page and the older way on any other -- and `selectText(
 element )`, for copying by hand where neither would. The `clipboard` field's
@@ -1197,7 +1197,7 @@ copyOnClick( document, {
 
 A webpack-built script of another SugarCommerce package that requires this
 one imports the same file from its sibling at build time
-(`../../../fields/assets/js/clipboard.js`), as the tables' copy cells and
+(`../../../fields/assets/js/copy.js`), as the tables' copy cells and
 the panels' copy button do.
 
 `Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy

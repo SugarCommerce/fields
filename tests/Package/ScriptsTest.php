@@ -104,7 +104,7 @@ final class ScriptsTest extends TestCase {
 			// written: script modules with no dependencies, nothing to build
 			// (Clipboard, Dialog).
 			if ( 'php' === $file->getExtension() ) {
-				$this->assertStringNotContainsString( "'js/", str_replace( [ "'js/clipboard.js'", "'js/dialog.js'" ], '', (string) file_get_contents( $file->getPathname() ) ), $file->getFilename() );
+				$this->assertStringNotContainsString( "'js/", str_replace( [ "'js/copy.js'", "'js/dialog.js'" ], '', (string) file_get_contents( $file->getPathname() ) ), $file->getFilename() );
 			}
 		}
 	}
@@ -125,5 +125,26 @@ final class ScriptsTest extends TestCase {
 		}
 
 		$this->assertSame( [ 'lib/wp-color-picker.js' ], $touching );
+	}
+
+	/**
+	 * No script is named like one of WordPress's own libraries.
+	 *
+	 * Plugin Check (`library_core_files`) refuses a plugin that ships a file
+	 * named like core's -- clipboard.js, jquery.js -- as a copy of it, so a
+	 * plugin bundling this package would be refused for the name alone.
+	 */
+	public function test_no_script_is_named_like_a_core_library(): void {
+		$core  = [ 'backbone.js', 'clipboard.js', 'hoverintent.js', 'imagesloaded.js', 'jquery.js', 'lodash.js', 'masonry.js', 'moment.js', 'plupload.js', 'react.js', 'react-dom.js', 'underscore.js' ];
+		$named = [];
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/assets', \FilesystemIterator::SKIP_DOTS ) );
+
+		foreach ( $files as $file ) {
+			if ( in_array( strtolower( $file->getFilename() ), $core, true ) ) {
+				$named[] = $file->getFilename();
+			}
+		}
+
+		$this->assertSame( [], $named );
 	}
 }

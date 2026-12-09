@@ -15,7 +15,7 @@ use SugarCommerce\Fields\Context\EncryptedContext;
 use SugarCommerce\Fields\Context\OptionContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Registry;
-use SugarCommerce\Security\Encryption\Cipher;
+use SugarCommerce\Encryption\Cipher;
 
 /**
  * Encryption moved to sugarcommerce/security, and every `fkenc:` value

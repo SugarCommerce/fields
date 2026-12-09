@@ -16,7 +16,7 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
 
 /**
  * Putting text on the clipboard, as a script module with no dependencies
- * (assets/js/clipboard.js): `copyText( text )`, a promise of whether it was
+ * (assets/js/copy.js): `copyText( text )`, a promise of whether it was
  * copied, by the clipboard API or the older way where the page is not
  * secure; and `selectText( element )`, for copying by hand where neither
  * would. The field kit's copy buttons are built from it; any other script
@@ -52,10 +52,10 @@ final class Clipboard {
 	 */
 	public static function register(): string {
 		$id  = self::id();
-		$url = PackageAssets::url( __FILE__, 'js/clipboard.js' );
+		$url = PackageAssets::url( __FILE__, 'js/copy.js' );
 
 		if ( null !== $url && function_exists( 'wp_register_script_module' ) ) {
-			$path = PackageAssets::path( __FILE__, 'js/clipboard.js' );
+			$path = PackageAssets::path( __FILE__, 'js/copy.js' );
 
 			wp_register_script_module( $id, $url, [], null !== $path && is_file( $path ) ? (string) filemtime( $path ) : false );
 		}
