@@ -2,13 +2,20 @@
  * The dialog module: a question answered yes, no and with Escape; a box's
  * answer; the focus where nothing is lost and back where it was; and a
  * form that asks before it is sent, and is then sent with its button; a
- * page's buttons, drawn later too, that ask on a click; and the questions
- * alone, as a build takes them, linking no stylesheet.
+ * page's buttons, drawn later too, that ask on a click; something said
+ * with only an OK; and the questions alone, as a build takes them, linking
+ * no stylesheet.
  */
 
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { ask, askBefore, askFor, askOnClick } from '../../assets/js/dialog';
+import {
+	ask,
+	askBefore,
+	askFor,
+	askOnClick,
+	tell,
+} from '../../assets/js/dialog';
 
 /**
  * The dialog on show.
@@ -257,6 +264,45 @@ describe( 'onAccept', () => {
 			'http://localhost:3000/refund?id=5&confirmed=1',
 		] );
 		stop();
+	} );
+} );
+
+describe( 'tell', () => {
+	test( 'one button, OK or Escape closes it; the focus goes back', async () => {
+		document.body.innerHTML = '<button id="from">Save</button>';
+		document.getElementById( 'from' ).focus();
+
+		const first = tell( {
+			title: 'It could not be saved.',
+			text: 'Try again.',
+			danger: true,
+		} );
+
+		expect( open().getAttribute( 'role' ) ).toBe( 'alertdialog' );
+		expect(
+			open().querySelector( '.sugarcommerce-dialog__cancel' )
+		).toBeNull();
+		expect(
+			open().querySelector( '.sugarcommerce-dialog__accept' ).classList
+		).toContain( 'button-primary' );
+		expect( document.activeElement.textContent ).toBe( 'OK' );
+
+		open().querySelector( '.sugarcommerce-dialog__accept' ).click();
+		expect( await first ).toBeUndefined();
+		expect( open() ).toBeNull();
+		expect( document.activeElement.id ).toBe( 'from' );
+
+		const second = tell( { title: 'Gone.', accept: 'Close' } );
+
+		expect( document.activeElement.textContent ).toBe( 'Close' );
+		open().dispatchEvent(
+			new window.KeyboardEvent( 'keydown', {
+				key: 'Escape',
+				bubbles: true,
+			} )
+		);
+		expect( await second ).toBeUndefined();
+		expect( open() ).toBeNull();
 	} );
 } );
 

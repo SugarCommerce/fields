@@ -1183,8 +1183,8 @@ of the package registers its own.
 ## Asking before something happens
 
 `assets/js/dialog.js` is a script module with no dependencies, for any
-script -- admin or storefront -- that would call the browser's `confirm()`
-or `prompt()`: those stop the page, cannot be worded or styled by the
+script -- admin or storefront -- that would call the browser's `confirm()`,
+`prompt()` or `alert()`: those stop the page, cannot be worded or styled by the
 site, and some browsers offer to stop showing them, after which every
 question is answered no. It asks in a native modal `<dialog>` instead:
 the page behind cannot be reached, Escape answers no, the focus starts on
@@ -1203,7 +1203,7 @@ wp_register_script_module( 'my-plugin-devices', plugins_url( 'devices.js', __FIL
 
 ```js
 // devices.js
-import { ask, askFor, askBefore } from 'sugarcommerce-dialog';
+import { ask, askFor, askBefore, askOnClick, tell } from 'sugarcommerce-dialog';
 
 // Yes or no.
 if ( await ask( { title: 'Delete this file?', text: 'It cannot be undone.', accept: 'Delete', danger: true } ) ) {
@@ -1217,6 +1217,9 @@ const name = await askFor( { title: 'Rename the folder', label: 'Name', value: '
 document.querySelectorAll( 'form.myshop-revoke' ).forEach( ( form ) =>
 	askBefore( form, { title: 'Disconnect this device?', accept: 'Disconnect', danger: true } )
 );
+
+// Something said, with only an OK: what went wrong.
+await tell( { title: 'The file could not be deleted.', text: response.message } );
 
 // Every button a selector matches, drawn now or later: a list's row actions.
 askOnClick( document, '.myshop-delete', ( button ) => ( {
@@ -1237,7 +1240,9 @@ the click before the page's own, which hear it only after yes. A question
 with `onAccept` has it called with the element on yes, before the click
 goes on -- a link that carries its answer to the server
 (`link.href += '&confirmed=1'`) adds it there, and a no leaves it as it
-was.
+was. `tell()` takes `title`, `text`, `accept`, `className` and
+`document`: one button, a promise kept once it is closed, by the button or
+Escape.
 `Dialog::id()` is `sugarcommerce-dialog` unprefixed.
 
 A webpack-built script of another SugarCommerce package takes the

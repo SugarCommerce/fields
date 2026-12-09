@@ -15,12 +15,12 @@ namespace SugarCommerce\Fields;
 use SugarCommerce\Plugin\Assets as PackageAssets;
 
 /**
- * Asking in the page rather than with the browser's confirm() and prompt(),
+ * Asking in the page rather than with the browser's confirm(), prompt() and alert(),
  * as a script module with no dependencies (assets/js/dialog.js): `ask()`,
  * a promise of yes or no; `askFor()`, of what was typed or null;
  * `askBefore( element, options )`, a form or a button that asks before it
  * goes; `askOnClick( root, selector, options )`, every one a selector
- * matches. A native modal `<dialog>`, its stylesheet (assets/css/dialog.css)
+ * matches; `tell()`, something said with only an OK, for alert(). A native modal `<dialog>`, its stylesheet (assets/css/dialog.css)
  * linked by the module. Any script module imports it by its id:
  *
  *     Dialog::register();

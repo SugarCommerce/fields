@@ -1,7 +1,7 @@
 /**
  * Asking before something happens, in the page, as a script module: the
- * questions of dialog/ask.js -- `ask()`, `askFor()`, `askBefore()` and
- * `askOnClick()` -- with their stylesheet (assets/css/dialog.css) linked
+ * questions of dialog/ask.js -- `ask()`, `askFor()`, `askBefore()`,
+ * `askOnClick()` and `tell()` -- with their stylesheet (assets/css/dialog.css) linked
  * from beside this file before the first one is asked. No dependencies.
  *
  * Imported by its id (Dialog::id(), `sugarcommerce-dialog` unprefixed):
@@ -18,4 +18,11 @@ import { linkStylesheet } from './dialog/ask.js';
 
 linkStylesheet( new URL( '../css/dialog.css', import.meta.url ).href );
 
-export { WORDS, ask, askFor, askBefore, askOnClick } from './dialog/ask.js';
+export {
+	WORDS,
+	ask,
+	askFor,
+	askBefore,
+	askOnClick,
+	tell,
+} from './dialog/ask.js';

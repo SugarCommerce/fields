@@ -2,11 +2,11 @@
  * Asking before something happens, in the page: a question with yes and
  * no (`ask()`), a question with a box to type in (`askFor()`), a form or a
  * button that asks first (`askBefore()`), and every such button of a page,
- * drawn now or later (`askOnClick()`). For any script -- admin or
- * storefront -- that would otherwise call the browser's confirm() or
- * prompt(): those stop the page, cannot be styled or worded by the site,
- * and some browsers offer to stop showing them, after which every question
- * is answered no.
+ * drawn now or later (`askOnClick()`); and saying something that needs
+ * only an OK (`tell()`). For any script -- admin or storefront -- that
+ * would otherwise call the browser's confirm(), prompt() or alert(): those
+ * stop the page, cannot be styled or worded by the site, and some browsers
+ * offer to stop showing them, after which every question is answered no.
  *
  * The question is a native modal `<dialog>`: the rest of the page cannot
  * be reached while it is open, Escape answers no, the focus starts on the
@@ -94,9 +94,10 @@ function make( doc, tag, attributes, text = '' ) {
  * @param {() => *}            yes     The answer for yes.
  * @param {*}                  no      The answer for no.
  * @param {HTMLElement | null} first   What the focus starts on; the right button when null.
+ * @param {boolean}            [alone] Only the one button: something said, not asked.
  * @return {Promise<*>} The answer.
  */
-function open( options, extra, yes, no, first ) {
+function open( options, extra, yes, no, first, alone = false ) {
 	const doc = options.document || document;
 	const id = 'sugarcommerce-dialog-' + ++count;
 	const back = doc.activeElement;
@@ -156,7 +157,11 @@ function open( options, extra, yes, no, first ) {
 	}
 
 	form.append( ...extra );
-	buttons.append( cancel, accept );
+	if ( alone ) {
+		buttons.append( accept );
+	} else {
+		buttons.append( cancel, accept );
+	}
 	form.append( buttons );
 	dialog.append( form );
 	doc.body.append( dialog );
@@ -222,7 +227,7 @@ function open( options, extra, yes, no, first ) {
 			dialog.setAttribute( 'open', '' );
 		}
 
-		( first || ( options.danger ? cancel : accept ) ).focus();
+		( first || ( options.danger && ! alone ? cancel : accept ) ).focus();
 	} );
 }
 
@@ -241,6 +246,29 @@ function open( options, extra, yes, no, first ) {
  */
 export function ask( options ) {
 	return open( options, [], () => true, false, null );
+}
+
+/**
+ * Say something that needs only an OK -- what went wrong, what is
+ * missing -- in place of the browser's alert(). Escape closes it too.
+ *
+ * @param {Object}   options             What to say.
+ * @param {string}   options.title       What happened.
+ * @param {string}   [options.text]      More, if it needs saying.
+ * @param {string}   [options.accept]    The word for the button ("OK").
+ * @param {string}   [options.className] A class for the dialog, beside its own.
+ * @param {Document} [options.document]  The document to say it in.
+ * @return {Promise<void>} Once it is closed.
+ */
+export function tell( options ) {
+	return open(
+		{ ...options, danger: false },
+		[],
+		() => undefined,
+		undefined,
+		null,
+		true
+	);
 }
 
 /**
