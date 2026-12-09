@@ -1217,6 +1217,13 @@ const name = await askFor( { title: 'Rename the folder', label: 'Name', value: '
 document.querySelectorAll( 'form.myshop-revoke' ).forEach( ( form ) =>
 	askBefore( form, { title: 'Disconnect this device?', accept: 'Disconnect', danger: true } )
 );
+
+// Every button a selector matches, drawn now or later: a list's row actions.
+askOnClick( document, '.myshop-delete', ( button ) => ( {
+	title: button.dataset.question,
+	accept: button.textContent,
+	danger: true,
+} ) );
 ```
 
 `ask()` takes `title`, `text`, `accept`, `cancel` (English, "OK" and
@@ -1224,8 +1231,25 @@ document.querySelectorAll( 'form.myshop-revoke' ).forEach( ( form ) =>
 those and `label`, `value`, `type`, `placeholder`, `required` and
 `multiline`. `askBefore( element, options )` takes the options or a
 function of the element returning them (null not to ask) and returns a
-function that stops it asking. `Dialog::id()` is `sugarcommerce-dialog`
-unprefixed.
+function that stops it asking; `askOnClick( root, selector, options )`
+the same for every match within the root, with one listener that hears
+the click before the page's own, which hear it only after yes.
+`Dialog::id()` is `sugarcommerce-dialog` unprefixed.
+
+A webpack-built script of another SugarCommerce package takes the
+questions alone, from its sibling at build time
+(`../../../fields/assets/js/dialog/ask.js`), and their look with them, into
+the build's own stylesheet:
+
+```js
+import '../../../fields/assets/css/dialog.css';
+import { ask } from '../../../fields/assets/js/dialog/ask.js';
+```
+
+The field kit's own build does the same and depends on `Dialog::style()`,
+the stylesheet registered as a classic style. Its action buttons ask their
+`confirm` this way, with yes in the button's words, and
+`modules.Guard.confirm( element )` is a promise.
 
 ## Preview
 
@@ -1524,7 +1548,8 @@ In a flyouts panel, closing it is the way out inside the page, and the panel
 already asks before it throws changes away; the guard adds the marks and the
 warning on leaving the page, and starts again when the panel saves (it
 listens for `wpflyout:dirty`). Code of your own about to remove a guarded
-form asks its build's `modules.Guard.confirm( element )` first, and a
+form awaits its build's `modules.Guard.confirm( element )` first -- a
+promise of whether to go ahead, asked in the page -- and a
 form fires `field-kit:dirty` with `{ dirty, count }` as it changes.
 
 ## Colour

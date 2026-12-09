@@ -34,11 +34,23 @@ final class DialogTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^\d+$/', (string) $ver );
 	}
 
-	public function test_the_file_imports_nothing_and_its_stylesheet_is_there(): void {
-		$module = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/dialog.js' );
+	public function test_the_module_imports_only_its_questions_and_links_its_stylesheet(): void {
+		$root   = dirname( __DIR__, 2 );
+		$module = (string) file_get_contents( $root . '/assets/js/dialog.js' );
 
-		$this->assertDoesNotMatchRegularExpression( '/^\s*import\s/m', $module );
+		// Nothing by id: the one file beside it, which a build takes alone.
+		preg_match_all( "/^(?:import .*|\\}) from '([^']+)';$/m", $module, $from );
+
+		$this->assertSame( [ './dialog/ask.js' ], array_values( array_unique( $from[1] ) ) );
 		$this->assertStringContainsString( "new URL( '../css/dialog.css', import.meta.url )", $module );
-		$this->assertFileExists( dirname( __DIR__, 2 ) . '/assets/css/dialog.css' );
+		$this->assertStringNotContainsString( 'import.meta', (string) file_get_contents( $root . '/assets/js/dialog/ask.js' ) );
+		$this->assertFileExists( $root . '/assets/css/dialog.css' );
+	}
+
+	public function test_a_build_depends_on_its_stylesheet_as_a_classic_style(): void {
+		$GLOBALS['fk_registered']['styles'] = [];
+
+		$this->assertSame( 'sugarcommerce-dialog', Dialog::style() );
+		$this->assertStringEndsWith( '/assets/css/dialog.css', $GLOBALS['fk_registered']['styles']['sugarcommerce-dialog'][0] );
 	}
 }

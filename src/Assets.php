@@ -70,7 +70,9 @@ final class Assets {
 		// The controls the engine draws itself -- a rating, an address, a
 		// dimension -- look the same in wp-admin and on a storefront, so their
 		// rules are one sheet both of the others load first.
-		PackageAssets::register_style( Runtime::handle( 'controls' ), __FILE__, 'css/fields-controls.css' );
+		// The look of the kit's questions -- an action button's, the guard's
+		// -- which the script carries without the module's own link.
+		PackageAssets::register_style( Runtime::handle( 'controls' ), __FILE__, 'css/fields-controls.css', [ Dialog::style() ] );
 		PackageAssets::register_style( $handle, __FILE__, 'css/field-kit.css', [ Runtime::handle( 'controls' ) ] );
 
 		// The storefront's: spacing, focus and the error colour, and the
@@ -299,7 +301,12 @@ final class Assets {
 				'unsavedChanges'   => __( 'Unsaved changes', 'sugarcommerce' ),
 				'changed'          => __( 'Changed', 'sugarcommerce' ),
 				'requiredWord'     => __( '(required)', 'sugarcommerce' ),
-				'leaveChanges'     => __( 'You have changes that have not been saved. Leave anyway?', 'sugarcommerce' ),
+				'leaveTitle'       => __( 'Leave without saving?', 'sugarcommerce' ),
+				'leaveChanges'     => __( 'You have changes that have not been saved. They will be lost.', 'sugarcommerce' ),
+				'leave'            => __( 'Leave', 'sugarcommerce' ),
+				'stay'             => __( 'Stay', 'sugarcommerce' ),
+				'cancel'           => __( 'Cancel', 'sugarcommerce' ),
+				'actionGo'         => __( 'Go ahead', 'sugarcommerce' ),
 				/* translators: 1: characters typed, 2: the most allowed */
 				'countOf'          => __( '%1$d of %2$d characters', 'sugarcommerce' ),
 				/* translators: 1: characters typed, 2: the length to aim for */

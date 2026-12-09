@@ -19,7 +19,8 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
  * as a script module with no dependencies (assets/js/dialog.js): `ask()`,
  * a promise of yes or no; `askFor()`, of what was typed or null;
  * `askBefore( element, options )`, a form or a button that asks before it
- * goes. A native modal `<dialog>`, its stylesheet (assets/css/dialog.css)
+ * goes; `askOnClick( root, selector, options )`, every one a selector
+ * matches. A native modal `<dialog>`, its stylesheet (assets/css/dialog.css)
  * linked by the module. Any script module imports it by its id:
  *
  *     Dialog::register();
@@ -28,6 +29,8 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
  *     // In the module:
  *     import { askBefore } from 'sugarcommerce-dialog';
  *
+ * A classic script built with the questions in it (the field kit's, from
+ * assets/js/dialog/ask.js) links no stylesheet: it depends on style().
  * @since 1.0.0
  */
 final class Dialog {
@@ -61,5 +64,22 @@ final class Dialog {
 		}
 
 		return $id;
+	}
+
+	/**
+	 * Register the stylesheet as a classic style for a classic
+	 * script built with the questions in it to depend on: the module links
+	 * it by itself, a build does not.
+	 *
+	 * @return string Its handle (the module's id).
+	 * @since 1.0.0
+	 */
+	public static function style(): string {
+		$handle = self::id();
+
+		// WordPress keeps the first registration of a handle.
+		PackageAssets::register_style( $handle, __FILE__, 'css/dialog.css' );
+
+		return $handle;
 	}
 }

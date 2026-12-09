@@ -1,12 +1,14 @@
 /**
  * The dialog module: a question answered yes, no and with Escape; a box's
  * answer; the focus where nothing is lost and back where it was; and a
- * form that asks before it is sent, and is then sent with its button.
+ * form that asks before it is sent, and is then sent with its button; a
+ * page's buttons, drawn later too, that ask on a click; and the questions
+ * alone, as a build takes them, linking no stylesheet.
  */
 
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { ask, askBefore, askFor } from '../../assets/js/dialog';
+import { ask, askBefore, askFor, askOnClick } from '../../assets/js/dialog';
 
 /**
  * The dialog on show.
@@ -166,5 +168,76 @@ describe( 'askBefore', () => {
 
 		expect( went ).toBe( true );
 		expect( open() ).toBeNull();
+	} );
+} );
+
+describe( 'askOnClick', () => {
+	test( 'a button drawn later asks; yes lets the click through, once', async () => {
+		const ran = [];
+
+		document.body.innerHTML = '<div id="list"></div>';
+
+		const list = document.getElementById( 'list' );
+
+		// The page's own handler, which must only hear a click after yes.
+		list.addEventListener( 'click', ( event ) => {
+			if ( event.target.closest( '.delete' ) ) {
+				ran.push( event.target.dataset.id );
+			}
+		} );
+
+		const stop = askOnClick( list, '.delete', ( button ) =>
+			button.dataset.ask
+				? { title: button.dataset.ask, accept: 'Delete', danger: true }
+				: null
+		);
+
+		list.innerHTML =
+			'<button class="delete" data-id="1" data-ask="Delete Loops?">Delete</button>' +
+			'<button class="delete" data-id="2">Delete</button>';
+
+		const [ first, second ] = list.querySelectorAll( 'button' );
+
+		first.click();
+		expect( ran ).toEqual( [] );
+		expect( open().querySelector( 'h2' ).textContent ).toBe(
+			'Delete Loops?'
+		);
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( ran ).toEqual( [] );
+
+		first.click();
+		open().querySelector( '.sugarcommerce-dialog__accept' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( ran ).toEqual( [ '1' ] );
+
+		// No question: straight through.
+		second.click();
+		expect( ran ).toEqual( [ '1', '2' ] );
+		expect( open() ).toBeNull();
+
+		stop();
+		first.click();
+		expect( ran ).toEqual( [ '1', '2', '1' ] );
+	} );
+} );
+
+describe( 'the questions alone', () => {
+	test( 'link no stylesheet, unless given one', async () => {
+		vi.resetModules();
+
+		const core = await import( '../../assets/js/dialog/ask.js' );
+		const answer = core.ask( { title: 'Built in?' } );
+
+		expect( document.querySelector( 'link' ) ).toBeNull();
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		expect( await answer ).toBe( false );
+
+		core.linkStylesheet( 'https://a.test/dialog.css' );
+		core.ask( { title: 'Now?' } );
+		expect(
+			document.querySelector( 'link[data-sugarcommerce-dialog]' ).href
+		).toBe( 'https://a.test/dialog.css' );
 	} );
 } );

@@ -1772,6 +1772,16 @@ smoke(
 			this.observe = () => {};
 		};
 
+		// The bar reads what was saved a moment later, with FormData, which
+		// takes only a real form: this one reads as empty.
+		const RealFormData = context.window.FormData;
+
+		context.window.FormData = function ( given ) {
+			return given === form
+				? { forEach() {} }
+				: new RealFormData( given );
+		};
+
 		modules.SettingsBar.init( root );
 		modules.SettingsBar.init( root );
 
@@ -2418,7 +2428,7 @@ smoke(
  */
 smoke(
 	"The pure parts: what a slug becomes, a count's words, the map address",
-	() => {
+	async () => {
 		const check = ( ok, message ) => {
 			if ( ! ok ) {
 				complain( `  ${ message }` );
@@ -2465,7 +2475,7 @@ smoke(
 			'Guard: nothing guarded is dirty'
 		);
 		check(
-			true === modules.Guard.confirm(),
+			true === ( await modules.Guard.confirm() ),
 			'Guard: nothing to confirm asks nothing'
 		);
 

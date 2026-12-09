@@ -9,6 +9,7 @@
  * a click is one.
  */
 
+import { ask } from '../dialog/ask';
 import { config, t } from '../lib/config';
 import { fieldOf } from '../lib/lookups';
 import { asked, mine, ours } from '../lib/dom';
@@ -410,22 +411,27 @@ const Guard = {
 
 	/**
 	 * Ask before throwing away changes inside the page -- for code about
-	 * to remove or replace a guarded form.
+	 * to remove or replace a guarded form. Asked in the page (the dialog
+	 * module), so the answer comes later: a promise.
 	 *
 	 * @param {Element} [el] The form, or what holds it.
-	 * @return {boolean} True to go ahead.
+	 * @return {Promise<boolean>} True to go ahead.
 	 */
 	confirm( el ) {
-		return (
-			! Guard.dirty( el ) ||
-			// eslint-disable-next-line no-alert -- the browser asking is the point.
-			window.confirm(
-				t(
-					'leaveChanges',
-					'You have changes that have not been saved. Leave anyway?'
-				)
-			)
-		);
+		if ( ! Guard.dirty( el ) ) {
+			return Promise.resolve( true );
+		}
+
+		return ask( {
+			title: t( 'leaveTitle', 'Leave without saving?' ),
+			text: t(
+				'leaveChanges',
+				'You have changes that have not been saved. They will be lost.'
+			),
+			accept: t( 'leave', 'Leave' ),
+			cancel: t( 'stay', 'Stay' ),
+			danger: true,
+		} );
 	},
 };
 

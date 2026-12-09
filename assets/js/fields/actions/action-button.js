@@ -4,6 +4,7 @@
  * a payload, names a handler and shows what came back.
  */
 
+import { ask } from '../../dialog/ask';
 import { config, icon, t } from '../../lib/config';
 import { announce, bound, mine, ours, swapIcon } from '../../lib/dom';
 import { request } from '../../lib/request';
@@ -31,22 +32,39 @@ const ActionButton = {
 				'[data-endpoint][data-action]'
 			);
 
-			// Another plugin's copy of the kit runs its own.
-			if ( ! button || button.disabled || ! mine( button ) ) {
+			// Another plugin's copy of the kit runs its own; and a click
+			// heard on two roots -- the page, and a panel set up inside it
+			// -- runs once.
+			if (
+				! button ||
+				button.disabled ||
+				! mine( button ) ||
+				ActionButton.heard.has( event )
+			) {
 				return;
 			}
 
+			ActionButton.heard.add( event );
 			event.preventDefault();
 			ActionButton.run( button );
 		} );
 	},
 
 	/**
-	 * Run one button's action.
+	 * The clicks already run, so a root inside another runs one once.
+	 *
+	 * @type {WeakSet<Event>}
+	 */
+	heard: new WeakSet(),
+
+	/**
+	 * Run one button's action: after its question (`confirm`), if it has
+	 * one, is answered yes.
 	 *
 	 * @param {HTMLButtonElement} button The button.
+	 * @return {Promise<void>} Settles once the action is under way, or was not.
 	 */
-	run( button ) {
+	async run( button ) {
 		// A button that checks what is saved says so, rather than check it,
 		// while its card holds changes that are not saved yet: the answer
 		// would be about the old values with the new ones on the screen.
@@ -65,8 +83,7 @@ const ActionButton = {
 
 		if (
 			button.dataset.confirm &&
-			// eslint-disable-next-line no-alert -- the browser asking is what the button was given.
-			! window.confirm( button.dataset.confirm )
+			! ( await ask( ActionButton.question( button ) ) )
 		) {
 			return;
 		}
@@ -152,6 +169,23 @@ const ActionButton = {
 					spinner.classList.remove( 'is-active' );
 				}
 			} );
+	},
+
+	/**
+	 * A button's question, in the page: its `confirm`, with yes in the
+	 * button's own words -- "Deactivate", not "OK" -- and red for a button
+	 * that takes something away (a licence's Deactivate).
+	 *
+	 * @param {HTMLButtonElement} button The button.
+	 * @return {Object} What to ask (the dialog module's ask()).
+	 */
+	question( button ) {
+		return {
+			title: button.dataset.confirm,
+			accept: button.textContent.trim() || t( 'actionGo', 'Go ahead' ),
+			cancel: t( 'cancel', 'Cancel' ),
+			danger: button.classList.contains( 'field-kit__button--delete' ),
+		};
 	},
 
 	/**
