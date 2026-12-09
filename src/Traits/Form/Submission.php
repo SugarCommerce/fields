@@ -13,8 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Traits\Form;
 
 use SugarCommerce\Fields\Context\ArrayContext;
-use SugarCommerce\Security\FormGuard;
-use SugarCommerce\Security\RateLimit\Limiter;
+use SugarCommerce\Fields\Utils\Runtime;
 
 /**
  * Taking a public form's submission: checked, refused or stored, over a post or REST.
@@ -90,7 +89,9 @@ trait Submission {
 
 		// Somebody who filled in the box nobody can see is told it worked,
 		// and nothing is done: a robot that is refused learns to try again.
-		if ( $this->args['honeypot'] && FormGuard::trapped( self::posted( $input, $this->honeypot_name() ) ) ) {
+		$trap = $this->honeypot();
+
+		if ( null !== $trap && $trap::trapped( self::posted( $input, $this->honeypot_name( $trap ) ) ) ) {
 			$this->result['ok']      = true;
 			$this->result['values']  = [];
 			$this->result['message'] = (string) $this->args['success'];
@@ -101,10 +102,20 @@ trait Submission {
 		// Sent seconds after the page was drawn is a script; a day after, a
 		// replayed page; with no stamp, not a page this site drew. A person
 		// who was simply quick sends it again.
-		$guard = $this->args['honeypot'] ? $this->form_guard() : null;
+		$guard = $this->form_guard();
 
-		if ( null !== $guard && ! $guard->human( self::posted( $input, $this->stamp_name() ) ) ) {
+		if ( null !== $guard && null !== $trap && ! $guard->human( self::posted( $input, $this->stamp_name( $trap ) ) ) ) {
 			$this->result['message'] = __( 'That was sent too soon after the page opened, or from a page left open too long. Please send it again.', 'sugarcommerce' );
+
+			return $this->result;
+		}
+
+		// A plugin's own check -- a captcha it draws through the
+		// `form_markup` filter -- refuses with a message, or lets it by.
+		$refusal = (string) apply_filters( Runtime::hook( 'form_refusal' ), '', $this, $input );
+
+		if ( '' !== $refusal ) {
+			$this->result['message'] = $refusal;
 
 			return $this->result;
 		}
@@ -112,10 +123,12 @@ trait Submission {
 		// Counted only for a send that got this far: an expired page or a
 		// robot's is not a visitor's try. The visitor is their address, as
 		// the limiter resolves it.
-		if ( $this->args['limiter'] instanceof Limiter ) {
+		$limiter = $this->limiter();
+
+		if ( null !== $limiter ) {
 			[ $count, $window ] = array_map( 'intval', array_values( (array) $this->args['limit'] ) + [ 5, 600 ] );
 
-			if ( $this->args['limiter']->for( 'form_' . $this->id, '' )->hit( $count, $window )->denied() ) {
+			if ( $limiter->for( 'form_' . $this->id, '' )->hit( $count, $window )->denied() ) {
 				$this->result['message'] = __( 'That has been sent too many times. Please wait a few minutes and try again.', 'sugarcommerce' );
 
 				return $this->result;

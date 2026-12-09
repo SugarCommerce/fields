@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Icons;
 
 use SugarCommerce\Fields\Utils\Runtime;
-use SugarCommerce\Security\Svg;
+use SugarCommerce\Media\Svg;
 
 /**
  * Every icon set a picker can offer, and the one way to turn a stored icon

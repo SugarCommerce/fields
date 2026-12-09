@@ -27,7 +27,7 @@ use SugarCommerce\Fields\Traits\EncryptedContext\Sealing;
  * the settings library having its own copy of this was the reason it was only
  * ever available there.
  *
- * The encryption is sugarcommerce/security's ({@see Cipher}): AES-256-GCM
+ * The encryption is sugarcommerce/encryption's ({@see Cipher}): AES-256-GCM
  * under a key derived from the site's -- `WP_ENCRYPTION_KEY`, or one made
  * from the salts in wp-config.php -- for a named purpose. This class keeps
  * only its own marker, `fkenc:v3:`, in front of the cipher's payload (base64

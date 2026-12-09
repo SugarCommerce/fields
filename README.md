@@ -621,10 +621,27 @@ nonce would break), `honeypot` (on; sugarcommerce/security's `FormGuard`: a
 robot that fills the hidden box is told it worked and nothing happens, and a
 send within three seconds of the page being drawn, a day after it, or without
 the form's signed stamp is refused with "please send it again" -- the stamp
-needs the site's salts, and without them only the box stands), `limiter` and `limit` (a
-`SugarCommerce\Security\RateLimit\Limiter` to count sends per visitor, and
+needs the site's salts, and without them only the box stands), `limiter` and `limit` (security's
+`RateLimit\Limiter` to count sends per visitor, and
 `[ sends, seconds ]`, five in ten minutes by default: past it a send is
 refused before any field is checked or `on_submit` runs).
+
+The honeypot and the limit come from sugarcommerce/security, which this package
+suggests rather than requires: a plugin that only draws fields in wp-admin
+ships none of its captcha, two-factor or rate-limit code. Require it (and list
+it in Strauss's packages) for a public form, and both are on. A plugin with a
+captcha of its own adds it through two filters, named for this build
+(`Runtime::hook()`, `sugarcommerce_fields_` unprefixed):
+
+```php
+// Drawn above the button: a widget, escaped as you build it.
+add_filter( Runtime::hook( 'form_markup' ), fn ( string $html, Form $form ) => $html . my_captcha_widget(), 10, 2 );
+
+// Checked after the honeypot and before the fields: '' lets it by, a message refuses it.
+add_filter( Runtime::hook( 'form_refusal' ), function ( string $refusal, Form $form, array $input ) {
+	return '' !== $refusal || my_captcha_passed( $input ) ? $refusal : __( 'Please confirm you are not a robot.', 'my-plugin' );
+}, 10, 3 );
+```
 
 The markup is the engine's -- labels, fieldsets and legends, descriptions --
 and the stylesheet is `css/fields-front.css`, not wp-admin's: spacing, a
@@ -1765,7 +1782,7 @@ should change when icons are edited in place. An icon font with no SVGs is a
 set too: give `prefix` (`'fa fa-'`), `names` and the `stylesheet` handle.
 
 Every icon is somebody else's markup printed into an admin screen, so
-sugarcommerce/security's `Svg::sanitize()` parses it as XML (no network, no entities, no DOCTYPE) and
+sugarcommerce/media's `Svg::sanitize()` parses it as XML (no network, no entities, no DOCTYPE) and
 rebuilds it from an allow-list of shapes and presentation attributes: scripts,
 event handlers, `<style>`, `<foreignObject>`, links, images, animation and
 text are dropped, and a `href` or `url()` may only point inside the icon.
@@ -1955,8 +1972,8 @@ differs from what was committed.
   through `wp_kses_post()` (raw code only with `unfiltered_html`), URLs refuse
   `javascript:`, `vbscript:` and `data:`, and an SVG icon is rebuilt from an
   allow-list with no DOCTYPE, entities, scripts or outside references.
-* Public forms: a user-bound nonce, a honeypot and a signed time stamp (security's `FormGuard`), `wp_safe_redirect()`, the
-  admin-only types left out, and a per-visitor limit when given a limiter.
+* Public forms: a user-bound nonce, `wp_safe_redirect()` and the admin-only types left out; with sugarcommerce/security
+  bundled, a honeypot and a signed time stamp (its `FormGuard`) and a per-visitor limit when given a limiter.
 
 ## Layout
 

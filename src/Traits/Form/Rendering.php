@@ -72,27 +72,35 @@ trait Rendering {
 			$hidden .= wp_nonce_field( $this->nonce_action(), $this->nonce_name(), false, false );
 		}
 
-		if ( $this->args['honeypot'] ) {
+		$trap = $this->honeypot();
+
+		if ( null !== $trap ) {
 			$stamp = $this->form_guard()?->stamp();
 
 			if ( null !== $stamp ) {
-				$hidden .= sprintf( '<input type="hidden" name="%s" value="%s" />', esc_attr( $this->stamp_name() ), esc_attr( $stamp ) );
+				$hidden .= sprintf( '<input type="hidden" name="%s" value="%s" />', esc_attr( $this->stamp_name( $trap ) ), esc_attr( $stamp ) );
 			}
 
 			$hidden .= sprintf(
 				'<div class="sugarcommerce-form__trap" aria-hidden="true"><label for="%1$s">%2$s</label><input type="text" id="%1$s" name="%3$s" value="" tabindex="-1" autocomplete="off" /></div>',
 				esc_attr( $this->id . '__trap' ),
 				esc_html__( 'Leave this empty', 'sugarcommerce' ),
-				esc_attr( $this->honeypot_name() )
+				esc_attr( $this->honeypot_name( $trap ) )
 			);
 		}
 
+		// What a plugin adds above the button -- a captcha's widget, which
+		// its `form_refusal` filter then checks. Its own markup, escaped by
+		// it as it is built.
+		$extra = (string) apply_filters( Runtime::hook( 'form_markup' ), '', $this );
+
 		return sprintf(
-			'<form%s>%s%s<div class="sugarcommerce-form__fields">%s</div><div class="sugarcommerce-form__actions"><button type="submit" class="sugarcommerce-form__submit">%s</button></div></form>',
+			'<form%s>%s%s<div class="sugarcommerce-form__fields">%s</div>%s<div class="sugarcommerce-form__actions"><button type="submit" class="sugarcommerce-form__submit">%s</button></div></form>',
 			$attributes->render(),
 			$this->notice( $result, $set ),
 			$hidden,
 			$set->render( $this->object_id(), $refused ? $result['errors'] : [] ),
+			$extra,
 			esc_html( (string) $this->args['submit'] )
 		);
 	}

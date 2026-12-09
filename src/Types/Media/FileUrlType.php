@@ -11,7 +11,7 @@ namespace SugarCommerce\Fields\Types\Media;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
-use SugarCommerce\Security\Svg;
+use SugarCommerce\Media\Svg;
 use SugarCommerce\Fields\Utils\Runtime;
 
 /**

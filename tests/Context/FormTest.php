@@ -18,6 +18,7 @@ use SugarCommerce\Fields\Rest\FormController;
 use SugarCommerce\Fields\Rest\LookupController;
 use SugarCommerce\Fields\Support\Guard;
 use SugarCommerce\Fields\Support\Lookups;
+use SugarCommerce\Fields\Utils\Runtime;
 use SugarCommerce\Fields\Contracts\AdminOnly;
 use PHPUnit\Framework\TestCase;
 use WP_Error;
@@ -226,6 +227,37 @@ final class FormTest extends TestCase {
 		} finally {
 			unset( $GLOBALS['fk_salt'] );
 			Clock::reset();
+		}
+	}
+
+	/**
+	 * A plugin's own check -- a captcha -- is drawn above the button through
+	 * `form_markup` and asked through `form_refusal`: a message refuses the
+	 * send before any field is checked, '' lets it by.
+	 */
+	public function test_a_plugin_adds_its_own_check_through_two_filters(): void {
+		$GLOBALS['fk_filters'] = [];
+
+		try {
+			add_filter( Runtime::hook( 'form_markup' ), fn ( string $html, Form $form ) => $html . '<div class="my-captcha" data-form="' . $form->id() . '"></div>' );
+			add_filter( Runtime::hook( 'form_refusal' ), fn ( string $refusal, Form $form, array $input ) => '' !== $refusal || 'ok' === ( $input['captcha'] ?? '' ) ? $refusal : 'Please confirm you are not a robot.' );
+
+			$called = false;
+			$form   = new Form( 'order', $this->fields(), [ 'on_submit' => function () use ( &$called ) { $called = true; } ] );
+			$html   = $form->render();
+			$good   = [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ];
+
+			$this->assertMatchesRegularExpression( '#<div class="my-captcha" data-form="order"></div><div class="sugarcommerce-form__actions">#', $html );
+
+			$refused = $form->handle( $this->post( $good ) );
+			$this->assertFalse( $refused['ok'] );
+			$this->assertSame( 'Please confirm you are not a robot.', $refused['message'] );
+			$this->assertFalse( $called );
+
+			$this->assertTrue( $form->handle( $this->post( $good, [ 'captcha' => 'ok' ] ) )['ok'] );
+			$this->assertTrue( $called );
+		} finally {
+			$GLOBALS['fk_filters'] = [];
 		}
 	}
 

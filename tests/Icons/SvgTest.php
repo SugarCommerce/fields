@@ -10,13 +10,13 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Tests\Icons;
 
 use SugarCommerce\Fields\Icons\Icons;
-use SugarCommerce\Security\Svg;
+use SugarCommerce\Media\Svg;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An icon is somebody else's markup printed into an admin screen.
  *
- * security's Svg is the cleaner, tested there; these are the icon sets'
+ * media's Svg is the cleaner, tested there; these are the icon sets'
  * own guarantees: a registered folder is printed clean, and what ships is
  * already in the form it is printed in.
  *

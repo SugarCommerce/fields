@@ -19,9 +19,7 @@ use SugarCommerce\Fields\Rest\FormController;
 use SugarCommerce\Fields\Traits\Form\Rendering;
 use SugarCommerce\Fields\Traits\Form\Submission;
 use SugarCommerce\Fields\Utils\Runtime;
-use SugarCommerce\Security\FormGuard;
-use SugarCommerce\Security\RateLimit\Limiter;
-use SugarCommerce\Security\Tokens\Signer;
+use SugarCommerce\Plugin\Build;
 
 /**
  * The same fields, on the front of the site.
@@ -128,10 +126,11 @@ final class Form {
 	 *                                cache serves to everybody.
 	 *     @type bool     $honeypot   A box only a robot fills, and a signed
 	 *                                stamp of when the form was drawn:
-	 *                                sugarcommerce/security's FormGuard.
-	 *                                On.
+	 *                                sugarcommerce/security's FormGuard,
+	 *                                when the plugin bundles it. On.
 	 *     @type string   $capability What sending it needs; empty for anyone.
-	 *     @type Limiter  $limiter    Counts sends per visitor: past `limit`,
+	 *     @type object   $limiter    sugarcommerce/security's Limiter, to
+	 *                                count sends per visitor: past `limit`,
 	 *                                a send is refused before any field is
 	 *                                checked or on_submit runs. None: no
 	 *                                count.
@@ -355,36 +354,89 @@ final class Form {
 	/**
 	 * The honeypot's input name: one a person's browser will not fill.
 	 *
+	 * @param class-string $guard FormGuard, as this build names it.
+	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function honeypot_name(): string {
-		return '_' . $this->id . '_' . FormGuard::TRAP;
+	private function honeypot_name( string $guard ): string {
+		return '_' . $this->id . '_' . $guard::TRAP;
 	}
 
 	/**
 	 * The stamp's input name.
 	 *
+	 * @param class-string $guard FormGuard, as this build names it.
+	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function stamp_name(): string {
-		return '_' . $this->id . FormGuard::STAMP;
+	private function stamp_name( string $guard ): string {
+		return '_' . $this->id . $guard::STAMP;
+	}
+
+	/**
+	 * A class of sugarcommerce/security's, as this build names it, or null
+	 * when the plugin does not bundle security -- a form is then sent
+	 * without the trap, the stamp or the limit.
+	 *
+	 * Asked through Build::sibling() rather than imported, so a plugin that
+	 * only draws fields in wp-admin ships none of security's code.
+	 *
+	 * @param string $relative The class after `SugarCommerce\Security\`.
+	 *
+	 * @return class-string|null
+	 * @since 1.0.0
+	 */
+	private static function security( string $relative ): ?string {
+		$class = Build::sibling( __NAMESPACE__, 2, 'Security\\' . $relative );
+
+		return class_exists( $class ) ? $class : null;
+	}
+
+	/**
+	 * FormGuard, when the honeypot is on and security is bundled.
+	 *
+	 * @return class-string|null
+	 * @since 1.0.0
+	 */
+	private function honeypot(): ?string {
+		return $this->args['honeypot'] ? self::security( 'FormGuard' ) : null;
 	}
 
 	/**
 	 * The guard for this form's stamp, or null on a site with no usable
-	 * salt to sign with -- where the trap still stands.
+	 * salt to sign with -- where the trap still stands -- or without
+	 * security.
 	 *
-	 * @return FormGuard|null
+	 * @return object|null A FormGuard.
 	 * @since 1.0.0
 	 */
-	private function form_guard(): ?FormGuard {
+	private function form_guard(): ?object {
+		$guard  = $this->honeypot();
+		$signer = self::security( 'Tokens\\Signer' );
+
+		if ( null === $guard || null === $signer ) {
+			return null;
+		}
+
 		try {
-			return new FormGuard( Signer::site( 'forms' ), $this->id );
+			return new $guard( $signer::site( 'forms' ), $this->id );
 		} catch ( \RuntimeException ) {
 			return null;
 		}
+	}
+
+	/**
+	 * The limiter given, when it is security's.
+	 *
+	 * @return object|null A Limiter.
+	 * @since 1.0.0
+	 */
+	private function limiter(): ?object {
+		$limiter = self::security( 'RateLimit\\Limiter' );
+
+		return null !== $limiter && $this->args['limiter'] instanceof $limiter ? $this->args['limiter'] : null;
 	}
 
 	/**
