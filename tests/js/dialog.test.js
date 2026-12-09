@@ -13,6 +13,7 @@ import {
 	ask,
 	askBefore,
 	askFor,
+	askForm,
 	askOnClick,
 	tell,
 } from '../../assets/js/dialog';
@@ -122,6 +123,114 @@ describe( 'askFor', () => {
 		expect( open().querySelector( 'textarea' ) ).not.toBeNull();
 		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
 		expect( await none ).toBeNull();
+	} );
+} );
+
+describe( 'askForm', () => {
+	test( 'every box by its name, a required one holding it back, or null', async () => {
+		const asked = askForm( {
+			title: 'Approve the request',
+			accept: 'Approve',
+			fields: [
+				{
+					name: 'expires',
+					label: 'Expires',
+					type: 'date',
+					description: 'Leave empty for never.',
+				},
+				{
+					name: 'number',
+					label: 'Certificate number',
+					value: 'EX-1',
+					required: true,
+				},
+				{
+					name: 'kind',
+					label: 'Kind',
+					value: 'b',
+					options: [
+						{ value: 'a', label: 'A' },
+						{ value: 'b', label: 'B' },
+					],
+				},
+				{ name: 'note', label: 'Note', multiline: true },
+			],
+		} );
+		const dialog = open();
+		const date = dialog.querySelector( 'input[name="expires"]' );
+		const number = dialog.querySelector( 'input[name="number"]' );
+
+		expect( dialog.getAttribute( 'role' ) ).toBe( 'dialog' );
+		expect( date.type ).toBe( 'date' );
+		expect( document.activeElement ).toBe( date );
+		expect(
+			document.getElementById( date.getAttribute( 'aria-describedby' ) )
+				.textContent
+		).toBe( 'Leave empty for never.' );
+		expect(
+			dialog.querySelector( `label[for="${ number.id }"]` ).textContent
+		).toBe( 'Certificate number' );
+		expect( dialog.querySelector( 'select[name="kind"]' ).value ).toBe(
+			'b'
+		);
+		expect(
+			dialog.querySelector( 'textarea[name="note"]' )
+		).not.toBeNull();
+
+		const form = dialog.querySelector( 'form' );
+		const submit = () =>
+			form.dispatchEvent(
+				new window.Event( 'submit', { cancelable: true } )
+			);
+
+		// Emptied, the required box keeps the dialog open.
+		number.value = '';
+		submit();
+		expect( open() ).not.toBeNull();
+
+		number.value = 'EX-2';
+		date.value = '2027-01-31';
+		submit();
+		expect( await asked ).toEqual( {
+			expires: '2027-01-31',
+			number: 'EX-2',
+			kind: 'b',
+			note: '',
+		} );
+
+		const none = askForm( {
+			title: 'Why?',
+			fields: [ { name: 'why', label: 'Why' } ],
+		} );
+
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		expect( await none ).toBeNull();
+	} );
+
+	test( 'askOnClick asks for the fields and hands what was typed to onAccept', async () => {
+		document.body.innerHTML = '<a class="reject" href="#x">Reject</a>';
+
+		const link = document.querySelector( 'a' );
+		const typed = [];
+
+		link.addEventListener( 'click', ( event ) => event.preventDefault() );
+		askOnClick( document, '.reject', () => ( {
+			title: 'Reject it?',
+			fields: [ { name: 'note', label: 'Why', required: true } ],
+			onAccept: ( element, values ) => typed.push( values ),
+		} ) );
+
+		link.click();
+		open().querySelector( 'input[name="note"]' ).value =
+			'Expired certificate';
+		open()
+			.querySelector( 'form' )
+			.dispatchEvent(
+				new window.Event( 'submit', { cancelable: true } )
+			);
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+
+		expect( typed ).toEqual( [ { note: 'Expired certificate' } ] );
 	} );
 } );
 

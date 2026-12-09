@@ -52,6 +52,22 @@
 	font-weight: 500;
 }
 
+:where(.sugarcommerce-dialog__field) {
+	display: grid;
+	gap: 6px;
+}
+
+:where(.sugarcommerce-dialog__field) :where(.sugarcommerce-dialog__box) {
+	margin: 0;
+}
+
+.sugarcommerce-dialog .sugarcommerce-dialog__help {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	opacity: 0.75;
+}
+
 :where(.sugarcommerce-dialog__box) {
 	box-sizing: border-box;
 	width: 100%;

@@ -83,7 +83,7 @@ Relational — one search endpoint behind all of them
 : `post` `page` `user` `taxonomy` `ajax` `tags`
 
 Media
-: `image` `file` `file_url` `files` `attachments` `gallery` `embed` (also `video`)
+: `image` `file` `file_url` `files` `attachments` `gallery` `embed` (also `video`) `upload`
 
 Compound
 : `group` `repeater` `flexible` `list` `key_value` `sortable` `amount_type` `money`
@@ -634,6 +634,29 @@ custom properties on the form:
 
 ```css
 .sugarcommerce-form { --fk-accent: #0a7d5a; --fk-error: #b00020; --fk-radius: 0; }
+```
+
+A file goes on a public form as an `upload`: the browser's own file box,
+for somebody with no media library -- a certificate, a receipt. Nothing is
+stored. `on_submit` is handed the file PHP received -- `name`, `tmp_name`,
+`size`, and `type` and `ext` as its bytes say -- to move somewhere of its
+own (a protected folder, say) before the request ends. A file whose bytes
+are not one of the `accept` extensions is refused whatever it is called,
+as is one heavier than `max_size` (bytes; the server's limit when not
+given) or one the request did not carry (`is_uploaded_file()`; the
+`upload_trusted` filter, named by `Runtime::hook()`, answers for a file a
+test or an import hands over itself). The form posts as
+`multipart/form-data` and is never sent over REST, `rest` or not; leave
+`context` off a form with one.
+
+```php
+'certificate' => [
+	'type'     => 'upload',
+	'label'    => __( 'Certificate', 'my-plugin' ),
+	'required' => true,
+	'accept'   => [ 'pdf', 'jpg', 'png' ],
+	'max_size' => 5 * MB_IN_BYTES,
+],
 ```
 
 `tests/browser/front-form.js` drives the SugarCommerce Playground's demo
@@ -1203,7 +1226,7 @@ wp_register_script_module( 'my-plugin-devices', plugins_url( 'devices.js', __FIL
 
 ```js
 // devices.js
-import { ask, askFor, askBefore, askOnClick, tell } from 'sugarcommerce-dialog';
+import { ask, askFor, askForm, askBefore, askOnClick, tell } from 'sugarcommerce-dialog';
 
 // Yes or no.
 if ( await ask( { title: 'Delete this file?', text: 'It cannot be undone.', accept: 'Delete', danger: true } ) ) {
@@ -1227,6 +1250,24 @@ askOnClick( document, '.myshop-delete', ( button ) => ( {
 	accept: button.textContent,
 	danger: true,
 } ) );
+```
+
+Several things at once -- a date and a number, a reason -- are `askForm()`:
+each of `fields` is a box as `askFor()` draws one (`name`, `label`, `value`,
+`type`, `placeholder`, `required`, `multiline`, `min`, `description`, and
+`options`, `[ { value, label } ]`, for a select), and the answer is every
+value by its name, or null for no. A question `askOnClick()` asks with
+`fields` asks for them, and its `onAccept` is handed what was typed:
+
+```js
+const values = await askForm( {
+	title: 'Approve the request',
+	accept: 'Approve',
+	fields: [
+		{ name: 'expires', label: 'Expires', type: 'date' },
+		{ name: 'number', label: 'Certificate number', required: true },
+	],
+} ); // { expires: '2027-01-31', number: 'EX-2' }, or null
 ```
 
 `ask()` takes `title`, `text`, `accept`, `cancel` (English, "OK" and

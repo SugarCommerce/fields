@@ -76,6 +76,7 @@ final class Registry {
 		// Media.
 		'image'           => Types\Media\ImageType::class,
 		'file'            => Types\Media\FileType::class,
+		'upload'          => Types\Media\UploadType::class,
 		'file_url'        => Types\Media\FileUrlType::class,
 		'embed'           => Types\Media\EmbedType::class,
 		'gallery'         => Types\Media\GalleryType::class,

@@ -44,14 +44,26 @@ trait Submission {
 	 * @param array<string, mixed>|null $input The submission, still slashed:
 	 *                                         `$_POST` when null. The fields'
 	 *                                         values are under the form's id.
+	 * @param array<string, mixed>|null $files The files sent with it, by
+	 *                                         field, each as `$_FILES` holds
+	 *                                         one: the form's own entry of
+	 *                                         `$_FILES` when null.
 	 *
 	 * @return array{ok: bool, values: array<string, mixed>, errors: array<string, string>, message: string}
 	 * @since 1.0.0
 	 */
-	public function handle( ?array $input = null ): array {
+	public function handle( ?array $input = null, ?array $files = null ): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified below, before anything is used.
 		$input  = $input ?? $_POST;
 		$posted = is_array( $input[ $this->id ] ?? null ) ? $input[ $this->id ] : [];
+		$files  = $files ?? self::received( $this->id );
+
+		// Each upload's file, as its value: slashed, as the rest of the
+		// submission is, since the set unslashes it once (a Windows path
+		// keeps its backslashes).
+		foreach ( $this->uploads() as $key ) {
+			$posted[ $key ] = is_array( $files[ $key ] ?? null ) ? wp_slash( $files[ $key ] ) : null;
+		}
 		$set    = $this->set( $this->context() );
 		$object = $this->object_id();
 
@@ -208,6 +220,47 @@ trait Submission {
 			'errors'  => (object) $result['errors'],
 			'ids'     => (object) $ids,
 		];
+	}
+
+	/**
+	 * The keys of the form's upload fields.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	public function uploads(): array {
+		return array_keys(
+			array_filter(
+				$this->fields,
+				static fn( array $config ): bool => 'upload' === ( $config['type'] ?? '' )
+			)
+		);
+	}
+
+	/**
+	 * The files a request carried for a form, by field: `$_FILES[ $id ]`,
+	 * which PHP keeps as lists of names, types, paths, errors and sizes,
+	 * turned into one entry a file.
+	 *
+	 * @param string $id The form's id.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
+	 */
+	private static function received( string $id ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- handle() checks the nonce; the upload type cleans each part.
+		$sent = isset( $_FILES[ $id ] ) && is_array( $_FILES[ $id ] ) ? $_FILES[ $id ] : [];
+		$by   = [];
+
+		foreach ( [ 'name', 'type', 'tmp_name', 'error', 'size' ] as $part ) {
+			foreach ( (array) ( $sent[ $part ] ?? [] ) as $key => $value ) {
+				if ( is_scalar( $value ) ) {
+					$by[ (string) $key ][ $part ] = $value;
+				}
+			}
+		}
+
+		return $by;
 	}
 
 	/**

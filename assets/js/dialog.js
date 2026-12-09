@@ -1,6 +1,6 @@
 /**
  * Asking before something happens, in the page, as a script module: the
- * questions of dialog/ask.js -- `ask()`, `askFor()`, `askBefore()`,
+ * questions of dialog/ask.js -- `ask()`, `askFor()`, `askForm()`, `askBefore()`,
  * `askOnClick()` and `tell()` -- with their stylesheet (assets/css/dialog.css) linked
  * from beside this file before the first one is asked. No dependencies.
  *
@@ -22,6 +22,7 @@ export {
 	WORDS,
 	ask,
 	askFor,
+	askForm,
 	askBefore,
 	askOnClick,
 	tell,

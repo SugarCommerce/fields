@@ -1,6 +1,7 @@
 /**
  * Asking before something happens, in the page: a question with yes and
- * no (`ask()`), a question with a box to type in (`askFor()`), a form or a
+ * no (`ask()`), a question with a box to type in (`askFor()`) or several
+ * (`askForm()`), a form or a
  * button that asks first (`askBefore()`), and every such button of a page,
  * drawn now or later (`askOnClick()`); and saying something that needs
  * only an OK (`tell()`). For any script -- admin or storefront -- that
@@ -272,6 +273,86 @@ export function tell( options ) {
 }
 
 /**
+ * A labelled box for a dialog: the label and its input, select or
+ * textarea.
+ *
+ * @param {Document} doc   The document.
+ * @param {Object}   field The box (see askFor() and askForm()).
+ * @param {string}   id    Its id.
+ * @return {{ parts: HTMLElement[], box: HTMLElement }} What to add, and the box.
+ */
+function boxFor( doc, field, id ) {
+	const label = make(
+		doc,
+		'label',
+		{ class: 'sugarcommerce-dialog__label', for: id },
+		field.label || ''
+	);
+	const options = Array.isArray( field.options ) ? field.options : null;
+	let tag = 'input';
+
+	if ( options ) {
+		tag = 'select';
+	} else if ( field.multiline ) {
+		tag = 'textarea';
+	}
+
+	const box = make( doc, tag, {
+		class: 'sugarcommerce-dialog__box',
+		id,
+	} );
+
+	if ( field.name ) {
+		box.setAttribute( 'name', field.name );
+	}
+
+	if ( options ) {
+		options.forEach( ( option ) => {
+			const choice = make(
+				doc,
+				'option',
+				{ value: String( option.value ?? '' ) },
+				String( option.label ?? option.value ?? '' )
+			);
+
+			box.append( choice );
+		} );
+	} else if ( ! field.multiline ) {
+		box.type = field.type || 'text';
+	}
+
+	if ( field.placeholder && ! options ) {
+		box.placeholder = field.placeholder;
+	}
+
+	if ( field.min && ! options ) {
+		box.setAttribute( 'min', String( field.min ) );
+	}
+
+	box.required = Boolean( field.required );
+	box.value =
+		undefined === field.value || null === field.value
+			? ''
+			: String( field.value );
+
+	const parts = [ label, box ];
+
+	if ( field.description ) {
+		const help = make(
+			doc,
+			'p',
+			{ class: 'sugarcommerce-dialog__help', id: id + '-help' },
+			field.description
+		);
+
+		box.setAttribute( 'aria-describedby', id + '-help' );
+		parts.push( help );
+	}
+
+	return { parts, box };
+}
+
+/**
  * Ask for something typed: a name, a reason, an address.
  *
  * @param {Object}  options               What to ask, as ask(), and the box.
@@ -285,30 +366,66 @@ export function tell( options ) {
  */
 export function askFor( options ) {
 	const doc = options.document || document;
-	const id = 'sugarcommerce-dialog-box-' + ( count + 1 );
-	const label = make(
+	const { parts, box } = boxFor(
 		doc,
-		'label',
-		{ class: 'sugarcommerce-dialog__label', for: id },
-		options.label || ''
+		{ ...options, description: undefined },
+		'sugarcommerce-dialog-box-' + ( count + 1 )
 	);
-	const box = make( doc, options.multiline ? 'textarea' : 'input', {
-		class: 'sugarcommerce-dialog__box',
-		id,
+
+	return open( options, parts, () => box.value, null, box );
+}
+
+/**
+ * Ask for several things at once: a date and a number, a reason and a
+ * note. Each box is as askFor()'s, named, and a select for one with
+ * `options`; the answer is every box's value by its name.
+ *
+ * @param {Object}   options        What to ask, as ask(), and the boxes.
+ * @param {Object[]} options.fields The boxes, in order: `name`, `label`, and any of
+ *                                  `value`, `type` (`text`, `date`, `number`, `email`…),
+ *                                  `placeholder`, `required`, `multiline`, `min`,
+ *                                  `description` and `options` (`[ { value, label } ]`).
+ * @return {Promise<Object<string, string>|null>} The values by name, or null for no.
+ */
+export function askForm( options ) {
+	const doc = options.document || document;
+	const base = 'sugarcommerce-dialog-form-' + ( count + 1 ) + '-';
+	const boxes = [];
+	const parts = [];
+
+	( options.fields || [] ).forEach( ( field, index ) => {
+		const made = boxFor( doc, field, base + index );
+
+		boxes.push( [ String( field.name || index ), made.box ] );
+		parts.push(
+			make( doc, 'div', { class: 'sugarcommerce-dialog__field' } )
+		);
+		parts[ parts.length - 1 ].append( ...made.parts );
 	} );
 
-	if ( ! options.multiline ) {
-		box.type = options.type || 'text';
-	}
+	return open(
+		options,
+		parts,
+		() =>
+			Object.fromEntries(
+				boxes.map( ( [ name, box ] ) => [ name, box.value ] )
+			),
+		null,
+		boxes.length ? boxes[ 0 ][ 1 ] : null
+	);
+}
 
-	if ( options.placeholder ) {
-		box.placeholder = options.placeholder;
-	}
-
-	box.required = Boolean( options.required );
-	box.value = options.value || '';
-
-	return open( options, [ label, box ], () => box.value, null, box );
+/**
+ * The question's answer: askForm()'s values for one with `fields`, ask()'s
+ * yes or no for any other. Null or false is no.
+ *
+ * @param {Object} asking What to ask.
+ * @return {Promise<Object|boolean|null>} The answer.
+ */
+function answerTo( asking ) {
+	return Array.isArray( asking.fields ) && asking.fields.length
+		? askForm( asking )
+		: ask( asking );
 }
 
 /**
@@ -366,9 +483,11 @@ export function askBefore( element, options ) {
  * Make every button or link a selector matches within a root ask before it
  * goes -- those drawn after this was called too: one listener, as
  * askBefore() makes for one element. A list's row actions, drawn again
- * each time the list reloads, ask this way. A question with `onAccept`
- * has it called with the element on yes, before the click goes on: a link
- * that carries its answer to the server adds it to its address there.
+ * each time the list reloads, ask this way. A question with `fields` asks
+ * for them (askForm()). A question with `onAccept` has it called with the
+ * element on yes -- and what was typed, for one with `fields` -- before the
+ * click goes on: a link that carries its answer to the server adds it to
+ * its address there.
  *
  * @param {Document|Element}                  root     Where to listen.
  * @param {string}                            selector What asks.
@@ -404,14 +523,17 @@ export function askOnClick( root, selector, options ) {
 		event.preventDefault();
 		event.stopImmediatePropagation();
 
-		if ( ! ( await ask( asking ) ) ) {
+		const given = await answerTo( asking );
+
+		if ( ! given ) {
 			return;
 		}
 
 		// What yes does to the element before it goes: a link that
-		// carries its answer to the server (`confirmed=1`).
+		// carries its answer to the server (`confirmed=1`), and what was
+		// typed into a question with `fields` (askForm()'s values).
 		if ( 'function' === typeof asking.onAccept ) {
-			asking.onAccept( element );
+			asking.onAccept( element, true === given ? null : given );
 		}
 
 		asked.add( element );
