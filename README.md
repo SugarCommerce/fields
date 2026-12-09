@@ -1233,7 +1233,11 @@ those and `label`, `value`, `type`, `placeholder`, `required` and
 function of the element returning them (null not to ask) and returns a
 function that stops it asking; `askOnClick( root, selector, options )`
 the same for every match within the root, with one listener that hears
-the click before the page's own, which hear it only after yes.
+the click before the page's own, which hear it only after yes. A question
+with `onAccept` has it called with the element on yes, before the click
+goes on -- a link that carries its answer to the server
+(`link.href += '&confirmed=1'`) adds it there, and a no leaves it as it
+was.
 `Dialog::id()` is `sugarcommerce-dialog` unprefixed.
 
 A webpack-built script of another SugarCommerce package takes the

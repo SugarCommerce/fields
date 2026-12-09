@@ -338,7 +338,9 @@ export function askBefore( element, options ) {
  * Make every button or link a selector matches within a root ask before it
  * goes -- those drawn after this was called too: one listener, as
  * askBefore() makes for one element. A list's row actions, drawn again
- * each time the list reloads, ask this way.
+ * each time the list reloads, ask this way. A question with `onAccept`
+ * has it called with the element on yes, before the click goes on: a link
+ * that carries its answer to the server adds it to its address there.
  *
  * @param {Document|Element}                  root     Where to listen.
  * @param {string}                            selector What asks.
@@ -376,6 +378,12 @@ export function askOnClick( root, selector, options ) {
 
 		if ( ! ( await ask( asking ) ) ) {
 			return;
+		}
+
+		// What yes does to the element before it goes: a link that
+		// carries its answer to the server (`confirmed=1`).
+		if ( 'function' === typeof asking.onAccept ) {
+			asking.onAccept( element );
 		}
 
 		asked.add( element );

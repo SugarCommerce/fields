@@ -223,6 +223,43 @@ describe( 'askOnClick', () => {
 	} );
 } );
 
+describe( 'onAccept', () => {
+	test( 'yes changes the link before it goes; no leaves it as it was', async () => {
+		document.body.innerHTML = '<a href="/refund?id=5">Refund</a>';
+
+		const link = document.querySelector( 'a' );
+		const went = [];
+
+		document.addEventListener( 'click', ( event ) => {
+			if ( event.target === link ) {
+				went.push( link.getAttribute( 'href' ) );
+				event.preventDefault();
+			}
+		} );
+
+		const stop = askOnClick( document, 'a', () => ( {
+			title: 'Refund it?',
+			onAccept: ( element ) => {
+				element.href += '&confirmed=1';
+			},
+		} ) );
+
+		link.click();
+		open().querySelector( '.sugarcommerce-dialog__cancel' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( link.getAttribute( 'href' ) ).toBe( '/refund?id=5' );
+		expect( went ).toEqual( [] );
+
+		link.click();
+		open().querySelector( '.sugarcommerce-dialog__accept' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		expect( went ).toEqual( [
+			'http://localhost:3000/refund?id=5&confirmed=1',
+		] );
+		stop();
+	} );
+} );
+
 describe( 'the questions alone', () => {
 	test( 'link no stylesheet, unless given one', async () => {
 		vi.resetModules();
