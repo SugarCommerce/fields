@@ -15,6 +15,7 @@ namespace SugarCommerce\Fields\Traits\PostFields;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Screens\Errors;
+use SugarCommerce\Support\Arr;
 use WP_Post;
 
 /**
@@ -93,7 +94,7 @@ trait Saving {
 	 */
 	private function permitted_set( int $post_id, array $skip = [] ): FieldSet {
 		$allowed = array_filter(
-			array_diff_key( $this->fields, array_flip( $skip ) ),
+			Arr::except( $this->fields, $skip ),
 			fn( $config ) => $this->permitted( (array) $config, $post_id )
 		);
 

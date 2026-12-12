@@ -23,6 +23,7 @@ use SugarCommerce\Fields\Registry as TypeRegistry;
 use SugarCommerce\Fields\Traits\PostFields\Rendering;
 use SugarCommerce\Fields\Traits\PostFields\Saving;
 use SugarCommerce\Fields\Traits\PostFields\Instances;
+use SugarCommerce\Support\Arr;
 
 /**
  * Registers a metabox of custom fields on one or more post types.
@@ -382,7 +383,7 @@ class PostFields {
 			return true;
 		}
 
-		foreach ( array_diff_key( $this->fields, array_flip( $skip ) ) as $config ) {
+		foreach ( Arr::except( $this->fields, $skip ) as $config ) {
 			$type = (string) ( $config['type'] ?? 'text' );
 
 			if ( $this->registry->has( $type ) && $this->registry->get( $type )->stores_value() ) {

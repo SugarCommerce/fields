@@ -16,7 +16,8 @@
     "sugarcommerce/geo": "dev-main",
     "sugarcommerce/media": "dev-main",
     "sugarcommerce/plugin": "dev-main",
-    "sugarcommerce/text": "dev-main"
+    "sugarcommerce/text": "dev-main",
+    "sugarcommerce/support": "dev-main"
   },
   "require-dev": {
     "phpcompatibility/phpcompatibility-wp": "^2.1",
@@ -93,6 +94,13 @@
     {
       "type": "path",
       "url": "../media",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../support",
       "options": {
         "symlink": false
       }
