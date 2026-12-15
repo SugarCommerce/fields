@@ -22,6 +22,16 @@ use SugarCommerce\Fields\Types\AbstractType;
  * the other field's list as it changes, keeping the choice where the new
  * list has it -- or, `creatable`, as typed (assets/js/fields/choices/options-by.js).
  *
+ * `options_from` asks the server for the list instead, each time another
+ * field changes -- a product's own price options: `[ 'field' => key,
+ * 'ability' => 'plugin/list-prices' ]` (a read-only ability, run with the
+ * value as `input[{param}]`) or `[ 'field' => key, 'path' => '/plugin/v1/prices' ]`
+ * (a REST route, asked with the value as `?{param}=`). `param` is the
+ * field's key unless given; `waiting` is what the empty option says while
+ * that field holds nothing. The list is the server's, so a saved choice is
+ * not checked against one here: the route or the caller's own validation
+ * is the allow-list (assets/js/fields/choices/options-from.js).
+ *
  * @since 1.0.0
  */
 class SelectType extends AbstractType {
@@ -66,11 +76,55 @@ class SelectType extends AbstractType {
 			$attributes->set( 'data-options', (string) wp_json_encode( (object) array_map( static fn( $choices ): object => (object) (array) $choices, (array) ( $by['options'] ?? [] ) ) ) );
 		}
 
+		$from = $this->options_from( $field );
+
+		if ( null !== $from ) {
+			$attributes->set( 'data-options-from', (string) wp_json_encode( $from ) );
+		}
+
 		return sprintf(
 			'<select%s>%s</select>',
 			$attributes->render(),
 			$this->render_options( $field )
 		);
+	}
+
+	/**
+	 * What the script needs to ask the server for a list: the field it
+	 * follows, the address, and the name the value goes under.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return array{field: string, url: string, key: string, waiting: string}|null Null without `options_from`, or one missing its field or address.
+	 * @since 1.0.0
+	 */
+	private function options_from( Field $field ): ?array {
+		$from = $field->get( 'options_from' );
+
+		if ( ! is_array( $from ) || '' === (string) ( $from['field'] ?? '' ) ) {
+			return null;
+		}
+
+		$key     = (string) $from['field'];
+		$param   = (string) ( $from['param'] ?? $key );
+		$ability = trim( (string) ( $from['ability'] ?? '' ), '/' );
+		$path    = (string) ( $from['path'] ?? '' );
+
+		if ( '' !== $ability ) {
+			$url   = rest_url( 'wp-abilities/v1/abilities/' . $ability . '/run' );
+			$param = 'input[' . $param . ']';
+		} elseif ( '' !== $path ) {
+			$url = rest_url( ltrim( $path, '/' ) );
+		} else {
+			return null;
+		}
+
+		return [
+			'field'   => $key,
+			'url'     => $url,
+			'key'     => $param,
+			'waiting' => (string) ( $from['waiting'] ?? '' ),
+		];
 	}
 
 	/**
@@ -114,7 +168,38 @@ class SelectType extends AbstractType {
 			$markup .= $this->render_option( (string) $value, (string) $label, $selected );
 		}
 
-		return $markup . $this->render_created_options( $field, $selected );
+		return $markup . $this->render_created_options( $field, $selected ) . $this->render_asked_options( $field, $selected );
+	}
+
+	/**
+	 * An option for a saved choice the server's list will hold.
+	 *
+	 * An `options_from` list is asked for once the page is drawn, and a
+	 * select whose saved value has no option shows -- and posts -- the
+	 * empty one. Drawn as its own value until the list arrives with its
+	 * label, it stays chosen, and is posted as it was if no list comes.
+	 *
+	 * @param Field    $field    The field.
+	 * @param string[] $selected Currently selected values.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function render_asked_options( Field $field, array $selected ): string {
+		if ( null === $this->options_from( $field ) || (bool) $field->get( 'creatable', false ) ) {
+			return '';
+		}
+
+		$known  = array_map( 'strval', array_keys( $field->options() ) );
+		$markup = '';
+
+		foreach ( array_diff( $selected, $known ) as $value ) {
+			if ( '' !== $value ) {
+				$markup .= $this->render_option( $value, $value, $selected );
+			}
+		}
+
+		return $markup;
 	}
 
 	/**
@@ -343,6 +428,11 @@ class SelectType extends AbstractType {
 			return [];
 		}
 
+		// Nor one whose list is the server's: the page never had it.
+		if ( null !== $this->options_from( $field ) ) {
+			return [];
+		}
+
 		$allowed = [];
 
 		foreach ( $field->options() as $value => $label ) {
@@ -425,7 +515,7 @@ class SelectType extends AbstractType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'allow_empty', 'creatable', 'empty_label', 'multiple', 'options_by', 'searchable' ]
+			[ 'allow_empty', 'creatable', 'empty_label', 'multiple', 'options_by', 'options_from', 'searchable' ]
 		);
 	}
 }

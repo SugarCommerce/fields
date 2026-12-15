@@ -16,6 +16,7 @@ use SugarCommerce\Fields\Assets;
 use SugarCommerce\Fields\Context\EncryptedContext;
 use SugarCommerce\Fields\Context\PostMetaContext;
 use SugarCommerce\Fields\Contracts\Context;
+use SugarCommerce\Fields\Conditions;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\MetaRegistrar;
@@ -231,6 +232,13 @@ class PostFields {
 	 * Done once, here, so everything downstream — rendering, saving,
 	 * registration — sees the key the database actually uses.
 	 *
+	 * The fields a field names -- in its `show_when`, and the `field` of
+	 * its `words_by`, `options_by` or `options_from` -- are named by their
+	 * own keys, as they are written in the box, and take the prefix too.
+	 * A name that is not one of the box's own keys is left as written: the
+	 * full meta key, which is how a box written before conditions followed
+	 * the prefix still reads. See relative().
+	 *
 	 * @param array<string, array<string, mixed>> $fields Field configuration.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -243,13 +251,46 @@ class PostFields {
 			return $fields;
 		}
 
+		$own     = array_map( 'strval', array_keys( $fields ) );
+		$resolve = static fn( string $name ): string => in_array( $name, $own, true ) ? $prefix . $name : $name;
+
 		$prefixed = [];
 
 		foreach ( $fields as $key => $config ) {
-			$prefixed[ $prefix . $key ] = $config;
+			$prefixed[ $prefix . $key ] = self::relative( (array) $config, $resolve );
 		}
 
 		return $prefixed;
+	}
+
+	/**
+	 * A field's references to other fields, resolved against the box.
+	 *
+	 * A box's own key wins: with a prefix of `fee_` and fields `mode` and
+	 * `fee_mode` both, a condition on `fee_mode` reads the field written
+	 * `fee_mode` (stored as `fee_fee_mode`), not `mode`.
+	 *
+	 * @param array<string, mixed>     $config  A field's configuration.
+	 * @param callable(string): string $resolve A name as written to its key.
+	 *
+	 * @return array<string, mixed>
+	 * @since 1.0.0
+	 */
+	private static function relative( array $config, callable $resolve ): array {
+		$conditions = Conditions::from( $config['show_when'] ?? $config['depends'] ?? [] );
+
+		if ( ! $conditions->is_empty() ) {
+			$config['show_when'] = $conditions->renamed( $resolve )->to_array();
+			unset( $config['depends'] );
+		}
+
+		foreach ( [ 'words_by', 'options_by', 'options_from' ] as $by ) {
+			if ( is_array( $config[ $by ] ?? null ) && is_string( $config[ $by ]['field'] ?? null ) ) {
+				$config[ $by ]['field'] = $resolve( $config[ $by ]['field'] );
+			}
+		}
+
+		return $config;
 	}
 
 	/**

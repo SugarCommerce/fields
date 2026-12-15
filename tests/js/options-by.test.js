@@ -98,4 +98,25 @@ describe( 'OptionsBy', () => {
 		expect( values( typed.region ) ).toEqual( [ '', 'eu-west-2' ] );
 		expect( typed.region.value ).toBe( 'eu-west-2' );
 	} );
+
+	test( 'a button group is followed by the option chosen, not its first', () => {
+		document.body.innerHTML =
+			'<form>' +
+			'<input type="radio" id="p1" name="s[provider]" value="aws" checked>' +
+			'<input type="radio" id="p2" name="s[provider]" value="do">' +
+			'<select name="s[region]" data-options-by="provider"' +
+			' data-options=\'{"aws":{"eu-west-2":"London"},"do":{"nyc3":"New York"}}\'>' +
+			'<option value="">Choose</option><option value="eu-west-2">London</option>' +
+			'</select></form>';
+
+		OptionsBy.init( document );
+
+		const region = document.querySelector( 'select' );
+		const second = document.getElementById( 'p2' );
+
+		second.checked = true;
+		second.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+
+		expect( values( region ) ).toEqual( [ '', 'nyc3' ] );
+	} );
 } );

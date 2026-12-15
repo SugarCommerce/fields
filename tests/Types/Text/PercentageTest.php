@@ -54,7 +54,7 @@ final class PercentageTest extends TestCase {
 		$this->assertSame( 100, $type->sanitize( 150, $field ) );
 		$this->assertSame( 0, $type->sanitize( -5, $field ) );
 		$this->assertSame( 42, $type->sanitize( '42', $field ) );
-		$this->assertSame( 0, $type->sanitize( 'lots', $field ) );
+		$this->assertSame( '', $type->sanitize( 'lots', $field ) );
 	}
 
 	/**

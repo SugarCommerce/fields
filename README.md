@@ -106,7 +106,37 @@ and with `'searchable' => true` has a search box over its list. Any select
 can follow another field the same way: `'options_by' => [ 'field' =>
 'provider', 'options' => [ 'aws' => [ 'eu-west-2' => 'London' ], … ] ]`
 swaps its list as that field changes, keeping the choice where the new
-list has it -- or, `creatable`, as typed.
+list has it -- or, `creatable`, as typed. A field followed this way (by
+`options_by`, `options_from` or `words_by`) may be a `radio` or
+`button_group`: it is read by the option chosen.
+
+When the lists are the server's -- a product's own price options -- a select
+asks for its list instead, as the form loads and each time the other field
+changes, with no script of your own:
+
+```php
+'price_id' => [
+	'type'         => 'select',
+	'label'        => __( 'Price option', 'my-plugin' ),
+	'empty_label'  => __( 'Single price', 'my-plugin' ),
+	'options_from' => [
+		'field'   => 'product',                  // the field it follows
+		'ability' => 'my-plugin/list-prices',    // or 'path' => '/my-plugin/v1/prices'
+		'waiting' => __( 'Choose a product first', 'my-plugin' ),
+	],
+],
+```
+
+An `ability` (read-only) is run with the value as `input[{param}]`; a `path`
+is asked with it as `?{param}=`, and `param` is the followed field's key
+unless given. The answer is a list of `{ value, label }` (or `{ id, label }`),
+a map of value to label, or `{ options: …, default: … }`. The saved choice is
+kept while the list still has it; after a change the answer's `default` is
+chosen. Each repeater row asks for its own row's value. A list with nothing in
+it leaves only the empty option (`empty_label`); while the other field is
+empty the option says `waiting` and nothing is asked. A choice is stored
+without being checked against a list the page never had, so the route, or
+the field's `validate`, is what decides whether it is one.
 
 Any field's words can follow another field the same way: `'words_by' => [
 'field' => 'provider', 'label' => [ 'aws' => 'Access key ID', 'b2' => 'Key
@@ -120,6 +150,12 @@ one, a value the map does not name gets the words the field was drawn with.
 The placeholder goes on every box in the field (a `region`'s list and its
 text box alike), and a control named by an `aria-label` that says what the
 label said is renamed with it.
+
+A `number` (and a `percentage`) left empty stays empty, and the field is not
+stored -- an empty box is not its `min`, and not 0: a "leave empty for no
+limit" box means no limit. A number below `min` is still raised to it.
+`'empty_value' => 0` says what an empty box is stored as where a value must
+be.
 
 A `money` field keeps what was typed for its caller to parse, unless it is
 in one currency known when it is drawn: `'minor' => true, 'currency' =>
@@ -291,7 +327,10 @@ it is changed — an empty box or a "No change" choice writes nothing. A
 password or an encrypted field is never put in a row: a row carries every
 value it edits in the page, and the list table writes post meta directly.
 
-A metabox takes `prefix` (applied to every meta key), `capability` (per field
+A metabox takes `prefix` (applied to every meta key -- and to the fields a
+field names in its `show_when`, `words_by`, `options_by` and `options_from`,
+written by their own keys as they are in the box; a name that is not one of
+the box's keys, such as the full meta key, is left as written), `capability` (per field
 too), `context`, `priority` and `panels` for tabs; a term or quick edit field
 takes a `permission_callback` (and so does a bulk edit one), as well as
 `capability`; a user field takes `own_capability` for when
@@ -318,7 +357,7 @@ PostFields::register( 'pack_details', [
 		'bpm'      => [ 'type' => 'number', 'label' => __( 'Tempo', 'my-plugin' ), 'min' => 40, 'max' => 240 ],
 		'key'      => [ 'type' => 'select', 'label' => __( 'Key', 'my-plugin' ), 'options' => [ 'c' => 'C', 'a_minor' => 'A minor' ] ],
 		'loops'    => [ 'type' => 'toggle', 'label' => __( 'Has loops', 'my-plugin' ) ],
-		'loop_bpm' => [ 'type' => 'text', 'label' => __( 'Loop tempos', 'my-plugin' ), 'show_when' => [ '_pack_loops' => 1 ] ],
+		'loop_bpm' => [ 'type' => 'text', 'label' => __( 'Loop tempos', 'my-plugin' ), 'show_when' => [ 'loops' => 1 ] ],
 		'demo'     => [ 'type' => 'file', 'label' => __( 'Demo track', 'my-plugin' ) ], // stays in the metabox
 	],
 ] );
@@ -864,6 +903,10 @@ again as the fields change; it is hidden while the row is open.
 	'fields'      => [ /* name, amount, recurring, interval, compare_at */ ],
 ],
 ```
+
+**A table** (`'layout' => 'table'`) has a column for each of the row's
+fields except a `hidden` one -- a row's id -- whose input goes in the row's
+last cell, with no header and no empty cell under it.
 
 **A row's heading** can say more on a `collapsible` list. `preview` takes
 the same parts as `summary` and draws them as a small pill after the name,

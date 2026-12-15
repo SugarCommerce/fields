@@ -281,6 +281,47 @@ final readonly class Conditions {
 	}
 
 	/**
+	 * The same conditions, each field they read renamed.
+	 *
+	 * How a metabox with a `prefix` lets its conditions name its fields by
+	 * their own keys: it renames each to the meta key it is stored under.
+	 *
+	 * @param callable(string): string $rename A field's name to its new one.
+	 *
+	 * @return self
+	 * @since 1.0.0
+	 */
+	public function renamed( callable $rename ): self {
+		return new self( self::rename( $this->conditions, $rename ) );
+	}
+
+	/**
+	 * Rename the fields a list of entries reads.
+	 *
+	 * @param array<int, array<string, mixed>> $entries Normalized entries.
+	 * @param callable(string): string         $rename  A field's name to its new one.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 * @since 1.0.0
+	 */
+	private static function rename( array $entries, callable $rename ): array {
+		foreach ( $entries as $index => $entry ) {
+			if ( isset( $entry[ self::ANY ] ) ) {
+				$entries[ $index ][ self::ANY ] = array_map(
+					static fn( array $group ): array => self::rename( $group, $rename ),
+					$entry[ self::ANY ]
+				);
+
+				continue;
+			}
+
+			$entries[ $index ]['field'] = (string) $rename( (string) $entry['field'] );
+		}
+
+		return $entries;
+	}
+
+	/**
 	 * Evaluate against a set of current values.
 	 *
 	 * Server-side evaluation matters because a hidden field must not be

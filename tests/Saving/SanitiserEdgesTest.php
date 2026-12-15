@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use SugarCommerce\Fields\Context\ArrayContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
+use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Types\Choice\CheckboxType;
 use SugarCommerce\Fields\Value;
 
@@ -115,13 +116,25 @@ final class SanitiserEdgesTest extends TestCase {
 	}
 
 	/**
-	 * A number with nothing usable is its minimum, or zero without one; the
-	 * step decides whether it keeps a fraction.
+	 * A number left empty stays empty -- not its minimum, not zero -- and
+	 * is stored as nothing; one that says what an empty box means
+	 * (`empty_value`) gets that. The step decides whether it keeps a
+	 * fraction.
 	 */
-	public function test_a_number_falls_back_and_keeps_its_kind(): void {
-		$this->assertSame( 0, $this->stored( [ 'type' => 'number' ], 'abc' ) );
-		$this->assertSame( 3, $this->stored( [ 'type' => 'number', 'min' => 3 ], 'abc' ) );
-		$this->assertSame( 0.0, $this->stored( [ 'type' => 'number', 'step' => 'any' ], 'abc' ) );
+	public function test_a_number_left_empty_stays_empty(): void {
+		foreach ( [ '', null, '  ', 'abc' ] as $empty ) {
+			$this->assertNull( $this->stored( [ 'type' => 'number' ], $empty ), var_export( $empty, true ) );
+			$this->assertNull( $this->stored( [ 'type' => 'number', 'min' => 3 ], $empty ), var_export( $empty, true ) );
+		}
+
+		$type  = ( new Registry() )->get( 'number' );
+		$field = new Field( 'x', $type, [ 'type' => 'number', 'min' => 1 ] );
+
+		$this->assertSame( '', $type->sanitize( '', $field ) );
+		$this->assertSame( 0, $this->stored( [ 'type' => 'number', 'min' => 0 ], '0' ), 'Zero is a number, not an empty box.' );
+		$this->assertSame( 1, $this->stored( [ 'type' => 'number', 'min' => 1, 'empty_value' => 1 ], '' ) );
+		$this->assertSame( 0.0, $this->stored( [ 'type' => 'number', 'step' => 'any', 'empty_value' => 0 ], 'abc' ) );
+		$this->assertSame( 3, $this->stored( [ 'type' => 'number', 'min' => 3 ], '1' ), 'A number under the minimum is still raised to it.' );
 		$this->assertSame( 1.5, $this->stored( [ 'type' => 'number', 'step' => 'any' ], '1.5' ) );
 		$this->assertSame( 1.5, $this->stored( [ 'type' => 'number', 'step' => '0.5' ], '1.5' ) );
 		$this->assertSame( 1, $this->stored( [ 'type' => 'number', 'step' => 'nonsense' ], '1.5' ) );

@@ -15,6 +15,11 @@ use SugarCommerce\Fields\Types\AbstractInputType;
 /**
  * A numeric input, clamped to any configured min and max.
  *
+ * Left empty it stays empty, and the field set stores nothing: an empty
+ * box is not its minimum, and not zero -- a fee with no cap is not a cap
+ * of nought. `empty_value` says what an empty box means where something
+ * should be stored all the same (`'empty_value' => 1`).
+ *
  * @since 1.0.0
  */
 class NumberType extends AbstractInputType {
@@ -46,23 +51,31 @@ class NumberType extends AbstractInputType {
 	/**
 	 * Coerce a submitted value.
 	 *
-	 * Reconciles the two predecessor implementations, which disagreed on both
-	 * halves. Non-numeric input becomes the minimum rather than silently
-	 * zero, since zero can be outside the allowed range.
+	 * Something that is not a number -- an empty box, or text a browser
+	 * would not have sent -- is the field's `empty_value`, or empty. A
+	 * number is clamped to the min and max.
 	 *
 	 * @param mixed $value Raw submitted value.
 	 * @param Field $field The field.
 	 *
-	 * @return int|float
+	 * @return int|float|string A number, or '' for an empty box.
 	 * @since 1.0.0
 	 */
 	#[\Override]
-	public function sanitize( mixed $value, Field $field ): int|float {
+	public function sanitize( mixed $value, Field $field ): int|float|string {
 		$min = $field->get( 'min' );
 		$max = $field->get( 'max' );
 
+		if ( is_string( $value ) ) {
+			$value = trim( $value );
+		}
+
 		if ( ! is_numeric( $value ) ) {
-			return $this->is_fractional( $field ) ? (float) ( $min ?? 0 ) : (int) ( $min ?? 0 );
+			$value = $field->get( 'empty_value' );
+
+			if ( ! is_numeric( $value ) ) {
+				return '';
+			}
 		}
 
 		$number = $this->is_fractional( $field ) ? (float) $value : (int) $value;
@@ -139,7 +152,7 @@ class NumberType extends AbstractInputType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'max', 'min', 'size', 'step' ]
+			[ 'empty_value', 'max', 'min', 'size', 'step' ]
 		);
 	}
 }

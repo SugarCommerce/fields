@@ -141,7 +141,7 @@ trait Controls {
 			'<td class="colspanchange" colspan="%d">%s</td></tr></tbody>',
 			$total > 0 ? ' hidden' : '',
 			// One per sub-field, plus the actions column.
-			count( $field->sub_fields() ) + 1,
+			count( $this->columns( $field ) ) + 1,
 			esc_html( (string) $field->get( 'empty_label', __( 'No rows yet.', 'sugarcommerce' ) ) )
 		);
 	}

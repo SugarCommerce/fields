@@ -17,9 +17,12 @@
  * text box alike), and a control named by an `aria-label` that says what
  * the label says -- one with no `<label>` pointing at it -- is renamed with
  * the label.
+ *
+ * A choice drawn as radios -- a button group -- is read by the option
+ * chosen (valueOf()), not the first of its inputs.
  */
 
-import { ours, sibling } from '../../lib/dom';
+import { onChange, ours, sibling, valueOf } from '../../lib/dom';
 
 const WordsBy = {
 	/**
@@ -57,10 +60,10 @@ const WordsBy = {
 
 				const drawn = WordsBy.read( wrap );
 
-				WordsBy.apply( wrap, words, source.value, drawn );
+				WordsBy.apply( wrap, words, valueOf( source ), drawn );
 
-				source.addEventListener( 'change', function () {
-					WordsBy.apply( wrap, words, source.value, drawn );
+				onChange( source, function () {
+					WordsBy.apply( wrap, words, valueOf( source ), drawn );
 				} );
 			}
 		);

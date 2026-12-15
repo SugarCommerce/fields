@@ -1106,4 +1106,37 @@ final class RepeaterTest extends TestCase {
 
 		$this->assertSame( [ [ 'name' => 'Northwind', 'wire' => '026009593' ] ], $saved );
 	}
+
+	/**
+	 * A hidden sub-field is no column: no header, no cell, and the empty
+	 * row spans only the columns there are. Its input still posts, from
+	 * the row's last cell, in the stored rows and the template alike.
+	 */
+	public function test_a_hidden_sub_field_is_not_a_column(): void {
+		$field = new Field(
+			'rates',
+			( new Registry() )->get( 'repeater' ),
+			[
+				'label'      => 'Rates',
+				'input_name' => 'rates',
+				'layout'     => 'table',
+				'fields'     => [ 'id' => [ 'type' => 'hidden', 'label' => 'ID' ] ] + self::SUB_FIELDS,
+			],
+			null
+		);
+
+		$html = ( new Renderer() )->render( $field->with_value( [ [ 'id' => '7', 'country' => 'DE' ] ] ) );
+		$rows = $this->rows( $html );
+
+		$this->assertStringNotContainsString( '>ID</th>', $rows[0] );
+		$this->assertStringNotContainsString( 'data-colname="ID"', $html );
+
+		foreach ( [ $rows[0], $rows[1] ] as $row ) {
+			$this->assertSame( count( self::SUB_FIELDS ) + 1, $this->cells( $row ) );
+		}
+
+		$this->assertMatchesRegularExpression( '#<td class="field-kit__repeater-actions">[^/]*<input[^>]*name="rates\[0\]\[id\]"[^>]*type="hidden" value="7"#', $rows[1] );
+		$this->assertStringContainsString( 'colspan="' . ( count( self::SUB_FIELDS ) + 1 ) . '"', $html );
+		$this->assertMatchesRegularExpression( '#<template[^>]*>.*name="rates\[[^\]]*\]\[id\]"[^>]*type="hidden".*</template>#s', $html );
+	}
 }

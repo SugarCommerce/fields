@@ -168,6 +168,75 @@ final class PostFieldsTest extends TestCase {
 	}
 
 	/**
+	 * A condition names a field of the box by its own key, and the prefix
+	 * is put on it as on the field; a name that is not one of the box's
+	 * keys -- the full meta key, written out -- is left as it is. Drawn and
+	 * saved alike, groups of alternatives included.
+	 */
+	public function test_a_condition_resolves_against_the_prefix(): void {
+		$metabox = $this->metabox(
+			[
+				'prefix' => '_demo_',
+				'fields' => [
+					'mode'  => [
+						'type'    => 'select',
+						'options' => [ 'flat' => 'Flat', 'percent' => 'Percent' ],
+					],
+					'rate'  => [
+						'type'      => 'text',
+						'show_when' => [ 'mode' => 'percent' ],
+					],
+					'cap'   => [
+						'type'      => 'text',
+						'show_when' => [ [ 'field' => '_demo_mode', 'value' => 'percent' ] ],
+					],
+					'note'  => [
+						'type'    => 'text',
+						'depends' => [ 'any' => [ [ 'mode' => 'flat' ], [ 'rate' => '5' ] ] ],
+					],
+					'words' => [
+						'type'     => 'text',
+						'words_by' => [ 'field' => 'mode', 'label' => [ 'flat' => 'Amount' ] ],
+					],
+				],
+			]
+		);
+
+		$fields = $metabox->get_fields();
+
+		$this->assertSame( '_demo_mode', $fields['_demo_rate']['show_when'][0]['field'] );
+		$this->assertSame( '_demo_mode', $fields['_demo_cap']['show_when'][0]['field'] );
+		$this->assertSame( '_demo_mode', $fields['_demo_note']['show_when'][0]['any'][0][0]['field'] );
+		$this->assertSame( '_demo_rate', $fields['_demo_note']['show_when'][0]['any'][1][0]['field'] );
+		$this->assertSame( '_demo_mode', $fields['_demo_words']['words_by']['field'] );
+		$this->assertStringContainsString( '&quot;field&quot;:&quot;_demo_mode&quot;', $this->render( $metabox ) );
+
+		$this->submit(
+			[
+				'_demo_mode' => 'flat',
+				'_demo_rate' => '7',
+				'_demo_cap'  => '9',
+			]
+		);
+		$metabox->save( 7, $this->post() );
+
+		$this->assertArrayNotHasKey( '_demo_rate', $GLOBALS['fk_meta']['post'][7], 'Hidden while the mode is flat.' );
+		$this->assertArrayNotHasKey( '_demo_cap', $GLOBALS['fk_meta']['post'][7] );
+
+		$this->submit(
+			[
+				'_demo_mode' => 'percent',
+				'_demo_rate' => '7',
+				'_demo_cap'  => '9',
+			]
+		);
+		$metabox->save( 7, $this->post() );
+
+		$this->assertSame( '7', $GLOBALS['fk_meta']['post'][7]['_demo_rate'] );
+		$this->assertSame( '9', $GLOBALS['fk_meta']['post'][7]['_demo_cap'] );
+	}
+
+	/**
 	 * The metabox renders a nonce and a labelled row per field.
 	 */
 	public function test_it_renders_a_nonce_and_a_row_per_field(): void {

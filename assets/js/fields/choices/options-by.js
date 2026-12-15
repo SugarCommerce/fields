@@ -10,7 +10,7 @@
  * `field-kit:refresh`.
  */
 
-import { ours, sibling } from '../../lib/dom';
+import { onChange, ours, sibling, valueOf } from '../../lib/dom';
 
 const OptionsBy = {
 	/**
@@ -40,8 +40,8 @@ const OptionsBy = {
 
 			select.dataset.fkOptionsBound = '1';
 
-			source.addEventListener( 'change', function () {
-				OptionsBy.swap( select, lists[ source.value ] || {} );
+			onChange( source, function () {
+				OptionsBy.swap( select, lists[ valueOf( source ) ] || {} );
 			} );
 		} );
 	},

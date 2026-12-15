@@ -14,6 +14,7 @@ export const ORDER = [
 	'Clipboard',
 	'CodeGenerator',
 	'OptionsBy',
+	'OptionsFrom',
 	'WordsBy',
 	'Combobox',
 	'Reorder',

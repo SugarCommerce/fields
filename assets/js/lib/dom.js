@@ -222,3 +222,69 @@ export function sibling( wrap, key ) {
 		'[name$="[' + key + ']"], [name="' + key + '"]'
 	);
 }
+
+/**
+ * The value a control found by sibling() holds.
+ *
+ * A choice drawn as radios -- a radio list or a button group -- is several
+ * inputs of one name, and sibling() finds the first of them. Its own value
+ * is the first option's, whichever is chosen: the value is the checked
+ * one's, or nothing when none is. A checkbox is its value when ticked.
+ *
+ * @param {Element|null} control The control.
+ * @return {string} Its value.
+ */
+export function valueOf( control ) {
+	if ( ! control ) {
+		return '';
+	}
+
+	if ( 'radio' === control.type ) {
+		const chosen = group( control ).find( ( each ) => each.checked );
+
+		return chosen ? chosen.value : '';
+	}
+
+	if ( 'checkbox' === control.type ) {
+		return control.checked ? control.value : '';
+	}
+
+	return control.value;
+}
+
+/**
+ * Call a handler whenever a control found by sibling() changes.
+ *
+ * A radio says it changed only on the one newly checked, so the handler is
+ * put on every radio of the name -- on the first alone, it ran only when
+ * the first option was chosen.
+ *
+ * @param {Element}  control The control.
+ * @param {Function} handler Called with no arguments.
+ */
+export function onChange( control, handler ) {
+	( 'radio' === control.type ? group( control ) : [ control ] ).forEach(
+		( each ) => each.addEventListener( 'change', () => handler() )
+	);
+}
+
+/**
+ * Every radio of a radio's name, in its form (or row, or document).
+ *
+ * @param {HTMLInputElement} radio A radio.
+ * @return {HTMLInputElement[]} It and the others of its name.
+ */
+function group( radio ) {
+	const scope =
+		radio.closest( '.field-kit__repeater-row' ) ||
+		radio.form ||
+		radio.ownerDocument;
+
+	return Array.from(
+		scope.querySelectorAll(
+			'input[type="radio"][name="' +
+				window.CSS.escape( radio.getAttribute( 'name' ) ) +
+				'"]'
+		)
+	);
+}

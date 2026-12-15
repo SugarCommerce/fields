@@ -39,6 +39,37 @@ trait Table {
 	}
 
 	/**
+	 * The row's fields that are columns: every one but a hidden input.
+	 *
+	 * A hidden sub-field -- a row's id, say -- has nothing to show, and a
+	 * column for it was a header with a blank cell under it on every row.
+	 * It goes in the row's last cell instead (render_table_row()).
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
+	 */
+	private function columns( Field $field ): array {
+		return array_filter(
+			$field->sub_fields(),
+			static fn( $config ): bool => ! self::is_hidden_input( (array) $config )
+		);
+	}
+
+	/**
+	 * Whether a sub-field is a hidden input.
+	 *
+	 * @param array<string, mixed> $config The sub-field's configuration.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private static function is_hidden_input( array $config ): bool {
+		return 'hidden' === (string) ( $config['type'] ?? '' );
+	}
+
+	/**
 	 * The column headers, from the row's own fields.
 	 *
 	 * Derived rather than configured, so the columns cannot drift from the
@@ -52,7 +83,7 @@ trait Table {
 	private function render_head( Field $field ): string {
 		$cells = '';
 
-		foreach ( $field->sub_fields() as $key => $config ) {
+		foreach ( $this->columns( $field ) as $key => $config ) {
 			$width = (string) ( $config['column_width'] ?? '' );
 
 			$cells .= sprintf(
@@ -84,22 +115,28 @@ trait Table {
 	 * @since 1.0.0
 	 */
 	private function render_table_row( Field $field, int $index, array $row, string $position ): string {
-		$total = count( $this->rows( $field ) );
-		$cells = '';
+		$total  = count( $this->rows( $field ) );
+		$cells  = '';
+		$hidden = '';
 
-		foreach ( array_keys( $field->sub_fields() ) as $key ) {
+		foreach ( $field->sub_fields() as $key => $config ) {
 			$child = $this->child(
 				$field,
 				(string) $key,
-				(array) $field->sub_fields()[ $key ],
+				(array) $config,
 				$row[ $key ] ?? null,
 				$field->input_name() . '[' . $index . ']',
 				'row' . $index
 			);
 
+			if ( self::is_hidden_input( (array) $config ) ) {
+				$hidden .= null === $child ? '' : ( new Renderer() )->render( $child, '', false );
+				continue;
+			}
+
 			$cells .= sprintf(
 				'<td data-colname="%s">%s</td>',
-				esc_attr( (string) ( $field->sub_fields()[ $key ]['label'] ?? $key ) ),
+				esc_attr( (string) ( $config['label'] ?? $key ) ),
 				// The column header is the label, so the renderer draws none
 				// — but the control keeps its id and the header cell is not a
 				// <label>, so each control carries its own hidden one.
@@ -112,9 +149,10 @@ trait Table {
 		return sprintf(
 			'<tr class="field-kit__repeater-row" data-index="%d">' .
 			'%s' .
-			'<td class="field-kit__repeater-actions">%s%s</td></tr>',
+			'<td class="field-kit__repeater-actions">%s%s%s</td></tr>',
 			$index,
 			$cells,
+			$hidden,
 			$this->row_handle( $index, $total ),
 			$this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false )
 		);

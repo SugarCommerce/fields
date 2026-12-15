@@ -218,4 +218,43 @@ describe( 'WordsBy', () => {
 				.getAttribute( 'aria-label' )
 		).toBe( 'Something else' );
 	} );
+
+	test( 'a button group is read by the option chosen, not its first', () => {
+		const words = {
+			field: 'mode',
+			description: {
+				flat: 'A fixed amount.',
+				percent: 'A share of the cart.',
+			},
+		};
+
+		document.body.innerHTML =
+			'<form><div class="field-kit__button-group">' +
+			'<input type="radio" id="m1" name="s[mode]" value="flat">' +
+			'<input type="radio" id="m2" name="s[mode]" value="percent" checked>' +
+			'</div>' +
+			`<div class="field-kit__field" data-words-by='${ JSON.stringify(
+				words
+			) }'><label for="amt">Amount</label><input id="amt" name="s[amt]"><p class="description"></p></div></form>`;
+
+		WordsBy.init( document );
+
+		const help = document.querySelector( 'p.description' );
+
+		expect( help.textContent ).toBe( 'A share of the cart.' );
+
+		const flat = document.getElementById( 'm1' );
+
+		flat.checked = true;
+		flat.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+
+		expect( help.textContent ).toBe( 'A fixed amount.' );
+
+		const percent = document.getElementById( 'm2' );
+
+		percent.checked = true;
+		percent.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+
+		expect( help.textContent ).toBe( 'A share of the cart.' );
+	} );
 } );

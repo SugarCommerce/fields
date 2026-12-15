@@ -250,7 +250,7 @@ final class MetaRegistrarTest extends TestCase {
 
 		// Clamped, exactly as a submission would be.
 		$this->assertSame( 10, $sanitize( '99' ) );
-		$this->assertSame( 0, $sanitize( 'not a number' ) );
+		$this->assertSame( '', $sanitize( 'not a number' ), 'Not a number is empty, not the minimum.' );
 	}
 
 	/**
@@ -487,7 +487,7 @@ final class MetaRegistrarTest extends TestCase {
 
 		$sanitize = $this->registered( 'count' )['sanitize_callback'];
 
-		$this->assertSame( 0, $sanitize( 'fkenc:j:whatever' ) );
+		$this->assertSame( '', $sanitize( 'fkenc:j:whatever' ) );
 	}
 
 	/**

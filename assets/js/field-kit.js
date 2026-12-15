@@ -44,6 +44,7 @@ import Media from './fields/media/media';
 import Money from './fields/inputs/money';
 import PanelTabs from './fields/structure/panel-tabs';
 import OptionsBy from './fields/choices/options-by';
+import OptionsFrom from './fields/choices/options-from';
 import PasswordRemove from './fields/inputs/password-remove';
 import PasswordReveal from './fields/inputs/password-reveal';
 import Range from './fields/inputs/range';
@@ -107,6 +108,7 @@ Object.assign( kit, {
 	PasswordReveal,
 	PasswordRemove,
 	OptionsBy,
+	OptionsFrom,
 	WordsBy,
 	Counter,
 	Accordion,
