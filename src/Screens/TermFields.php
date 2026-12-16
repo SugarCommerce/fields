@@ -18,6 +18,7 @@ use SugarCommerce\Fields\Context\TermMetaContext;
 use SugarCommerce\Fields\Contracts\Context;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
+use SugarCommerce\Fields\MetaRegistrar;
 use SugarCommerce\Fields\Registry;
 use Exception;
 use SugarCommerce\Fields\Traits\TermFields\Rendering;
@@ -153,6 +154,15 @@ class TermFields {
 	 */
 	public function register_meta(): void {
 		$this->set->register_meta( $this->taxonomy );
+
+		( new MetaRegistrar( $this->context, $this->taxonomy ) )->guard(
+			$this->fields,
+			function ( string $key, int $term_id ): bool {
+				$field = $this->set->field( $key, $term_id );
+
+				return null !== $field && Inline::permitted( $field, $term_id );
+			}
+		);
 	}
 
 	/**

@@ -201,6 +201,43 @@ final class MetaRegistrar {
 	}
 
 	/**
+	 * Have each key answer to its screen as well, when it is written through
+	 * WordPress: REST above all, where anyone may edit their own account.
+	 *
+	 * An `auth_callback` knows the capability a field names. What a screen
+	 * asks of one that names none -- `edit_users`, a metabox's own
+	 * capability -- and a field's `permission_callback` it does not, and a
+	 * key in REST was open to whoever could edit the object. This only ever
+	 * refuses: what said no already still does.
+	 *
+	 * @param array<string, array<string, mixed>> $configs   Field configuration.
+	 * @param callable                            $permitted Whether the current user may set a field:
+	 *                                                       given its key and the object's id.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public function guard( array $configs, callable $permitted ): void {
+		$subtype = '' === $this->subtype ? '' : '_for_' . $this->subtype;
+
+		foreach ( $configs as $key => $config ) {
+			$type = (string) ( $config['type'] ?? 'text' );
+
+			// Only a key register() declared.
+			if ( ! $this->registry->has( $type ) || ! $this->registry->get( $type )->stores_value() ) {
+				continue;
+			}
+
+			$ask = static fn( $allowed, $meta_key, $object_id ): bool => $allowed && $permitted( (string) $key, (int) $object_id );
+
+			// An amount's unit has a key of its own.
+			foreach ( array_filter( [ (string) $key, (string) ( $config['type_meta_key'] ?? '' ) ] ) as $meta_key ) {
+				add_filter( 'auth_' . $this->meta_type() . '_meta_' . $meta_key . $subtype, $ask, 20, 3 );
+			}
+		}
+	}
+
+	/**
 	 * The sanitizer to register for a field.
 	 *
 	 * The field's own type, so a value written by anything other than the

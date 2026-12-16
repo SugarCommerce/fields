@@ -1999,7 +1999,9 @@ differs from what was committed.
   unless it is ciphertext the store itself wrote and can open.
 * Forged or cross-user saves: a metabox, term, profile, quick and bulk edit
   save checks its nonce and `edit_post` / `edit_term` / `edit_user`, then
-  each field's `capability` and `permission_callback`.
+  each field's `capability` and `permission_callback`. A key in REST asks the
+  same before it is written there (`edit_users` for a user field that names
+  nothing).
 * Writing what the form never offered: only the set's own fields are read; a
   hidden-by-condition field is cleared, and a disabled, locked or read-only
   one (a rating drawn for `display`) keeps what it holds.

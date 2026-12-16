@@ -417,6 +417,32 @@ final class TermFieldsTest extends TestCase {
 	}
 
 	/**
+	 * And REST asks the same of each field, its amount's unit included.
+	 */
+	public function test_a_key_is_written_through_rest_only_by_who_the_screen_lets(): void {
+		$this->fields(
+			[
+				'_sale' => [
+					'type'                => 'amount_type',
+					'type_meta_key'       => '_sale_type',
+					'show_in_rest'        => true,
+					'permission_callback' => static fn(): bool => current_user_can( 'manage_shop_settings' ),
+				],
+			]
+		)->register_meta();
+
+		$may = static fn( string $key ): bool => apply_filters( 'auth_term_meta_' . $key . '_for_demo_tax', true, $key, 5, 7, 'edit_term_meta', [] );
+
+		$this->assertTrue( $may( '_sale' ) );
+		$this->assertTrue( $may( '_sale_type' ) );
+
+		$GLOBALS['tf_denied'] = [ 'manage_shop_settings' ];
+
+		$this->assertFalse( $may( '_sale' ) );
+		$this->assertFalse( $may( '_sale_type' ) );
+	}
+
+	/**
 	 * An unticked checkbox stores off rather than reverting to its default.
 	 */
 	public function test_an_unticked_checkbox_stores_off(): void {

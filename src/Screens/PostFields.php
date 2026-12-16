@@ -310,7 +310,13 @@ class PostFields {
 		$fields = $this->panel ? $this->panel->registration( $this->fields ) : $this->fields;
 
 		foreach ( (array) $this->config['post_types'] as $post_type ) {
-			( new MetaRegistrar( $this->context, (string) $post_type, $this->registry ) )->register( $fields );
+			$registrar = new MetaRegistrar( $this->context, (string) $post_type, $this->registry );
+
+			$registrar->register( $fields );
+			$registrar->guard(
+				$this->fields,
+				fn( string $key, int $post_id ): bool => $this->permitted( (array) $this->fields[ $key ], $post_id )
+			);
 		}
 
 		$this->panel?->register_hooks();

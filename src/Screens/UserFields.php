@@ -18,6 +18,7 @@ use SugarCommerce\Fields\Context\UserMetaContext;
 use SugarCommerce\Fields\Contracts\Context;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
+use SugarCommerce\Fields\MetaRegistrar;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Traits\UserFields\Rendering;
 use SugarCommerce\Fields\Traits\UserFields\Saving;
@@ -147,6 +148,11 @@ class UserFields {
 	 */
 	public function register_meta(): void {
 		$this->set->register_meta();
+
+		( new MetaRegistrar( $this->context ) )->guard(
+			$this->fields,
+			fn( string $key, int $user_id ): bool => $this->permitted( (array) $this->fields[ $key ], $user_id )
+		);
 	}
 
 	/**

@@ -133,6 +133,27 @@ final class PostFieldsTest extends TestCase {
 	}
 
 	/**
+	 * REST, and the Custom Fields box, ask the capability the metabox does.
+	 */
+	public function test_a_key_is_written_through_rest_only_by_who_the_box_lets(): void {
+		$this->metabox(
+			[
+				'capability' => 'manage_shop_settings',
+				'fields'     => [ 'cost' => [ 'type' => 'number', 'show_in_rest' => true ] ],
+			]
+		)->register_meta();
+
+		$may = static fn( bool $allowed ): bool => apply_filters( 'auth_post_meta_cost_for_post', $allowed, 'cost', 5, 7, 'edit_post_meta', [] );
+
+		$this->assertTrue( $may( true ) );
+		$this->assertFalse( $may( false ), 'What already said no still does.' );
+
+		$GLOBALS['pf_denied'] = [ 'manage_shop_settings' ];
+
+		$this->assertFalse( $may( true ) );
+	}
+
+	/**
 	 * Nothing reaches REST unless a field asks.
 	 *
 	 * The default was true for every field, which publishes every custom

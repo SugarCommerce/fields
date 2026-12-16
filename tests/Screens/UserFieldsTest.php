@@ -125,6 +125,36 @@ final class UserFieldsTest extends TestCase {
 	}
 
 	/**
+	 * REST asks what the profile screen asks.
+	 *
+	 * Anyone may edit their own account there, so a field in REST that named
+	 * no capability was one its subject could set on themselves, where the
+	 * screen shows it only to somebody with `edit_users`.
+	 */
+	public function test_a_key_is_written_through_rest_only_by_who_the_screen_lets(): void {
+		$this->fields(
+			[
+				'tax_exempt' => [ 'type' => 'toggle', 'show_in_rest' => true ],
+				'nickname2'  => [ 'type' => 'text', 'show_in_rest' => true, 'own_capability' => 'read' ],
+			]
+		)->register_meta();
+
+		$may = static fn( string $key, int $user_id, bool $allowed = true ): bool => apply_filters( 'auth_user_meta_' . $key, $allowed, $key, $user_id, 7, 'edit_user_meta', [] );
+
+		$GLOBALS['uf_current_user'] = 7;
+		$GLOBALS['uf_denied']       = [ 'edit_users' ];
+
+		$this->assertFalse( $may( 'tax_exempt', 7 ) );
+		$this->assertTrue( $may( 'nickname2', 7 ), 'Their own, and the field says so.' );
+		$this->assertFalse( $may( 'nickname2', 8 ) );
+
+		$GLOBALS['uf_denied'] = [];
+
+		$this->assertTrue( $may( 'tax_exempt', 7 ) );
+		$this->assertFalse( $may( 'tax_exempt', 7, false ), 'What already said no still does.' );
+	}
+
+	/**
 	 * A field renders as a labelled table row.
 	 */
 	public function test_a_field_renders_as_a_labelled_row(): void {
