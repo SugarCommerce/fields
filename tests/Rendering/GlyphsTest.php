@@ -77,18 +77,44 @@ final class GlyphsTest extends TestCase {
 	public function test_the_kits_controls_draw_no_dashicons(): void {
 		$html = ( new FieldSet(
 			[
-				'key'    => [ 'type' => 'text', 'label' => 'API key', 'tooltip' => 'From your account.' ],
-				'secret' => [ 'type' => 'password', 'label' => 'Secret', 'reveal' => true ],
-				'order'  => [ 'type' => 'sortable', 'label' => 'Order', 'options' => [ 'a' => 'A', 'b' => 'B' ] ],
-				'file'   => [ 'type' => 'file_url', 'label' => 'File' ],
+				'key'    => [
+					'type' => 'text',
+					'label' => 'API key',
+					'tooltip' => 'From your account.',
+				],
+				'secret' => [
+					'type' => 'password',
+					'label' => 'Secret',
+					'reveal' => true,
+				],
+				'order'  => [
+					'type' => 'sortable',
+					'label' => 'Order',
+					'options' => [
+						'a' => 'A',
+						'b' => 'B',
+					],
+				],
+				'file'   => [
+					'type' => 'file_url',
+					'label' => 'File',
+				],
 				'rows'   => [
 					'type'        => 'repeater',
 					'label'       => 'Rows',
 					'collapsible' => true,
-					'fields'      => [ 'name' => [ 'type' => 'text', 'label' => 'Name' ] ],
+					'fields'      => [
+						'name' => [
+							'type' => 'text',
+							'label' => 'Name',
+						],
+					],
 				],
 			],
-			new ArrayContext( [ 'rows' => [ [ 'name' => 'One' ] ], 'file' => 'https://example.test/a.pdf' ] ),
+			new ArrayContext( [
+				'rows' => [ [ 'name' => 'One' ] ],
+				'file' => 'https://example.test/a.pdf',
+			] ),
 			''
 		) )->render();
 

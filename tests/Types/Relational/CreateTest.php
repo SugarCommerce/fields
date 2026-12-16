@@ -49,10 +49,26 @@ final class CreateTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$GLOBALS['fk_post_types'] = [
-			'collection' => self::type( 'collection', 'Collection', [ 'create_posts' => 'create_collections', 'publish_posts' => 'publish_collections', 'edit_posts' => 'edit_collections' ] ),
-			'attachment' => self::type( 'attachment', 'Media', [ 'create_posts' => 'upload_files', 'publish_posts' => 'upload_files', 'edit_posts' => 'edit_posts' ] ),
-			'page'       => self::type( 'page', 'Page', [ 'create_posts' => 'edit_pages', 'publish_posts' => 'publish_pages', 'edit_posts' => 'edit_pages' ] ),
-			'post'       => self::type( 'post', 'Post', [ 'create_posts' => 'edit_posts', 'publish_posts' => 'publish_posts', 'edit_posts' => 'edit_posts' ] ),
+			'collection' => self::type( 'collection', 'Collection', [
+				'create_posts' => 'create_collections',
+				'publish_posts' => 'publish_collections',
+				'edit_posts' => 'edit_collections',
+			] ),
+			'attachment' => self::type( 'attachment', 'Media', [
+				'create_posts' => 'upload_files',
+				'publish_posts' => 'upload_files',
+				'edit_posts' => 'edit_posts',
+			] ),
+			'page'       => self::type( 'page', 'Page', [
+				'create_posts' => 'edit_pages',
+				'publish_posts' => 'publish_pages',
+				'edit_posts' => 'edit_pages',
+			] ),
+			'post'       => self::type( 'post', 'Post', [
+				'create_posts' => 'edit_posts',
+				'publish_posts' => 'publish_posts',
+				'edit_posts' => 'edit_posts',
+			] ),
 		];
 
 		$GLOBALS['fk_taxonomies'] = [
@@ -194,7 +210,10 @@ final class CreateTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( $type ),
-			array_merge( [ 'label' => 'Demo', 'input_name' => 'demo' ], $config )
+			array_merge( [
+				'label' => 'Demo',
+				'input_name' => 'demo',
+			], $config )
 		);
 
 		return ( new Renderer() )->render( $field );
@@ -318,7 +337,10 @@ final class CreateTest extends TestCase {
 
 		// Asking for private does not get round it.
 		$GLOBALS['fk_inserted'] = [];
-		$this->create( 'post', 'Lo-fi Keys', [ 'post_type' => 'collection', 'status' => 'private' ] );
+		$this->create( 'post', 'Lo-fi Keys', [
+			'post_type' => 'collection',
+			'status' => 'private',
+		] );
 
 		$this->assertSame( 'draft', $GLOBALS['fk_inserted'][0][1]['post_status'] );
 	}
@@ -327,8 +349,14 @@ final class CreateTest extends TestCase {
 	 * A field may ask for less than publishing; nonsense is ignored.
 	 */
 	public function test_a_post_status_can_be_asked_for(): void {
-		$this->create( 'post', 'One', [ 'post_type' => 'collection', 'status' => 'pending' ] );
-		$this->create( 'post', 'Two', [ 'post_type' => 'collection', 'status' => 'trash' ] );
+		$this->create( 'post', 'One', [
+			'post_type' => 'collection',
+			'status' => 'pending',
+		] );
+		$this->create( 'post', 'Two', [
+			'post_type' => 'collection',
+			'status' => 'trash',
+		] );
 
 		$this->assertSame( 'pending', $GLOBALS['fk_inserted'][0][1]['post_status'] );
 		$this->assertSame( 'publish', $GLOBALS['fk_inserted'][1][1]['post_status'] );
@@ -360,11 +388,11 @@ final class CreateTest extends TestCase {
 	 * A post of that title already there is chosen rather than doubled.
 	 */
 	public function test_an_existing_post_title_is_chosen(): void {
-		$GLOBALS['fk_posts'][ 9 ]       = [
+		$GLOBALS['fk_posts'][9]       = [
 			'post_type'  => 'collection',
 			'post_title' => 'Lo-fi Drums',
 		];
-		$GLOBALS['fk_attachments'][ 9 ] = [ 'name' => 'Lo-fi Drums' ];
+		$GLOBALS['fk_attachments'][9] = [ 'name' => 'Lo-fi Drums' ];
 
 		$result = $this->create( 'post', 'lo-fi drums', [ 'post_type' => 'collection' ] );
 
@@ -520,7 +548,10 @@ final class CreateTest extends TestCase {
 		$this->assertRefused( $this->create( 'sizes', 'XXL', [], $sources ), 'A callback source with no creator created.' );
 		$this->assertFalse( $sources->get( 'sizes' )->can_create( [] ), 'A callback source with no creator says it can create.' );
 
-		$made = $this->create( 'colours', 'Teal', [ 'palette' => 'brand', 'other' => 'x' ], $sources );
+		$made = $this->create( 'colours', 'Teal', [
+			'palette' => 'brand',
+			'other' => 'x',
+		], $sources );
 
 		$this->assertSame( 'c-teal-brand', $made->get_data()['id'] );
 
@@ -551,7 +582,11 @@ final class CreateTest extends TestCase {
 		$name = $set->source_name( 'size' );
 
 		$this->assertTrue( Sources::shared()->get( $name )->can_create( [] ) );
-		$this->assertSame( [ 'id' => 'made-XL', 'text' => 'XL', 'existing' => false ], Sources::shared()->get( $name )->create( 'XL', [] ) );
+		$this->assertSame( [
+			'id' => 'made-XL',
+			'text' => 'XL',
+			'existing' => false,
+		], Sources::shared()->get( $name )->create( 'XL', [] ) );
 	}
 
 	/**
@@ -608,7 +643,10 @@ final class CreateTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-create', $html );
 		$this->assertStringNotContainsString( 'data-creatable', $html, 'Refused the Add row, the field fell back to keeping text.' );
 		$this->assertStringNotContainsString( 'data-create', $this->render( 'user', [ 'create' => true ] ) );
-		$this->assertStringNotContainsString( 'data-create', $this->render( 'taxonomy', [ 'taxonomy' => 'internal', 'create' => true ] ) );
+		$this->assertStringNotContainsString( 'data-create', $this->render( 'taxonomy', [
+			'taxonomy' => 'internal',
+			'create' => true,
+		] ) );
 	}
 
 	/**
@@ -651,12 +689,24 @@ final class CreateTest extends TestCase {
 	 * names its own.
 	 */
 	public function test_the_noun_comes_from_the_label(): void {
-		$this->assertStringContainsString( 'data-create-noun="collection"', $this->render( 'taxonomy', [ 'taxonomy' => 'pack_collection', 'create' => true ] ) );
-		$this->assertStringContainsString( 'data-create-noun="FAQ group"', $this->render( 'taxonomy', [ 'taxonomy' => 'faq_group', 'create' => true ] ) );
-		$this->assertStringContainsString( 'data-create-noun="collection"', $this->render( 'post', [ 'post_type' => 'collection', 'create' => true ] ) );
+		$this->assertStringContainsString( 'data-create-noun="collection"', $this->render( 'taxonomy', [
+			'taxonomy' => 'pack_collection',
+			'create' => true,
+		] ) );
+		$this->assertStringContainsString( 'data-create-noun="FAQ group"', $this->render( 'taxonomy', [
+			'taxonomy' => 'faq_group',
+			'create' => true,
+		] ) );
+		$this->assertStringContainsString( 'data-create-noun="collection"', $this->render( 'post', [
+			'post_type' => 'collection',
+			'create' => true,
+		] ) );
 		$this->assertStringContainsString( 'data-create-noun="page"', $this->render( 'page', [ 'create' => true ] ) );
 		$this->assertStringContainsString( 'data-create-noun="user"', $this->render( 'user', [ 'create' => true ] ) );
-		$this->assertStringContainsString( 'data-create-noun="pack"', $this->render( 'taxonomy', [ 'taxonomy' => 'pack_collection', 'create' => [ 'noun' => 'pack' ] ] ) );
+		$this->assertStringContainsString( 'data-create-noun="pack"', $this->render( 'taxonomy', [
+			'taxonomy' => 'pack_collection',
+			'create' => [ 'noun' => 'pack' ],
+		] ) );
 	}
 
 	/**
@@ -672,11 +722,17 @@ final class CreateTest extends TestCase {
 			'editor'   => [ 'name' => 'Editor' ],
 		];
 
-		$user = $this->render( 'user', [ 'role' => 'customer', 'create' => true ] );
+		$user = $this->render( 'user', [
+			'role' => 'customer',
+			'create' => true,
+		] );
 
 		$this->assertStringContainsString( 'data-create-args="{&quot;role&quot;:&quot;customer&quot;}"', $user );
 		$this->assertStringContainsString( 'data-create-input="email"', $user );
-		$this->assertStringContainsString( 'data-create-args="{&quot;role&quot;:&quot;editor&quot;}"', $this->render( 'user', [ 'role' => 'customer', 'create' => [ 'role' => 'editor' ] ] ) );
+		$this->assertStringContainsString( 'data-create-args="{&quot;role&quot;:&quot;editor&quot;}"', $this->render( 'user', [
+			'role' => 'customer',
+			'create' => [ 'role' => 'editor' ],
+		] ) );
 	}
 
 	/**
@@ -686,8 +742,17 @@ final class CreateTest extends TestCase {
 	public function test_the_value_stays_an_id(): void {
 		$registry = new Registry();
 
-		foreach ( [ [ 'create' => true ], [ 'create' => true, 'creatable' => true ] ] as $config ) {
-			$field = new Field( 'demo', $registry->get( 'taxonomy' ), array_merge( [ 'label' => 'Demo', 'multiple' => true ], $config ) );
+		foreach ( [
+			[ 'create' => true ],
+			[
+				'create' => true,
+				'creatable' => true,
+			],
+		] as $config ) {
+			$field = new Field( 'demo', $registry->get( 'taxonomy' ), array_merge( [
+				'label' => 'Demo',
+				'multiple' => true,
+			], $config ) );
 			$type  = $registry->get( 'taxonomy' );
 
 			$this->assertSame( 'integer', $type->schema( $field )['items']['type'] );
@@ -696,10 +761,17 @@ final class CreateTest extends TestCase {
 
 		// Nor is the control told to keep text, or it would let the editor
 		// add a value the save then throws away.
-		$this->assertStringNotContainsString( 'data-creatable', $this->render( 'taxonomy', [ 'create' => true, 'creatable' => true ] ) );
+		$this->assertStringNotContainsString( 'data-creatable', $this->render( 'taxonomy', [
+			'create' => true,
+			'creatable' => true,
+		] ) );
 
 		// creatable alone still stores the text, as it always has.
-		$field = new Field( 'demo', $registry->get( 'taxonomy' ), [ 'label' => 'Demo', 'multiple' => true, 'creatable' => true ] );
+		$field = new Field( 'demo', $registry->get( 'taxonomy' ), [
+			'label' => 'Demo',
+			'multiple' => true,
+			'creatable' => true,
+		] );
 
 		$this->assertSame( 'string', $registry->get( 'taxonomy' )->schema( $field )['items']['type'] );
 		$this->assertSame( [ '1001', 'a word' ], $registry->get( 'taxonomy' )->sanitize( [ '1001', 'a word' ], $field ) );

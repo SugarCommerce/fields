@@ -36,9 +36,19 @@ final class ObjectContextTest extends TestCase {
 
 		$set = new FieldSet(
 			[
-				'name'   => [ 'type' => 'text', 'label' => 'Name' ],
-				'amount' => [ 'type' => 'number', 'label' => 'Amount' ],
-				'colour' => [ 'type' => 'text', 'label' => 'Colour', 'default' => 'blue' ],
+				'name'   => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'amount' => [
+					'type' => 'number',
+					'label' => 'Amount',
+				],
+				'colour' => [
+					'type' => 'text',
+					'label' => 'Colour',
+					'default' => 'blue',
+				],
 			],
 			$context,
 			''
@@ -51,7 +61,10 @@ final class ObjectContextTest extends TestCase {
 	 * A plain object's properties are read.
 	 */
 	public function test_a_property_is_read(): void {
-		[ $set ] = $this->set( (object) [ 'name' => 'Ada Lovelace', 'amount' => 0 ] );
+		[ $set ] = $this->set( (object) [
+			'name' => 'Ada Lovelace',
+			'amount' => 0,
+		] );
 
 		$this->assertSame( 'Ada Lovelace', $set->field( 'name' )->value() );
 
@@ -66,7 +79,7 @@ final class ObjectContextTest extends TestCase {
 	 * property is just where it happens to be stored.
 	 */
 	public function test_a_getter_wins_over_a_property(): void {
-		$subject = new class {
+		$subject = new class() {
 			public $name = 'from the property';
 
 			public function get_name(): string {
@@ -83,7 +96,7 @@ final class ObjectContextTest extends TestCase {
 	 * And an explicit data method wins over both.
 	 */
 	public function test_a_data_method_wins_over_everything(): void {
-		$subject = new class {
+		$subject = new class() {
 			public $name = 'from the property';
 
 			public function get_name(): string {
@@ -106,7 +119,7 @@ final class ObjectContextTest extends TestCase {
 	 * WP_Post has an __isset/__get pair, which property_exists() would miss.
 	 */
 	public function test_a_magic_property_is_read(): void {
-		$subject = new class {
+		$subject = new class() {
 			private array $data = [ 'name' => 'from the magic getter' ];
 
 			public function __isset( $key ): bool {
@@ -145,14 +158,25 @@ final class ObjectContextTest extends TestCase {
 	 * own save to deal with.
 	 */
 	public function test_saving_collects_rather_than_setting(): void {
-		$subject = (object) [ 'name' => 'Ada Lovelace', 'amount' => 10 ];
+		$subject = (object) [
+			'name' => 'Ada Lovelace',
+			'amount' => 10,
+		];
 
 		[ $set, $context ] = $this->set( $subject );
 
-		$set->save( [ 'name' => 'Grace Hopper', 'amount' => '42', 'colour' => 'green' ] );
+		$set->save( [
+			'name' => 'Grace Hopper',
+			'amount' => '42',
+			'colour' => 'green',
+		] );
 
 		$this->assertSame(
-			[ 'name' => 'Grace Hopper', 'amount' => 42, 'colour' => 'green' ],
+			[
+				'name' => 'Grace Hopper',
+				'amount' => 42,
+				'colour' => 'green',
+			],
 			$context->values()
 		);
 
@@ -183,7 +207,12 @@ final class ObjectContextTest extends TestCase {
 		$context = new ObjectContext( (object) [ 'display_name' => 'Ada Lovelace' ] );
 
 		$set = new FieldSet(
-			[ 'name' => [ 'type' => 'text', 'meta_key' => 'display_name' ] ],
+			[
+				'name' => [
+					'type' => 'text',
+					'meta_key' => 'display_name',
+				],
+			],
 			$context,
 			''
 		);
@@ -207,5 +236,4 @@ final class ObjectContextTest extends TestCase {
 		$this->assertArrayHasKey( 'name', $context->values() );
 		$this->assertNull( $context->values()['name'] );
 	}
-
 }

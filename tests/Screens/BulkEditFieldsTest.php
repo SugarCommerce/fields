@@ -433,7 +433,11 @@ final class BulkEditFieldsTest extends TestCase {
 	 * and none of this renders.
 	 */
 	public function test_a_column_is_added_when_there_is_none(): void {
-		$core = [ 'cb' => '', 'title' => 'Title', 'date' => 'Date' ];
+		$core = [
+			'cb' => '',
+			'title' => 'Title',
+			'date' => 'Date',
+		];
 
 		$columns = $this->fields()->ensure_column( $core );
 

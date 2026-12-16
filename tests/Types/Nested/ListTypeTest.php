@@ -33,7 +33,15 @@ final class ListTypeTest extends TestCase {
 	private function set( string $type, mixed $stored = null ): array {
 		$context = new ArrayContext( null === $stored ? [] : [ 'x' => $stored ] );
 
-		return [ new FieldSet( [ 'x' => [ 'type' => $type, 'label' => 'X' ] ], $context, '' ), $context ];
+		return [
+			new FieldSet( [
+				'x' => [
+					'type' => $type,
+					'label' => 'X',
+				],
+			], $context, '' ),
+			$context,
+		];
 	}
 
 	/**
@@ -86,7 +94,12 @@ final class ListTypeTest extends TestCase {
 	 * A key/value list is a table of two columns.
 	 */
 	public function test_key_value_is_a_two_column_table(): void {
-		[ $set ] = $this->set( 'key_value', [ [ 'key' => 'source', 'value' => 'checkout' ] ] );
+		[ $set ] = $this->set( 'key_value', [
+			[
+				'key' => 'source',
+				'value' => 'checkout',
+			],
+		] );
 
 		$html = $set->render();
 
@@ -108,8 +121,14 @@ final class ListTypeTest extends TestCase {
 		$set->save(
 			[
 				'x' => [
-					[ 'key' => 'a', 'value' => 'one' ],
-					[ 'key' => 'a', 'value' => 'two' ],
+					[
+						'key' => 'a',
+						'value' => 'one',
+					],
+					[
+						'key' => 'a',
+						'value' => 'two',
+					],
 				],
 			]
 		);
@@ -125,7 +144,10 @@ final class ListTypeTest extends TestCase {
 		[ $set ] = $this->set( 'list' );
 
 		$this->assertSame(
-			[ 'type' => 'array', 'items' => [ 'type' => 'string' ] ],
+			[
+				'type' => 'array',
+				'items' => [ 'type' => 'string' ],
+			],
 			$set->field( 'x' )->type()->schema( $set->field( 'x' ) )
 		);
 	}

@@ -43,7 +43,12 @@ final class IconPickerTest extends TestCase {
 	 */
 	private function render( string $value = '', array $config = [] ): string {
 		$set = new FieldSet(
-			[ 'icon' => array_merge( [ 'type' => 'icon', 'label' => 'Icon' ], $config ) ],
+			[
+				'icon' => array_merge( [
+					'type' => 'icon',
+					'label' => 'Icon',
+				], $config ),
+			],
 			new ArrayContext( '' === $value ? [] : [ 'icon' => $value ] )
 		);
 
@@ -82,7 +87,10 @@ final class IconPickerTest extends TestCase {
 	 * a combobox whose value is the icon's name and whose popup is a dialog.
 	 */
 	public function test_the_control_is_a_labelled_combobox(): void {
-		$html = $this->render( 'heroicons-outline:star', [ 'required' => true, 'description' => 'Shown on the tile.' ] );
+		$html = $this->render( 'heroicons-outline:star', [
+			'required' => true,
+			'description' => 'Shown on the tile.',
+		] );
 
 		$this->assertStringContainsString( '<label for="icon">', $html );
 		$this->assertMatchesRegularExpression( '/<button[^>]*role="combobox"[^>]*aria-haspopup="dialog"[^>]*aria-expanded="false"/', $html );
@@ -136,7 +144,7 @@ final class IconPickerTest extends TestCase {
 		$this->assertSame( '', $this->sanitize( [ 'heroicons-outline:star' ] ) );
 
 		$this->assertSame( '', $this->sanitize( 'heroicons-outline:star', [ 'sets' => [ 'wordpress' ] ] ) );
-		$this->assertSame( 'wordpress:star-filled', $this->sanitize( 'wordpress:star-filled', [ 'sets' => [ 'wordpress' ] ] ) );
+		$this->assertSame( 'WordPress:star-filled', $this->sanitize( 'WordPress:star-filled', [ 'sets' => [ 'wordpress' ] ] ) );
 	}
 
 	/**

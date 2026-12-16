@@ -128,11 +128,13 @@ final class MoneyMinorTest extends TestCase {
 	public function test_the_currency_can_be_worked_out_when_wanted(): void {
 		$asked = 0;
 
-		[ $type, $field ] = $this->field( 'GBP', [ 'currency' => static function () use ( &$asked ): string {
-			++$asked;
+		[ $type, $field ] = $this->field( 'GBP', [
+			'currency' => static function () use ( &$asked ): string {
+						++$asked;
 
-			return 'JPY';
-		} ] );
+						return 'JPY';
+					},
+		] );
 
 		$this->assertSame( 0, $asked );
 		$this->assertSame( 1000, $type->sanitize( '1000', $field ) );

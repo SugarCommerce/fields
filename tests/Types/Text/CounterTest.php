@@ -53,7 +53,10 @@ final class CounterTest extends TestCase {
 	 * assistive technology, in a region the control is described by.
 	 */
 	public function test_the_words_are_for_assistive_technology(): void {
-		$html = $this->render( 'text', [ 'maxlength' => 40, 'description' => 'Shown at checkout.' ], '' );
+		$html = $this->render( 'text', [
+			'maxlength' => 40,
+			'description' => 'Shown at checkout.',
+		], '' );
 
 		$this->assertStringContainsString( '--field-kit-fill:0"', $html );
 		$this->assertStringContainsString(
@@ -68,7 +71,10 @@ final class CounterTest extends TestCase {
 	 * between them.
 	 */
 	public function test_the_description_sits_under_the_control(): void {
-		$html = $this->render( 'text', [ 'maxlength' => 40, 'description' => 'Shown at checkout.' ], 'Hi' );
+		$html = $this->render( 'text', [
+			'maxlength' => 40,
+			'description' => 'Shown at checkout.',
+		], 'Hi' );
 
 		$this->assertMatchesRegularExpression(
 			'/<input[^>]*\/><span class="field-kit__count screen-reader-text"[^>]*>[^<]*<\/span><p[^>]*id="demo__description"/',
@@ -84,7 +90,10 @@ final class CounterTest extends TestCase {
 	 * A postcode has a limit and no use for a count.
 	 */
 	public function test_it_can_be_turned_off(): void {
-		$html = $this->render( 'text', [ 'maxlength' => 8, 'counter' => false ], 'AB1 2CD' );
+		$html = $this->render( 'text', [
+			'maxlength' => 8,
+			'counter' => false,
+		], 'AB1 2CD' );
 
 		$this->assertStringContainsString( 'maxlength="8"', $html );
 		$this->assertStringNotContainsString( 'data-counter', $html );
@@ -105,7 +114,10 @@ final class CounterTest extends TestCase {
 		);
 		$this->assertStringNotContainsString(
 			'data-counter',
-			$this->render( 'textarea', [ 'maxlength' => 500, 'counter' => false ], 'x' )
+			$this->render( 'textarea', [
+				'maxlength' => 500,
+				'counter' => false,
+			], 'x' )
 		);
 	}
 
@@ -114,7 +126,10 @@ final class CounterTest extends TestCase {
 	 * a count of the saved secret's length would be a small leak.
 	 */
 	public function test_a_password_counts_nothing_it_has_not_shown(): void {
-		$html = $this->render( 'password', [ 'maxlength' => 64, 'reveal' => true ], 'hunter2' );
+		$html = $this->render( 'password', [
+			'maxlength' => 64,
+			'reveal' => true,
+		], 'hunter2' );
 
 		$this->assertStringContainsString( '>0 of 64 characters<', $html );
 		$this->assertStringContainsString( '--field-kit-fill:0"', $html );
@@ -163,7 +178,10 @@ final class CounterTest extends TestCase {
 	 * wrapper, where the script looks for them.
 	 */
 	public function test_it_follows_an_adorned_control(): void {
-		$html = $this->render( 'text', [ 'maxlength' => 20, 'suffix' => 'px' ], '12' );
+		$html = $this->render( 'text', [
+			'maxlength' => 20,
+			'suffix' => 'px',
+		], '12' );
 
 		$this->assertMatchesRegularExpression(
 			'/adornment--suffix.*<\/span><\/span><span class="field-kit__count/s',
@@ -179,7 +197,11 @@ final class CounterTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( 'text' ),
-			[ 'label' => 'Demo', 'input_name' => 'demo', 'maxlength' => 10 ],
+			[
+				'label' => 'Demo',
+				'input_name' => 'demo',
+				'maxlength' => 10,
+			],
 			null
 		);
 		$attributes = ( new Renderer() )->control_attributes( $field->with_value( 'abc' ) );
@@ -207,15 +229,24 @@ final class CounterTest extends TestCase {
 	}
 
 	public function test_both_limits_name_each_other(): void {
-		$html = $this->render( 'textarea', [ 'soft_limit' => 60, 'maxlength' => 160 ], 'abc' );
+		$html = $this->render( 'textarea', [
+			'soft_limit' => 60,
+			'maxlength' => 160,
+		], 'abc' );
 
 		$this->assertStringContainsString( '>3 of 60 characters suggested, 160 at most<', $html );
 		$this->assertStringContainsString( '--field-kit-fill:0.05"', $html );
 		$this->assertStringContainsString(
 			'data-count-state="full"',
-			$this->render( 'text', [ 'soft_limit' => 2, 'maxlength' => 3 ], 'abc' )
+			$this->render( 'text', [
+				'soft_limit' => 2,
+				'maxlength' => 3,
+			], 'abc' )
 		);
-		$this->assertStringNotContainsString( 'data-counter', $this->render( 'textarea', [ 'soft_limit' => 60, 'counter' => false ], 'abc' ) );
+		$this->assertStringNotContainsString( 'data-counter', $this->render( 'textarea', [
+			'soft_limit' => 60,
+			'counter' => false,
+		], 'abc' ) );
 	}
 
 	/**
@@ -224,8 +255,17 @@ final class CounterTest extends TestCase {
 	public function test_the_hard_limit_is_refused_on_save_and_the_soft_one_is_not(): void {
 		$set = new FieldSet(
 			[
-				'title' => [ 'type' => 'text', 'label' => 'Title', 'maxlength' => 5, 'soft_limit' => 3 ],
-				'blurb' => [ 'type' => 'textarea', 'label' => 'Blurb', 'maxlength' => 4 ],
+				'title' => [
+					'type' => 'text',
+					'label' => 'Title',
+					'maxlength' => 5,
+					'soft_limit' => 3,
+				],
+				'blurb' => [
+					'type' => 'textarea',
+					'label' => 'Blurb',
+					'maxlength' => 4,
+				],
 			],
 			new ArrayContext(),
 			'c'
@@ -236,9 +276,15 @@ final class CounterTest extends TestCase {
 				'title' => 'Title can be at most 5 characters long.',
 				'blurb' => 'Blurb can be at most 4 characters long.',
 			],
-			$set->validate( [ 'title' => 'héllo!', 'blurb' => "on\ntwo" ] )
+			$set->validate( [
+				'title' => 'héllo!',
+				'blurb' => "on\ntwo",
+			] )
 		);
-		$this->assertSame( [], $set->validate( [ 'title' => 'héllo', 'blurb' => 'four' ] ), 'Characters, not bytes; past soft is fine.' );
+		$this->assertSame( [], $set->validate( [
+			'title' => 'héllo',
+			'blurb' => 'four',
+		] ), 'Characters, not bytes; past soft is fine.' );
 	}
 
 	public function test_a_hidden_input_counts_nothing(): void {
@@ -261,7 +307,10 @@ final class CounterTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( $type ),
-			array_merge( [ 'label' => 'Demo', 'input_name' => 'demo' ], $config ),
+			array_merge( [
+				'label' => 'Demo',
+				'input_name' => 'demo',
+			], $config ),
 			null
 		);
 

@@ -42,7 +42,10 @@ final class RegionTest extends TestCase {
 		return new Field(
 			'region',
 			$type,
-			array_merge( $type->defaults(), [ 'label' => 'Region', 'input_name' => 'region' ], $config ),
+			array_merge( $type->defaults(), [
+				'label' => 'Region',
+				'input_name' => 'region',
+			], $config ),
 			$value
 		);
 	}
@@ -164,7 +167,10 @@ final class RegionTest extends TestCase {
 	 * move anything.
 	 */
 	public function test_the_pair_shares_a_name_and_is_labelled_either_way(): void {
-		$html = $this->render( [ 'country_key' => 'country', 'description' => 'Where.' ], 'CA' );
+		$html = $this->render( [
+			'country_key' => 'country',
+			'description' => 'Where.',
+		], 'CA' );
 
 		$this->assertSame( 2, substr_count( $html, 'name="region"' ) );
 
@@ -181,7 +187,10 @@ final class RegionTest extends TestCase {
 	 * A locked field has nothing to swap, so it is drawn once, disabled.
 	 */
 	public function test_a_disabled_field_does_not_offer_a_swap(): void {
-		$html = $this->render( [ 'country_key' => 'country', 'disabled' => true ], 'CA' );
+		$html = $this->render( [
+			'country_key' => 'country',
+			'disabled' => true,
+		], 'CA' );
 
 		$this->assertStringNotContainsString( 'data-country-key', $html );
 		$this->assertStringNotContainsString( '<select', $html );
@@ -192,7 +201,10 @@ final class RegionTest extends TestCase {
 	 * A fixed country wins over a sibling: there is nothing to follow.
 	 */
 	public function test_a_fixed_country_wins_over_a_sibling(): void {
-		$html = $this->render( [ 'country' => 'US', 'country_key' => 'country' ], 'NY' );
+		$html = $this->render( [
+			'country' => 'US',
+			'country_key' => 'country',
+		], 'NY' );
 
 		$this->assertStringNotContainsString( 'data-country-key', $html );
 		$this->assertStringContainsString( '<option value="NY" selected>New York</option>', $html );
@@ -223,7 +235,10 @@ final class RegionTest extends TestCase {
 	 * the plain select it always was.
 	 */
 	public function test_a_searchable_fixed_country_is_an_enhanced_select(): void {
-		$html = $this->render( [ 'country' => 'US', 'searchable' => true ], 'NY' );
+		$html = $this->render( [
+			'country' => 'US',
+			'searchable' => true,
+		], 'NY' );
 
 		$this->assertMatchesRegularExpression( '/<select[^>]*class="[^"]*field-kit__select--enhanced[^"]*"/', $html );
 		$this->assertStringContainsString( 'data-placeholder="Select a region"', $html );
@@ -232,7 +247,10 @@ final class RegionTest extends TestCase {
 		$this->assertStringNotContainsString( 'field-kit__select--enhanced', $this->render( [ 'country' => 'US' ], 'NY' ) );
 
 		// A country with no list has nothing to search.
-		$this->assertStringNotContainsString( 'field-kit__select--enhanced', $this->render( [ 'country' => 'GB', 'searchable' => true ], 'Kent' ) );
+		$this->assertStringNotContainsString( 'field-kit__select--enhanced', $this->render( [
+			'country' => 'GB',
+			'searchable' => true,
+		], 'Kent' ) );
 	}
 
 	/**
@@ -244,7 +262,10 @@ final class RegionTest extends TestCase {
 	 * the search box once there is a list to search.
 	 */
 	public function test_a_searchable_pair_leaves_the_search_box_to_the_script(): void {
-		$html = $this->render( [ 'country_key' => 'country', 'searchable' => true ], 'CA' );
+		$html = $this->render( [
+			'country_key' => 'country',
+			'searchable' => true,
+		], 'CA' );
 
 		$this->assertMatchesRegularExpression( '/<select[^>]*field-kit__region-select[^>]*data-searchable="true"/', $html );
 		$this->assertStringNotContainsString( 'field-kit__select--enhanced', $html );
@@ -256,7 +277,11 @@ final class RegionTest extends TestCase {
 	 * The keys are the type's own, so setting them is not a mistake.
 	 */
 	public function test_the_keys_are_known(): void {
-		$this->assertSame( [], $this->field( [ 'country' => 'US', 'country_key' => 'country', 'searchable' => true ] )->unknown_keys() );
+		$this->assertSame( [], $this->field( [
+			'country' => 'US',
+			'country_key' => 'country',
+			'searchable' => true,
+		] )->unknown_keys() );
 		$this->assertSame( 'region', ( new Registry() )->get( 'region' )->id() );
 	}
 
@@ -271,7 +296,10 @@ final class RegionTest extends TestCase {
 
 		$this->assertFalse( $found['more'] );
 		$this->assertGreaterThan( 50, count( $found['results'] ) );
-		$this->assertContains( [ 'id' => 'CA', 'text' => 'California' ], $found['results'] );
+		$this->assertContains( [
+			'id' => 'CA',
+			'text' => 'California',
+		], $found['results'] );
 
 		// Case is not the request's problem.
 		$this->assertSame( $found, ( new RegionSource() )->search( '', [ 'country' => 'us' ], 1, 10 ) );

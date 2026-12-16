@@ -81,7 +81,7 @@ const WordsBy = {
 		const help = wrap.querySelector( 'p.description' );
 
 		return {
-			label: label ? label.nodeValue : '',
+			label: label ? label.nodeValue.trimStart() : '',
 			placeholder: box ? box.getAttribute( 'placeholder' ) : '',
 			description: help ? help.textContent : '',
 		};
@@ -116,7 +116,8 @@ const WordsBy = {
 			const was = label.nodeValue.trim();
 			const now = pick( 'label' );
 
-			label.nodeValue = now;
+			// The space a switch's words keep from the switch.
+			label.nodeValue = /^\s*/.exec( label.nodeValue )[ 0 ] + now;
 
 			wrap.querySelectorAll(
 				'input[aria-label], select[aria-label]'
@@ -147,16 +148,20 @@ const WordsBy = {
 	},
 
 	/**
-	 * The text node a field's label starts with.
+	 * The words of a field's label: the first there are in it, which on a
+	 * switch or a box come after the input the label holds.
 	 *
 	 * @param {Element} wrap The field.
 	 * @return {Text|null} The node.
 	 */
 	labelText( wrap ) {
 		const label = wrap.querySelector( 'label[for]' );
-		const first = label ? label.firstChild : null;
 
-		return first && first.nodeType === 3 ? first : null;
+		return (
+			Array.from( label ? label.childNodes : [] ).find(
+				( node ) => 3 === node.nodeType && '' !== node.nodeValue.trim()
+			) || null
+		);
 	},
 
 	/**

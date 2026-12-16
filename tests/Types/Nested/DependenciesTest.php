@@ -31,7 +31,10 @@ final class DependenciesTest extends TestCase {
 				'look' => [
 					'type'   => 'group',
 					'fields' => [
-						'css' => [ 'type' => 'code', 'language' => 'text/css' ],
+						'css' => [
+							'type' => 'code',
+							'language' => 'text/css',
+						],
 					],
 				],
 				'html' => [ 'type' => 'code' ],
@@ -52,7 +55,10 @@ final class DependenciesTest extends TestCase {
 					'type'   => 'repeater',
 					'fields' => [
 						'picture' => [ 'type' => 'image' ],
-						'tint'    => [ 'type' => 'color', 'picker' => 'wordpress' ],
+						'tint'    => [
+							'type' => 'color',
+							'picker' => 'wordpress',
+						],
 					],
 				],
 			]
@@ -139,7 +145,10 @@ final class DependenciesTest extends TestCase {
 				'rows' => [
 					'type'   => 'repeater',
 					'fields' => [
-						'snippet' => [ 'type' => 'code', 'language' => 'application/javascript' ],
+						'snippet' => [
+							'type' => 'code',
+							'language' => 'application/javascript',
+						],
 						'body'    => [ 'type' => 'wysiwyg' ],
 					],
 				],

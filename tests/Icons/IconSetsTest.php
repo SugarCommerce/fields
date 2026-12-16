@@ -193,7 +193,12 @@ final class IconSetsTest extends TestCase {
 		$GLOBALS['fk_filters'][ Icons::filter() ][] = static function ( array $sets ): array {
 			unset( $sets['dashicons'] );
 
-			return [ 'theme' => [ 'label' => 'Theme', 'source' => dirname( __DIR__ ) . '/fixtures/icons/theme' ] ] + $sets;
+			return [
+				'theme' => [
+					'label' => 'Theme',
+					'source' => dirname( __DIR__ ) . '/fixtures/icons/theme',
+				],
+			] + $sets;
 		};
 
 		$this->assertSame( [ 'theme', 'heroicons-outline', 'heroicons-solid', 'wordpress' ], array_keys( Icons::sets() ) );
@@ -274,7 +279,10 @@ final class IconSetsTest extends TestCase {
 	 * An icon is drawn inline, in the text's colour, at the size asked.
 	 */
 	public function test_an_icon_is_drawn_inline(): void {
-		$html = Icons::svg( 'heroicons-outline:shopping-cart', [ 'size' => 24, 'class' => 'shop-icon' ] );
+		$html = Icons::svg( 'heroicons-outline:shopping-cart', [
+			'size' => 24,
+			'class' => 'shop-icon',
+		] );
 
 		$this->assertStringStartsWith( '<svg width="24" height="24" class="shop-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"', $html );
 		$this->assertStringContainsString( 'stroke="currentColor"', $html );
@@ -322,7 +330,12 @@ final class IconSetsTest extends TestCase {
 
 		$this->assertSame(
 			'<span class="dashicons dashicons-star-filled sugarcommerce-icon is-on" style="width:16px;height:16px;font-size:16px;color:red" role="img" aria-label="Starred"></span>',
-			Icons::render( 'star-filled', [ 'size' => 16, 'class' => 'is-on', 'style' => 'color:red', 'label' => 'Starred' ] )
+			Icons::render( 'star-filled', [
+				'size' => 16,
+				'class' => 'is-on',
+				'style' => 'color:red',
+				'label' => 'Starred',
+			] )
 		);
 
 		// The stylesheet the font needs is asked for.
@@ -460,7 +473,10 @@ final class IconSetsTest extends TestCase {
 	public function test_dashicons_fall_back_to_the_font(): void {
 		$icons = Dashicons::icons( self::fixtures() . '/core/missing.svg', self::fixtures() . '/core/dashicons.css' );
 
-		$this->assertSame( [ 'cart' => '', 'store' => '' ], $icons );
+		$this->assertSame( [
+			'cart' => '',
+			'store' => '',
+		], $icons );
 
 		Icons::register(
 			'font',
@@ -514,8 +530,16 @@ final class IconSetsTest extends TestCase {
 	 */
 	public function test_the_version_follows_the_icons(): void {
 		Icons::register( 'a', [ 'source' => static fn() => [ 'one' => '' ] ] );
-		Icons::register( 'b', [ 'source' => static fn() => [ 'one' => '', 'two' => '' ] ] );
-		Icons::register( 'c', [ 'source' => static fn() => [ 'one' => '' ], 'version' => '9.9' ] );
+		Icons::register( 'b', [
+			'source' => static fn() => [
+				'one' => '',
+				'two' => '',
+			],
+		] );
+		Icons::register( 'c', [
+			'source' => static fn() => [ 'one' => '' ],
+			'version' => '9.9',
+		] );
 
 		$this->assertNotSame( Icons::get( 'a' )->version(), Icons::get( 'b' )->version() );
 		$this->assertSame( '9.9', Icons::get( 'c' )->version() );
@@ -560,12 +584,12 @@ final class IconSetsTest extends TestCase {
 	 * would be black whatever the text around it.
 	 */
 	public function test_the_wordpress_set_is_cores_icon_library(): void {
-		$svg = Icons::svg( 'wordpress:cart' );
+		$svg = Icons::svg( 'WordPress:cart' );
 
 		$this->assertStringContainsString( 'M8.5 17c-.8 0-1.5.7-1.5 1.5', $svg, 'Not core\'s cart.' );
 		$this->assertStringContainsString( 'fill="currentColor"', $svg );
-		$this->assertTrue( Icons::exists( 'wordpress:star-filled' ) );
-		$this->assertFalse( Icons::exists( 'wordpress:extra-icon' ), 'Another collection\'s icon.' );
+		$this->assertTrue( Icons::exists( 'WordPress:star-filled' ) );
+		$this->assertFalse( Icons::exists( 'WordPress:extra-icon' ), 'Another collection\'s icon.' );
 	}
 
 	/**

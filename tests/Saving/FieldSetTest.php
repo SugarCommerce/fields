@@ -49,12 +49,23 @@ final class FieldSetTest extends TestCase {
 	public function test_values_round_trip(): void {
 		[ $set, $context ] = $this->option_set(
 			[
-				'name'  => [ 'type' => 'text', 'label' => 'Name' ],
-				'count' => [ 'type' => 'number', 'label' => 'Count', 'min' => 0, 'max' => 10 ],
+				'name'  => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'count' => [
+					'type' => 'number',
+					'label' => 'Count',
+					'min' => 0,
+					'max' => 10,
+				],
 			]
 		);
 
-		$set->save( [ 'name' => 'Widget', 'count' => '4' ] );
+		$set->save( [
+			'name' => 'Widget',
+			'count' => '4',
+		] );
 
 		$this->assertSame( 'Widget', $context->values()['name'] );
 		$this->assertSame( 4, $context->values()['count'] );
@@ -72,9 +83,17 @@ final class FieldSetTest extends TestCase {
 			]
 		);
 
-		$set->save( [ 'a' => '1', 'b' => '2', 'c' => '3' ] );
+		$set->save( [
+			'a' => '1',
+			'b' => '2',
+			'c' => '3',
+		] );
 
-		$this->assertSame( [ 'a' => '1', 'b' => '2', 'c' => '3' ], $context->values() );
+		$this->assertSame( [
+			'a' => '1',
+			'b' => '2',
+			'c' => '3',
+		], $context->values() );
 	}
 
 	/**
@@ -82,7 +101,13 @@ final class FieldSetTest extends TestCase {
 	 */
 	public function test_number_is_clamped(): void {
 		[ $set, $context ] = $this->option_set(
-			[ 'count' => [ 'type' => 'number', 'min' => 1, 'max' => 5 ] ]
+			[
+				'count' => [
+					'type' => 'number',
+					'min' => 1,
+					'max' => 5,
+				],
+			]
 		);
 
 		$set->save( [ 'count' => '99' ] );
@@ -98,7 +123,12 @@ final class FieldSetTest extends TestCase {
 	 */
 	public function test_zero_is_a_value_not_emptiness(): void {
 		[ $set, $context ] = $this->option_set(
-			[ 'enabled' => [ 'type' => 'checkbox', 'default' => 1 ] ]
+			[
+				'enabled' => [
+					'type' => 'checkbox',
+					'default' => 1,
+				],
+			]
 		);
 
 		$set->save( [ 'enabled' => '0' ] );
@@ -469,15 +499,24 @@ final class FieldSetTest extends TestCase {
 		[ $set, $context ] = $this->option_set(
 			[
 				'enabled' => [ 'type' => 'checkbox' ],
-				'detail'  => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ] ],
+				'detail'  => [
+					'type' => 'text',
+					'show_when' => [ 'enabled' => 1 ],
+				],
 			]
 		);
 
-		$set->save( [ 'enabled' => '1', 'detail' => 'kept' ] );
+		$set->save( [
+			'enabled' => '1',
+			'detail' => 'kept',
+		] );
 		$this->assertSame( 'kept', $context->values()['detail'] );
 
 		// Submitted again with the trigger off but the value still posted.
-		$set->save( [ 'enabled' => '0', 'detail' => 'should not survive' ] );
+		$set->save( [
+			'enabled' => '0',
+			'detail' => 'should not survive',
+		] );
 		$this->assertArrayNotHasKey( 'detail', $context->values() );
 	}
 
@@ -489,7 +528,14 @@ final class FieldSetTest extends TestCase {
 		$when = [
 			'any' => [
 				[ 'service' => 'turnstile' ],
-				[ 'service' => 'recaptcha', [ 'field' => 'version', 'operator' => '!=', 'value' => 'v3' ] ],
+				[
+					'service' => 'recaptcha',
+					[
+						'field' => 'version',
+						'operator' => '!=',
+						'value' => 'v3',
+					],
+				],
 			],
 		];
 
@@ -497,17 +543,32 @@ final class FieldSetTest extends TestCase {
 			[
 				'service' => [ 'type' => 'text' ],
 				'version' => [ 'type' => 'text' ],
-				'theme'   => [ 'type' => 'text', 'show_when' => $when ],
+				'theme'   => [
+					'type' => 'text',
+					'show_when' => $when,
+				],
 			]
 		);
 
-		$set->save( [ 'service' => 'turnstile', 'version' => 'v3', 'theme' => 'dark' ] );
+		$set->save( [
+			'service' => 'turnstile',
+			'version' => 'v3',
+			'theme' => 'dark',
+		] );
 		$this->assertSame( 'dark', $context->values()['theme'], 'Shown by the first group.' );
 
-		$set->save( [ 'service' => 'recaptcha', 'version' => 'v2', 'theme' => 'light' ] );
+		$set->save( [
+			'service' => 'recaptcha',
+			'version' => 'v2',
+			'theme' => 'light',
+		] );
 		$this->assertSame( 'light', $context->values()['theme'], 'Shown by the second.' );
 
-		$set->save( [ 'service' => 'recaptcha', 'version' => 'v3', 'theme' => 'dark' ] );
+		$set->save( [
+			'service' => 'recaptcha',
+			'version' => 'v3',
+			'theme' => 'dark',
+		] );
 		$this->assertArrayNotHasKey( 'theme', $context->values(), 'Shown by neither.' );
 	}
 
@@ -531,18 +592,47 @@ final class FieldSetTest extends TestCase {
 
 		$set = new FieldSet(
 			[
-				'enabled' => [ 'type' => 'toggle', 'disabled' => true ],
-				'mode'    => [ 'type' => 'select', 'options' => [ 'live' => 'Live', 'test' => 'Test' ], 'badge' => 'Pro' ],
-				'detail'  => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ] ],
-				'live'    => [ 'type' => 'text', 'show_when' => [ 'mode' => 'live' ] ],
-				'test'    => [ 'type' => 'text', 'show_when' => [ 'mode' => 'test' ] ],
+				'enabled' => [
+					'type' => 'toggle',
+					'disabled' => true,
+				],
+				'mode'    => [
+					'type' => 'select',
+					'options' => [
+						'live' => 'Live',
+						'test' => 'Test',
+					],
+					'badge' => 'Pro',
+				],
+				'detail'  => [
+					'type' => 'text',
+					'show_when' => [ 'enabled' => 1 ],
+				],
+				'live'    => [
+					'type' => 'text',
+					'show_when' => [ 'mode' => 'live' ],
+				],
+				'test'    => [
+					'type' => 'text',
+					'show_when' => [ 'mode' => 'test' ],
+				],
 			],
 			$context
 		);
 
-		$set->save( [ 'enabled' => '0', 'detail' => 'after', 'live' => 'after', 'test' => 'forged' ] );
+		$set->save( [
+			'enabled' => '0',
+			'detail' => 'after',
+			'live' => 'after',
+			'test' => 'forged',
+		] );
 
-		$this->assertSame( [ 'enabled' => 1, 'mode' => 'live', 'detail' => 'after', 'live' => 'after' ], $context->values() );
+		$this->assertSame( [
+			'enabled' => 1,
+			'mode' => 'live',
+			'detail' => 'after',
+			'live' => 'after',
+		], $context->values() );
 	}
 
 	/**
@@ -553,19 +643,33 @@ final class FieldSetTest extends TestCase {
 		[ $set, $context ] = $this->option_set(
 			[
 				'enabled' => [ 'type' => 'checkbox' ],
-				'key'     => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ], 'keep_when_hidden' => true ],
-				'detail'  => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ] ],
+				'key'     => [
+					'type' => 'text',
+					'show_when' => [ 'enabled' => 1 ],
+					'keep_when_hidden' => true,
+				],
+				'detail'  => [
+					'type' => 'text',
+					'show_when' => [ 'enabled' => 1 ],
+				],
 			]
 		);
 
-		$set->save( [ 'enabled' => '1', 'key' => 'k-1', 'detail' => 'd' ] );
+		$set->save( [
+			'enabled' => '1',
+			'key' => 'k-1',
+			'detail' => 'd',
+		] );
 		$set->save( [ 'enabled' => '0' ] );
 
 		$this->assertSame( 'k-1', $context->values()['key'], 'Kept while switched off.' );
 		$this->assertArrayNotHasKey( 'detail', $context->values(), 'Without the option, dropped as before.' );
 
 		// Nothing posted for it can change it while it is hidden.
-		$set->save( [ 'enabled' => '0', 'key' => 'forged' ] );
+		$set->save( [
+			'enabled' => '0',
+			'key' => 'forged',
+		] );
 		$this->assertSame( 'k-1', $context->values()['key'] );
 	}
 
@@ -575,13 +679,20 @@ final class FieldSetTest extends TestCase {
 	public function test_layout_fields_are_never_stored(): void {
 		[ $set, $context ] = $this->option_set(
 			[
-				'intro' => [ 'type' => 'heading', 'label' => 'Intro' ],
+				'intro' => [
+					'type' => 'heading',
+					'label' => 'Intro',
+				],
 				'rule'  => [ 'type' => 'separator' ],
 				'real'  => [ 'type' => 'text' ],
 			]
 		);
 
-		$set->save( [ 'intro' => 'x', 'rule' => 'y', 'real' => 'z' ] );
+		$set->save( [
+			'intro' => 'x',
+			'rule' => 'y',
+			'real' => 'z',
+		] );
 
 		$this->assertSame( [ 'real' => 'z' ], $context->values() );
 	}
@@ -613,10 +724,18 @@ final class FieldSetTest extends TestCase {
 			]
 		);
 
-		$set->save( [ 'address' => [ 'street' => '1 High St', 'active' => '1' ] ] );
+		$set->save( [
+			'address' => [
+				'street' => '1 High St',
+				'active' => '1',
+			],
+		] );
 
 		$this->assertSame(
-			[ 'street' => '1 High St', 'active' => 1 ],
+			[
+				'street' => '1 High St',
+				'active' => 1,
+			],
 			$context->values()['address']
 		);
 	}
@@ -668,8 +787,14 @@ final class FieldSetTest extends TestCase {
 	public function test_dependencies_are_collected_and_deduplicated(): void {
 		[ $set ] = $this->option_set(
 			[
-				'one'   => [ 'type' => 'color', 'picker' => 'wordpress' ],
-				'two'   => [ 'type' => 'color', 'picker' => 'wordpress' ],
+				'one'   => [
+					'type' => 'color',
+					'picker' => 'wordpress',
+				],
+				'two'   => [
+					'type' => 'color',
+					'picker' => 'wordpress',
+				],
 				'three' => [ 'type' => 'color' ],
 			]
 		);
@@ -692,7 +817,12 @@ final class FieldSetTest extends TestCase {
 		$this->assertSame( [], $set->dependencies()['scripts'] );
 		$this->assertSame( [], $set->dependencies()['styles'] );
 
-		[ $alpha ] = $this->option_set( [ 'one' => [ 'type' => 'color', 'alpha' => true ] ] );
+		[ $alpha ] = $this->option_set( [
+			'one' => [
+				'type' => 'color',
+				'alpha' => true,
+			],
+		] );
 
 		// Alpha is only core's, so asking for it asks for core's picker.
 		$this->assertSame( [ 'jquery', 'wp-color-picker' ], $alpha->dependencies()['scripts'] );
@@ -709,9 +839,18 @@ final class FieldSetTest extends TestCase {
 	public function test_code_editor_languages_are_collected(): void {
 		[ $set ] = $this->option_set(
 			[
-				'css'   => [ 'type' => 'code', 'language' => 'text/css' ],
-				'html'  => [ 'type' => 'code', 'language' => 'text/html' ],
-				'again' => [ 'type' => 'code', 'language' => 'text/css' ],
+				'css'   => [
+					'type' => 'code',
+					'language' => 'text/css',
+				],
+				'html'  => [
+					'type' => 'code',
+					'language' => 'text/html',
+				],
+				'again' => [
+					'type' => 'code',
+					'language' => 'text/css',
+				],
 			]
 		);
 
@@ -743,13 +882,19 @@ final class FieldSetTest extends TestCase {
 					'max'               => 10,
 					'sanitize_callback' => static fn( $value ) => 'saw ' . $value,
 				],
-				'plain' => [ 'type' => 'number', 'max' => 10 ],
+				'plain' => [
+					'type' => 'number',
+					'max' => 10,
+				],
 			],
 			$context,
 			''
 		);
 
-		$set->save( [ 'count' => '9999', 'plain' => '9999' ] );
+		$set->save( [
+			'count' => '9999',
+			'plain' => '9999',
+		] );
 
 		// The callback saw the raw value, not one already clamped to 10.
 		$this->assertSame( 'saw 9999', $context->values()['count'] );

@@ -492,7 +492,12 @@ final class ContextTest extends TestCase {
 			$GLOBALS['fk_options'] = [];
 
 			$inner = new OptionContext( 'fk_test' );
-			$set   = new FieldSet( [ 'api_key' => [ 'type' => 'text', 'encrypted' => true ] ], new ConstantContext( new EncryptedContext( $inner ) ), 'fk_test' );
+			$set   = new FieldSet( [
+				'api_key' => [
+					'type' => 'text',
+					'encrypted' => true,
+				],
+			], new ConstantContext( new EncryptedContext( $inner ) ), 'fk_test' );
 
 			$set->save( [ 'api_key' => $typed ] );
 
@@ -518,7 +523,12 @@ final class ContextTest extends TestCase {
 
 		$inner   = new OptionContext( 'fk_test' );
 		$context = new ConstantContext( new EncryptedContext( $inner ) );
-		$set     = new FieldSet( [ 'api_key' => [ 'type' => 'text', 'encrypted' => true ] ], $context, 'fk_test' );
+		$set     = new FieldSet( [
+			'api_key' => [
+				'type' => 'text',
+				'encrypted' => true,
+			],
+		], $context, 'fk_test' );
 
 		$set->save( [ 'api_key' => 'sk-secret-value' ] );
 
@@ -530,7 +540,12 @@ final class ContextTest extends TestCase {
 		$this->assertSame( $ciphertext, $GLOBALS['fk_options']['fk_test']['api_key'] );
 
 		// Ciphertext for another purpose does not open here, so it is typed.
-		$other = new FieldSet( [ 'api_key' => [ 'type' => 'text', 'encrypted' => 'someone-else/keys' ] ], $context, 'fk_test' );
+		$other = new FieldSet( [
+			'api_key' => [
+				'type' => 'text',
+				'encrypted' => 'someone-else/keys',
+			],
+		], $context, 'fk_test' );
 
 		$this->assertSame( [ 'api_key' => "This value can't start with fkenc:" ], $other->validate( [ 'api_key' => $ciphertext ] ) );
 	}

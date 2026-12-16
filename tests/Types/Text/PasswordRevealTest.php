@@ -55,7 +55,10 @@ final class PasswordRevealTest extends TestCase {
 	public function test_an_affix_sits_inside_the_reveal(): void {
 		$this->assertMatchesRegularExpression(
 			'/<span class="field-kit__password"><span class="field-kit__adorned[^"]*">.*<\/span><button/s',
-			$this->render( [ 'reveal' => true, 'prefix' => 'sk_' ] )
+			$this->render( [
+				'reveal' => true,
+				'prefix' => 'sk_',
+			] )
 		);
 	}
 
@@ -85,7 +88,10 @@ final class PasswordRevealTest extends TestCase {
 		$field = new Field(
 			'secret',
 			( new Registry() )->get( 'password' ),
-			array_merge( [ 'label' => 'Secret', 'input_name' => 'secret' ], $config ),
+			array_merge( [
+				'label' => 'Secret',
+				'input_name' => 'secret',
+			], $config ),
 			null
 		);
 

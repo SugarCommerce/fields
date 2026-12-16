@@ -51,7 +51,10 @@ final class AdornmentTest extends TestCase {
 
 		$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/field-kit.css' ) );
 
-		foreach ( [ 'prefix' => '2.75rem', 'suffix' => '2.25rem' ] as $side => $room ) {
+		foreach ( [
+			'prefix' => '2.75rem',
+			'suffix' => '2.25rem',
+		] as $side => $room ) {
 			$this->assertMatchesRegularExpression(
 				'/\.field-kit__adorned--' . $side . ' > input\.small-text\.field-kit__input\s*\{\s*width:\s*calc\(\s*65px \+ ' . preg_quote( $room, '/' ) . '\s*\)/',
 				$css,
@@ -73,7 +76,10 @@ final class AdornmentTest extends TestCase {
 	public function test_both_sides_can_be_set_at_once(): void {
 		$this->assertStringContainsString(
 			'class="field-kit__adorned field-kit__adorned--prefix field-kit__adorned--suffix field-kit__adorned--wide-suffix"',
-			$this->render( 'text', [ 'prefix' => '$', 'suffix' => 'USD' ], '5' )
+			$this->render( 'text', [
+				'prefix' => '$',
+				'suffix' => 'USD',
+			], '5' )
 		);
 	}
 
@@ -110,7 +116,11 @@ final class AdornmentTest extends TestCase {
 	public function test_the_affix_comes_before_the_description(): void {
 		$html = $this->render(
 			'number',
-			[ 'prefix' => '$', 'suffix' => '%', 'description' => 'Applied at checkout.' ],
+			[
+				'prefix' => '$',
+				'suffix' => '%',
+				'description' => 'Applied at checkout.',
+			],
 			'10'
 		);
 
@@ -161,7 +171,10 @@ final class AdornmentTest extends TestCase {
 	}
 
 	public function test_a_hidden_input_has_no_box_to_draw_in(): void {
-		$html = $this->render( 'hidden', [ 'prefix' => '$', 'suffix' => '%' ], '1' );
+		$html = $this->render( 'hidden', [
+			'prefix' => '$',
+			'suffix' => '%',
+		], '1' );
 
 		$this->assertStringNotContainsString( 'field-kit__adorn', $html );
 		$this->assertStringContainsString( 'type="hidden"', $html );
@@ -194,7 +207,10 @@ final class AdornmentTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( $type ),
-			array_merge( [ 'label' => 'Demo', 'input_name' => 'demo' ], $config ),
+			array_merge( [
+				'label' => 'Demo',
+				'input_name' => 'demo',
+			], $config ),
 			null
 		);
 

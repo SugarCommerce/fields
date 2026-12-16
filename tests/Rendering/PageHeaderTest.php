@@ -276,7 +276,10 @@ final class PageHeaderTest extends TestCase {
 	 * Which is right for a wordmark: it reads as part of the heading.
 	 */
 	public function test_a_logo_sits_beside_the_title(): void {
-		$html = PageHeader::render( [ 'title' => 'Orders', 'logo' => 'https://example.test/logo.png' ] );
+		$html = PageHeader::render( [
+			'title' => 'Orders',
+			'logo' => 'https://example.test/logo.png',
+		] );
 
 		$this->assertMatchesRegularExpression(
 			'/privacy-settings-title-section[^>]*>\s*<img[^>]*field-kit__page-logo/',
@@ -321,7 +324,10 @@ final class PageHeaderTest extends TestCase {
 	 * it twice.
 	 */
 	public function test_a_logo_is_decorative(): void {
-		$html = PageHeader::render( [ 'title' => 'Orders', 'logo' => 'https://example.test/logo.png' ] );
+		$html = PageHeader::render( [
+			'title' => 'Orders',
+			'logo' => 'https://example.test/logo.png',
+		] );
 
 		$this->assertMatchesRegularExpression( '/<img[^>]*alt=""/', $html );
 	}
@@ -339,8 +345,15 @@ final class PageHeaderTest extends TestCase {
 			[
 				'title' => 'Reports',
 				'tabs'  => [
-					'tiles'  => [ 'label' => 'Tiles', 'url' => '#', 'icon' => 'chart-bar' ],
-					'charts' => [ 'label' => 'Charts', 'url' => '#' ],
+					'tiles'  => [
+						'label' => 'Tiles',
+						'url' => '#',
+						'icon' => 'chart-bar',
+					],
+					'charts' => [
+						'label' => 'Charts',
+						'url' => '#',
+					],
 				],
 			]
 		);
@@ -396,5 +409,4 @@ final class PageHeaderTest extends TestCase {
 			$html
 		);
 	}
-
 }

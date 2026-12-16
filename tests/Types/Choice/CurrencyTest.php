@@ -38,7 +38,10 @@ final class CurrencyTest extends TestCase {
 		return new Field(
 			'currency',
 			$type,
-			array_merge( $type->defaults(), [ 'label' => 'Currency', 'input_name' => 'currency' ], $config ),
+			array_merge( $type->defaults(), [
+				'label' => 'Currency',
+				'input_name' => 'currency',
+			], $config ),
 			$value
 		);
 	}
@@ -93,7 +96,12 @@ final class CurrencyTest extends TestCase {
 	 * beyond the options is consulted.
 	 */
 	public function test_a_custom_list_works(): void {
-		$config = [ 'options' => [ 'ZAR' => 'Rand', 'NGN' => 'Naira' ] ];
+		$config = [
+			'options' => [
+				'ZAR' => 'Rand',
+				'NGN' => 'Naira',
+			],
+		];
 
 		$html = ( new Renderer() )->render( $this->field( $config ) );
 

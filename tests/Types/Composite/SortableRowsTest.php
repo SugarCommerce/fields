@@ -68,7 +68,13 @@ final class SortableRowsTest extends TestCase {
 	}
 
 	public function test_each_row_is_the_callers_between_the_handle_and_the_switch(): void {
-		$html = $this->render( $this->field( [ 'class' => 'shop-gateways', 'head' => '<div class="head">Gateway</div>' ], [ 'order' => [ 'paypal', 'stripe' ], 'off' => [ 'stripe' ] ] ) );
+		$html = $this->render( $this->field( [
+			'class' => 'shop-gateways',
+			'head' => '<div class="head">Gateway</div>',
+		], [
+			'order' => [ 'paypal', 'stripe' ],
+			'off' => [ 'stripe' ],
+		] ) );
 
 		$this->assertMatchesRegularExpression( '/<div class="field-kit__sortable-rows shop-gateways" data-handles="true">/', $html );
 		$this->assertStringContainsString( '<input type="hidden" name="shop[gateways][on][]" value=""><div class="head">Gateway</div><ol class="field-kit__sortable field-kit__sortable--rows" data-drag="lift"', $html );
@@ -102,7 +108,10 @@ final class SortableRowsTest extends TestCase {
 	}
 
 	public function test_on_can_be_said_outright_and_nothing_said_is_all_on(): void {
-		$on = $this->render( $this->field( [], [ 'order' => [ 'bank', 'stripe', 'paypal' ], 'on' => [ 'bank' ] ] ) );
+		$on = $this->render( $this->field( [], [
+			'order' => [ 'bank', 'stripe', 'paypal' ],
+			'on' => [ 'bank' ],
+		] ) );
 
 		$this->assertSame( [ 'bank', 'stripe', 'paypal' ], $this->keys( $on ) );
 		$this->assertSame( 2, substr_count( $on, 'is-off' ) );

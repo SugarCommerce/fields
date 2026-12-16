@@ -44,7 +44,11 @@ final class CallbacksTest extends TestCase {
 			[ 'exclude' ]
 		);
 
-		$source->search( 'q', [ 'exclude' => '12', 'post_status' => 'private', 'meta_key' => 'x' ], 1, 20 );
+		$source->search( 'q', [
+			'exclude' => '12',
+			'post_status' => 'private',
+			'meta_key' => 'x',
+		], 1, 20 );
 
 		$this->assertSame( [ 'exclude' => '12' ], $seen );
 	}
@@ -75,7 +79,10 @@ final class CallbacksTest extends TestCase {
 	public function test_results_are_paged(): void {
 		$source = new CallbackSource(
 			'demo',
-			static fn() => array_map( static fn( int $i ) => [ 'id' => (string) $i, 'text' => "Item $i" ], range( 1, 45 ) )
+			static fn() => array_map( static fn( int $i ) => [
+				'id' => (string) $i,
+				'text' => "Item $i",
+			], range( 1, 45 ) )
 		);
 
 		$first = $source->search( '', [], 1, 20 );
@@ -100,7 +107,12 @@ final class CallbacksTest extends TestCase {
 		$seen   = null;
 		$source = new CallbackSource(
 			'demo',
-			static fn( $term ) => [ [ 'id' => 'found', 'text' => "Found {$term}" ] ],
+			static fn( $term ) => [
+				[
+					'id' => 'found',
+					'text' => "Found {$term}",
+				],
+			],
 			'edit_posts',
 			[ 'month' ],
 			null,
@@ -114,7 +126,10 @@ final class CallbacksTest extends TestCase {
 
 		$this->assertTrue( $source->has_initial() );
 
-		$first = $source->search( '  ', [ 'month' => '2026-06', 'role' => 'admin' ], 1, 10 );
+		$first = $source->search( '  ', [
+			'month' => '2026-06',
+			'role' => 'admin',
+		], 1, 10 );
 
 		$this->assertSame( [ 'month' => '2026-06' ], $seen );
 		$this->assertCount( 10, $first['results'] );
@@ -129,7 +144,12 @@ final class CallbacksTest extends TestCase {
 
 		$this->assertSame( 'Found keys', $source->search( 'keys', [], 1, 10 )['results'][0]['text'] );
 
-		$plain = new CallbackSource( 'demo', static fn( $term ) => [ [ 'id' => 'x', 'text' => "[{$term}]" ] ] );
+		$plain = new CallbackSource( 'demo', static fn( $term ) => [
+			[
+				'id' => 'x',
+				'text' => "[{$term}]",
+			],
+		] );
 
 		$this->assertFalse( $plain->has_initial() );
 		$this->assertSame( '[]', $plain->search( '', [], 1, 10 )['results'][0]['text'] );

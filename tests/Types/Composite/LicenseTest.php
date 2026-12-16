@@ -31,7 +31,12 @@ final class LicenseTest extends TestCase {
 	 */
 	private function render( array $config = [] ): string {
 		return ( new FieldSet(
-			[ 'lic' => array_merge( [ 'type' => 'license', 'label' => 'Licence key' ], $config ) ],
+			[
+				'lic' => array_merge( [
+					'type' => 'license',
+					'label' => 'Licence key',
+				], $config ),
+			],
 			new ArrayContext( [ 'lic' => 'AP-1234-5678-9012' ] ),
 			''
 		) )->render();
@@ -96,7 +101,10 @@ final class LicenseTest extends TestCase {
 	public function test_site_usage_is_shown_when_known(): void {
 		$this->assertStringContainsString(
 			'1 of 3 sites',
-			$this->render( [ 'is_active' => true, 'sites' => [ 1, 3 ] ] )
+			$this->render( [
+				'is_active' => true,
+				'sites' => [ 1, 3 ],
+			] )
 		);
 
 		// Not invented when it is not known. The span is there — the script

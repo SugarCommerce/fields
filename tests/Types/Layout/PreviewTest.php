@@ -74,8 +74,15 @@ final class PreviewTest extends TestCase {
 			]
 		);
 
-		$this->assertSame( [ 'html' => "<ul><li>a@example.com\nb.test</li></ul>" ], $handler( [ 'what' => "a@example.com\nb.test", 'other' => 'x', 'rule' => [ 'no' ] ] ) );
-		$this->assertSame( [ 'what' => "a@example.com\nb.test", 'rule' => '' ], $given );
+		$this->assertSame( [ 'html' => "<ul><li>a@example.com\nb.test</li></ul>" ], $handler( [
+			'what' => "a@example.com\nb.test",
+			'other' => 'x',
+			'rule' => [ 'no' ],
+		] ) );
+		$this->assertSame( [
+			'what' => "a@example.com\nb.test",
+			'rule' => '',
+		], $given );
 
 		$this->assertNull( $type->lookup_handler( [ 'callback' => 'strtoupper' ] ), 'A function named in a string is no callback here.' );
 		$this->assertNull( $type->lookup_handler( [] ) );
@@ -85,8 +92,14 @@ final class PreviewTest extends TestCase {
 	public function test_the_route_asks_it_and_says_a_refusal(): void {
 		$type = ( new Registry() )->get( 'preview' );
 
-		Lookups::shared()->register( 'shop_preview', $type->lookup_handler( [ 'watch' => [ 'name' ], 'callback' => static fn( array $values ): string => '<code>' . esc_html( strtoupper( $values['name'] ) ) . '</code>' ] ), '' );
-		Lookups::shared()->register( 'refusing_preview', $type->lookup_handler( [ 'watch' => [ 'name' ], 'callback' => static fn(): WP_Error => new WP_Error( 'nope', 'Nope.' ) ] ), '' );
+		Lookups::shared()->register( 'shop_preview', $type->lookup_handler( [
+			'watch' => [ 'name' ],
+			'callback' => static fn( array $values ): string => '<code>' . esc_html( strtoupper( $values['name'] ) ) . '</code>',
+		] ), '' );
+		Lookups::shared()->register( 'refusing_preview', $type->lookup_handler( [
+			'watch' => [ 'name' ],
+			'callback' => static fn(): WP_Error => new WP_Error( 'nope', 'Nope.' ),
+		] ), '' );
 
 		$controller = new LookupController();
 		$ask        = static function ( string $name, array $values ): WP_REST_Request {

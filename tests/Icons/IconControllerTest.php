@@ -125,7 +125,10 @@ final class IconControllerTest extends TestCase {
 	 * there are in all.
 	 */
 	public function test_a_page_of_icons(): void {
-		$response = ( new IconController() )->icons( $this->request( [ 'set' => 'heroicons-outline', 'per_page' => 100 ] ) );
+		$response = ( new IconController() )->icons( $this->request( [
+			'set' => 'heroicons-outline',
+			'per_page' => 100,
+		] ) );
 		$data     = $response->get_data();
 
 		$this->assertSame( 200, $response->get_status() );
@@ -141,15 +144,26 @@ final class IconControllerTest extends TestCase {
 		$this->assertStringStartsWith( '<svg aria-hidden="true" focusable="false"', $first['svg'] );
 
 		// The last page has what is left.
-		$last = ( new IconController() )->icons( $this->request( [ 'set' => 'heroicons-outline', 'per_page' => 100, 'page' => 4 ] ) )->get_data();
+		$last = ( new IconController() )->icons( $this->request( [
+			'set' => 'heroicons-outline',
+			'per_page' => 100,
+			'page' => 4,
+		] ) )->get_data();
 		$this->assertCount( 24, $last['icons'] );
 
 		// Past the end is an empty page, not an error.
-		$past = ( new IconController() )->icons( $this->request( [ 'set' => 'heroicons-outline', 'per_page' => 100, 'page' => 9 ] ) )->get_data();
+		$past = ( new IconController() )->icons( $this->request( [
+			'set' => 'heroicons-outline',
+			'per_page' => 100,
+			'page' => 9,
+		] ) )->get_data();
 		$this->assertSame( [], $past['icons'] );
 
 		// A page larger than the most allowed is the most allowed.
-		$huge = ( new IconController() )->icons( $this->request( [ 'set' => 'heroicons-outline', 'per_page' => 5000 ] ) )->get_data();
+		$huge = ( new IconController() )->icons( $this->request( [
+			'set' => 'heroicons-outline',
+			'per_page' => 5000,
+		] ) )->get_data();
 		$this->assertCount( IconController::MAX_PER_PAGE, $huge['icons'] );
 	}
 
@@ -157,12 +171,18 @@ final class IconControllerTest extends TestCase {
 	 * A search narrows the set, best match first.
 	 */
 	public function test_search(): void {
-		$data = ( new IconController() )->icons( $this->request( [ 'set' => 'wordpress', 'search' => 'cart' ] ) )->get_data();
+		$data = ( new IconController() )->icons( $this->request( [
+			'set' => 'wordpress',
+			'search' => 'cart',
+		] ) )->get_data();
 
 		$this->assertGreaterThanOrEqual( 1, $data['total'] );
-		$this->assertSame( 'wordpress:cart', $data['icons'][0]['value'] );
+		$this->assertSame( 'WordPress:cart', $data['icons'][0]['value'] );
 
-		$none = ( new IconController() )->icons( $this->request( [ 'set' => 'wordpress', 'search' => 'zzzz' ] ) )->get_data();
+		$none = ( new IconController() )->icons( $this->request( [
+			'set' => 'wordpress',
+			'search' => 'zzzz',
+		] ) )->get_data();
 
 		$this->assertSame( 0, $none['total'] );
 		$this->assertSame( 0, $none['pages'] );
@@ -210,12 +230,24 @@ final class IconControllerTest extends TestCase {
 
 		$this->assertSame( $base, $tag( [ 'set' => 'heroicons-solid' ] ) );
 		$this->assertNotSame( $base, $tag( [ 'set' => 'heroicons-outline' ] ) );
-		$this->assertNotSame( $base, $tag( [ 'set' => 'heroicons-solid', 'search' => 'cart' ] ) );
-		$this->assertNotSame( $base, $tag( [ 'set' => 'heroicons-solid', 'page' => 2 ] ) );
-		$this->assertNotSame( $base, $tag( [ 'set' => 'heroicons-solid', 'per_page' => 10 ] ) );
+		$this->assertNotSame( $base, $tag( [
+			'set' => 'heroicons-solid',
+			'search' => 'cart',
+		] ) );
+		$this->assertNotSame( $base, $tag( [
+			'set' => 'heroicons-solid',
+			'page' => 2,
+		] ) );
+		$this->assertNotSame( $base, $tag( [
+			'set' => 'heroicons-solid',
+			'per_page' => 10,
+		] ) );
 
 		// A set whose icons change has a new tag.
-		Icons::register( 'heroicons-solid', [ 'source' => dirname( __DIR__ ) . '/fixtures/icons/theme', 'version' => 'changed' ] );
+		Icons::register( 'heroicons-solid', [
+			'source' => dirname( __DIR__ ) . '/fixtures/icons/theme',
+			'version' => 'changed',
+		] );
 		$this->assertNotSame( $base, $tag( [ 'set' => 'heroicons-solid' ] ) );
 	}
 

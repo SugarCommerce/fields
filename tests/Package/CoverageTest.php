@@ -88,7 +88,7 @@ final class CoverageTest extends TestCase {
 			[],
 			$missing,
 			sprintf(
-				"%s renders these types and the kit cannot resolve them: %s",
+				'%s renders these types and the kit cannot resolve them: %s',
 				$library,
 				implode( ', ', $missing )
 			)
@@ -418,5 +418,4 @@ final class CoverageTest extends TestCase {
 			$this->assertTrue( $registry->has( $id ), sprintf( '"%s" does not resolve.', $id ) );
 		}
 	}
-
 }

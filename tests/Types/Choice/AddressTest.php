@@ -27,7 +27,10 @@ final class AddressTest extends TestCase {
 	private function field( array $config = [], mixed $value = null ): Field {
 		$type = ( new Registry() )->get( 'address' );
 
-		return new Field( 'addr', $type, array_merge( $type->defaults(), [ 'label' => 'Address', 'input_name' => 'addr' ], $config ), $value );
+		return new Field( 'addr', $type, array_merge( $type->defaults(), [
+			'label' => 'Address',
+			'input_name' => 'addr',
+		], $config ), $value );
 	}
 
 	private function sanitize( mixed $value, array $config = [] ): array {
@@ -37,7 +40,12 @@ final class AddressTest extends TestCase {
 	}
 
 	private function errors( array $address, array $config = [] ): array {
-		$set = new FieldSet( [ 'addr' => array_merge( [ 'type' => 'address', 'label' => 'Address' ], $config ) ], new ArrayContext(), 'f' );
+		$set = new FieldSet( [
+			'addr' => array_merge( [
+				'type' => 'address',
+				'label' => 'Address',
+			], $config ),
+		], new ArrayContext(), 'f' );
 
 		return $set->validate( [ 'addr' => $address ] );
 	}
@@ -84,7 +92,10 @@ final class AddressTest extends TestCase {
 	}
 
 	public function test_it_is_drawn_in_the_countrys_order_with_the_rest_kept_aside(): void {
-		$html = ( new Renderer() )->render( $this->field( [ 'default_country' => 'DE', 'required' => true ] ) );
+		$html = ( new Renderer() )->render( $this->field( [
+			'default_country' => 'DE',
+			'required' => true,
+		] ) );
 
 		$this->assertStringContainsString( '<fieldset', $html );
 		$this->assertMatchesRegularExpression( '/data-part="postcode".*data-part="city"/s', $html );
@@ -97,7 +108,10 @@ final class AddressTest extends TestCase {
 	}
 
 	public function test_a_listed_region_is_a_select_and_the_box_stands_down(): void {
-		$html = ( new Renderer() )->render( $this->field( [ 'autocomplete' => 'shipping' ], [ 'country' => 'US', 'state' => 'TX' ] ) );
+		$html = ( new Renderer() )->render( $this->field( [ 'autocomplete' => 'shipping' ], [
+			'country' => 'US',
+			'state' => 'TX',
+		] ) );
 
 		$this->assertMatchesRegularExpression( '/<select class="[^"]*field-kit__address-state-select" id="addr_state"/', $html );
 		$this->assertStringContainsString( '<option value="TX" selected>', $html );
@@ -106,7 +120,11 @@ final class AddressTest extends TestCase {
 	}
 
 	public function test_parts_and_countries_are_the_fields_to_choose(): void {
-		$html = ( new Renderer() )->render( $this->field( [ 'parts' => [ 'company' ], 'line2' => false, 'countries' => [ 'fr', 'DE' ] ] ) );
+		$html = ( new Renderer() )->render( $this->field( [
+			'parts' => [ 'company' ],
+			'line2' => false,
+			'countries' => [ 'fr', 'DE' ],
+		] ) );
 
 		$this->assertStringContainsString( 'name="addr[company]"', $html );
 		$this->assertStringNotContainsString( 'name="addr[name]"', $html );
@@ -122,35 +140,92 @@ final class AddressTest extends TestCase {
 				'postcode' => 'SW1A 2AA',
 				'country'  => 'GB',
 			],
-			$this->sanitize( [ 'line1' => ' 10 Downing Street ', 'city' => 'London', 'postcode' => 'sw1a   2aa', 'country' => 'gb', 'name' => 'Not asked for' ] )
+			$this->sanitize( [
+				'line1' => ' 10 Downing Street ',
+				'city' => 'London',
+				'postcode' => 'sw1a   2aa',
+				'country' => 'gb',
+				'name' => 'Not asked for',
+			] )
 		);
 
 		$this->assertSame(
-			[ 'line1' => 'Unter den Linden 1', 'city' => 'Berlin', 'postcode' => '10117', 'country' => 'DE' ],
-			$this->sanitize( [ 'line1' => 'Unter den Linden 1', 'city' => 'Berlin', 'state' => 'Brandenburg', 'postcode' => '10117', 'country' => 'DE' ] ),
+			[
+				'line1' => 'Unter den Linden 1',
+				'city' => 'Berlin',
+				'postcode' => '10117',
+				'country' => 'DE',
+			],
+			$this->sanitize( [
+				'line1' => 'Unter den Linden 1',
+				'city' => 'Berlin',
+				'state' => 'Brandenburg',
+				'postcode' => '10117',
+				'country' => 'DE',
+			] ),
 			'Germany has no state, so none is kept.'
 		);
 
-		$this->assertArrayNotHasKey( 'postcode', $this->sanitize( [ 'line1' => '1 Queen\'s Road', 'city' => 'Central', 'postcode' => '999077', 'country' => 'HK' ] ), 'Hong Kong has no postcode.' );
-		$this->assertSame( 'TX', $this->sanitize( [ 'line1' => '1 Main St', 'state' => 'tx', 'country' => 'US' ] )['state'] );
-		$this->assertArrayNotHasKey( 'state', $this->sanitize( [ 'line1' => '1 Main St', 'state' => 'Narnia', 'country' => 'US' ] ) );
+		$this->assertArrayNotHasKey( 'postcode', $this->sanitize( [
+			'line1' => '1 Queen\'s Road',
+			'city' => 'Central',
+			'postcode' => '999077',
+			'country' => 'HK',
+		] ), 'Hong Kong has no postcode.' );
+		$this->assertSame( 'TX', $this->sanitize( [
+			'line1' => '1 Main St',
+			'state' => 'tx',
+			'country' => 'US',
+		] )['state'] );
+		$this->assertArrayNotHasKey( 'state', $this->sanitize( [
+			'line1' => '1 Main St',
+			'state' => 'Narnia',
+			'country' => 'US',
+		] ) );
 	}
 
 	public function test_a_country_on_its_own_is_no_address(): void {
-		$this->assertSame( [], $this->sanitize( [ 'country' => 'GB', 'line1' => '  ' ] ) );
+		$this->assertSame( [], $this->sanitize( [
+			'country' => 'GB',
+			'line1' => '  ',
+		] ) );
 		$this->assertSame( [], $this->sanitize( 'GB' ) );
 	}
 
 	public function test_an_unoffered_country_is_the_default(): void {
-		$this->assertSame( 'FR', $this->sanitize( [ 'line1' => 'x', 'country' => 'US' ], [ 'countries' => [ 'FR', 'DE' ], 'default_country' => 'FR' ] )['country'] );
-		$this->assertSame( '', $this->sanitize( [ 'line1' => 'x', 'country' => 'XX' ] )['country'] );
+		$this->assertSame( 'FR', $this->sanitize( [
+			'line1' => 'x',
+			'country' => 'US',
+		], [
+			'countries' => [ 'FR', 'DE' ],
+			'default_country' => 'FR',
+		] )['country'] );
+		$this->assertSame( '', $this->sanitize( [
+			'line1' => 'x',
+			'country' => 'XX',
+		] )['country'] );
 	}
 
 	public function test_a_started_address_is_finished_for_its_country(): void {
-		$this->assertSame( [ 'addr' => 'Town or city is needed for an address in United Kingdom.' ], $this->errors( [ 'line1' => '10 Downing Street', 'postcode' => 'SW1A 2AA', 'country' => 'GB' ] ) );
-		$this->assertSame( [ 'addr' => 'State is needed for an address in United States.' ], $this->errors( [ 'line1' => '1 Main St', 'city' => 'Austin', 'postcode' => '78701', 'country' => 'US' ] ) );
+		$this->assertSame( [ 'addr' => 'Town or city is needed for an address in United Kingdom.' ], $this->errors( [
+			'line1' => '10 Downing Street',
+			'postcode' => 'SW1A 2AA',
+			'country' => 'GB',
+		] ) );
+		$this->assertSame( [ 'addr' => 'State is needed for an address in United States.' ], $this->errors( [
+			'line1' => '1 Main St',
+			'city' => 'Austin',
+			'postcode' => '78701',
+			'country' => 'US',
+		] ) );
 		$this->assertSame( [ 'addr' => 'Choose the country this address is in.' ], $this->errors( [ 'line1' => 'Somewhere' ] ) );
-		$this->assertSame( [], $this->errors( [ 'line1' => '1 Main St', 'city' => 'Austin', 'state' => 'TX', 'postcode' => '78701', 'country' => 'US' ] ) );
+		$this->assertSame( [], $this->errors( [
+			'line1' => '1 Main St',
+			'city' => 'Austin',
+			'state' => 'TX',
+			'postcode' => '78701',
+			'country' => 'US',
+		] ) );
 		$this->assertSame( [], $this->errors( [ 'country' => 'US' ] ), 'Not started, not required: fine.' );
 		$this->assertSame( [ 'addr' => 'Address is required.' ], $this->errors( [ 'country' => 'US' ], [ 'required' => true ] ) );
 	}
@@ -158,17 +233,45 @@ final class AddressTest extends TestCase {
 	public function test_a_postcode_follows_its_countrys_pattern(): void {
 		$this->assertSame(
 			[ 'addr' => 'ZIP code is not in the form used in United States, such as 95014.' ],
-			$this->errors( [ 'line1' => '1 Main St', 'city' => 'Austin', 'state' => 'TX', 'postcode' => '7870', 'country' => 'US' ] )
+			$this->errors( [
+				'line1' => '1 Main St',
+				'city' => 'Austin',
+				'state' => 'TX',
+				'postcode' => '7870',
+				'country' => 'US',
+			] )
 		);
-		$this->assertSame( [], $this->errors( [ 'line1' => '1 Main St', 'city' => 'Austin', 'state' => 'TX', 'postcode' => '78701-1234', 'country' => 'US' ] ) );
-		$this->assertArrayHasKey( 'addr', $this->errors( [ 'line1' => 'x', 'city' => 'London', 'postcode' => 'NOTAPOSTCODE', 'country' => 'GB' ] ) );
-		$this->assertSame( [], $this->errors( [ 'line1' => 'x', 'city' => 'Pyongyang', 'postcode' => 'anything', 'country' => 'KP' ] ), 'No pattern on file: not refused.' );
+		$this->assertSame( [], $this->errors( [
+			'line1' => '1 Main St',
+			'city' => 'Austin',
+			'state' => 'TX',
+			'postcode' => '78701-1234',
+			'country' => 'US',
+		] ) );
+		$this->assertArrayHasKey( 'addr', $this->errors( [
+			'line1' => 'x',
+			'city' => 'London',
+			'postcode' => 'NOTAPOSTCODE',
+			'country' => 'GB',
+		] ) );
+		$this->assertSame( [], $this->errors( [
+			'line1' => 'x',
+			'city' => 'Pyongyang',
+			'postcode' => 'anything',
+			'country' => 'KP',
+		] ), 'No pattern on file: not refused.' );
 	}
 
 	public function test_it_prints_as_its_country_writes_it(): void {
 		$this->assertSame(
 			[ '1 Main St', 'Austin, TX 78701', 'United States' ],
-			AddressType::format( [ 'line1' => '1 Main St', 'city' => 'Austin', 'state' => 'TX', 'postcode' => '78701', 'country' => 'US' ], true )
+			AddressType::format( [
+				'line1' => '1 Main St',
+				'city' => 'Austin',
+				'state' => 'TX',
+				'postcode' => '78701',
+				'country' => 'US',
+			], true )
 		);
 		$this->assertSame( [], AddressType::format( 'nope' ) );
 	}

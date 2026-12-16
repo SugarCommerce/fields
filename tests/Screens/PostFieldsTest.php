@@ -139,7 +139,12 @@ final class PostFieldsTest extends TestCase {
 		$this->metabox(
 			[
 				'capability' => 'manage_shop_settings',
-				'fields'     => [ 'cost' => [ 'type' => 'number', 'show_in_rest' => true ] ],
+				'fields'     => [
+					'cost' => [
+						'type' => 'number',
+						'show_in_rest' => true,
+					],
+				],
 			]
 		)->register_meta();
 
@@ -201,7 +206,10 @@ final class PostFieldsTest extends TestCase {
 				'fields' => [
 					'mode'  => [
 						'type'    => 'select',
-						'options' => [ 'flat' => 'Flat', 'percent' => 'Percent' ],
+						'options' => [
+							'flat' => 'Flat',
+							'percent' => 'Percent',
+						],
 					],
 					'rate'  => [
 						'type'      => 'text',
@@ -209,7 +217,12 @@ final class PostFieldsTest extends TestCase {
 					],
 					'cap'   => [
 						'type'      => 'text',
-						'show_when' => [ [ 'field' => '_demo_mode', 'value' => 'percent' ] ],
+						'show_when' => [
+							[
+								'field' => '_demo_mode',
+								'value' => 'percent',
+							],
+						],
 					],
 					'note'  => [
 						'type'    => 'text',
@@ -217,7 +230,10 @@ final class PostFieldsTest extends TestCase {
 					],
 					'words' => [
 						'type'     => 'text',
-						'words_by' => [ 'field' => 'mode', 'label' => [ 'flat' => 'Amount' ] ],
+						'words_by' => [
+							'field' => 'mode',
+							'label' => [ 'flat' => 'Amount' ],
+						],
 					],
 				],
 			]
@@ -337,10 +353,22 @@ final class PostFieldsTest extends TestCase {
 			$this->metabox(
 				[
 					'fields' => [
-						'general'  => [ 'type' => 'tab', 'label' => 'General' ],
-						'name'     => [ 'type' => 'text', 'label' => 'Name' ],
-						'advanced' => [ 'type' => 'tab', 'label' => 'Advanced' ],
-						'slug'     => [ 'type' => 'text', 'label' => 'Slug' ],
+						'general'  => [
+							'type' => 'tab',
+							'label' => 'General',
+						],
+						'name'     => [
+							'type' => 'text',
+							'label' => 'Name',
+						],
+						'advanced' => [
+							'type' => 'tab',
+							'label' => 'Advanced',
+						],
+						'slug'     => [
+							'type' => 'text',
+							'label' => 'Slug',
+						],
 					],
 				]
 			)
@@ -368,10 +396,23 @@ final class PostFieldsTest extends TestCase {
 			$this->metabox(
 				[
 					'fields' => [
-						'delivery' => [ 'type' => 'accordion', 'label' => 'Delivery' ],
-						'method'   => [ 'type' => 'text', 'label' => 'Method' ],
-						'billing'  => [ 'type' => 'accordion', 'label' => 'Billing', 'open' => false ],
-						'vat'      => [ 'type' => 'text', 'label' => 'VAT number' ],
+						'delivery' => [
+							'type' => 'accordion',
+							'label' => 'Delivery',
+						],
+						'method'   => [
+							'type' => 'text',
+							'label' => 'Method',
+						],
+						'billing'  => [
+							'type' => 'accordion',
+							'label' => 'Billing',
+							'open' => false,
+						],
+						'vat'      => [
+							'type' => 'text',
+							'label' => 'VAT number',
+						],
 					],
 				]
 			)
@@ -397,8 +438,14 @@ final class PostFieldsTest extends TestCase {
 			$this->metabox(
 				[
 					'fields' => [
-						'general' => [ 'type' => 'tab', 'label' => 'General' ],
-						'name'    => [ 'type' => 'text', 'label' => 'Name' ],
+						'general' => [
+							'type' => 'tab',
+							'label' => 'General',
+						],
+						'name'    => [
+							'type' => 'text',
+							'label' => 'Name',
+						],
 					],
 				]
 			)
@@ -898,8 +945,15 @@ final class PostFieldsTest extends TestCase {
 			$this->metabox(
 				[
 					'fields' => [
-						'headline' => [ 'type' => 'text', 'label' => 'Headline', 'required' => true ],
-						'strap'    => [ 'type' => 'text', 'label' => 'Strap' ],
+						'headline' => [
+							'type' => 'text',
+							'label' => 'Headline',
+							'required' => true,
+						],
+						'strap'    => [
+							'type' => 'text',
+							'label' => 'Strap',
+						],
 					],
 				]
 			)
@@ -908,5 +962,4 @@ final class PostFieldsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/Headline<span class="field-kit__required" aria-hidden="true">\*<\/span>/', $html );
 		$this->assertDoesNotMatchRegularExpression( '/Strap<span class="field-kit__required"/', $html );
 	}
-
 }

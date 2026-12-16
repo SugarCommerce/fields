@@ -70,7 +70,11 @@ final class FormUploadTest extends TestCase {
 		return new Form(
 			'cert',
 			[
-				'number' => [ 'type' => 'text', 'label' => 'Number', 'required' => true ],
+				'number' => [
+					'type' => 'text',
+					'label' => 'Number',
+					'required' => true,
+				],
 				'file'   => $field + [
 					'type'     => 'upload',
 					'label'    => 'Certificate',
@@ -99,7 +103,12 @@ final class FormUploadTest extends TestCase {
 		$this->assertStringContainsString( 'name="cert[file]" required aria-required="true" type="file" accept=".pdf,.png,.jpg"', $html );
 		$this->assertStringContainsString( 'required', $html );
 
-		$registered = Form::register( 'cert_rest', [ 'file' => [ 'type' => 'upload', 'label' => 'File' ] ], [ 'rest' => true ] );
+		$registered = Form::register( 'cert_rest', [
+			'file' => [
+				'type' => 'upload',
+				'label' => 'File',
+			],
+		], [ 'rest' => true ] );
 
 		$this->assertStringNotContainsString( 'data-rest', $registered->render() );
 	}
@@ -140,7 +149,9 @@ final class FormUploadTest extends TestCase {
 			],
 		];
 
-		$result = $this->form( function ( array $values ) use ( &$got ) { $got = $values; } )->handle( $this->post() );
+		$result = $this->form( function ( array $values ) use ( &$got ) {
+$got = $values;
+} )->handle( $this->post() );
 
 		$this->assertTrue( $result['ok'] );
 		$this->assertSame( 'png', $got['file']['ext'] );
@@ -151,7 +162,8 @@ final class FormUploadTest extends TestCase {
 
 		$called = false;
 		$path   = $this->file( '<?php echo 1;' );
-		$result = $this->form( function () use ( &$called ) { $called = true; } )
+		$result = $this->form( function () use ( &$called ) {
+$called = true; } )
 			->handle( $this->post(), [ 'file' => $this->entry( $path, 'cert.pdf' ) ] );
 
 		$this->assertFalse( $result['ok'] );

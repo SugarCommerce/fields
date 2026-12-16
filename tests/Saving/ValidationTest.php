@@ -92,7 +92,10 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$this->assertSame( [], $set->validate( [ 'name' => 'Widget', 'count' => '0' ] ) );
+		$this->assertSame( [], $set->validate( [
+			'name' => 'Widget',
+			'count' => '0',
+		] ) );
 	}
 
 	/**
@@ -152,7 +155,12 @@ final class ValidationTest extends TestCase {
 	 */
 	public function test_the_url_rule_wants_http_and_a_host(): void {
 		[ $set ] = $this->option_set(
-			[ 'x' => [ 'type' => 'text', 'validate' => 'url' ] ]
+			[
+				'x' => [
+					'type' => 'text',
+					'validate' => 'url',
+				],
+			]
 		);
 
 		$this->assertArrayHasKey( 'x', $set->validate( [ 'x' => 'ftp://example.com/file' ] ) );
@@ -263,7 +271,10 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$this->assertSame( [], $set->validate( [ 'email' => '', 'own' => '' ] ) );
+		$this->assertSame( [], $set->validate( [
+			'email' => '',
+			'own' => '',
+		] ) );
 		$this->assertFalse( $called );
 	}
 
@@ -299,7 +310,12 @@ final class ValidationTest extends TestCase {
 	 */
 	public function test_a_per_item_message_names_only_the_first_few(): void {
 		[ $set ] = $this->option_set(
-			[ 'notify' => [ 'type' => 'tags', 'validate' => 'email' ] ]
+			[
+				'notify' => [
+					'type' => 'tags',
+					'validate' => 'email',
+				],
+			]
 		);
 
 		$this->assertSame(
@@ -370,7 +386,10 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$errors = $set->validate( [ 'name' => 'Widget', 'contact' => 'bad@' ] );
+		$errors = $set->validate( [
+			'name' => 'Widget',
+			'contact' => 'bad@',
+		] );
 
 		$this->assertSame( [ 'contact' => 'Contact must be an email address.' ], $errors );
 		$this->assertSame( [], $context->values() );
@@ -415,16 +434,25 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$this->assertSame( [], $set->validate( [ 'mode' => 'local', 'endpoint' => '' ] ) );
+		$this->assertSame( [], $set->validate( [
+			'mode' => 'local',
+			'endpoint' => '',
+		] ) );
 
 		$this->assertSame(
 			[ 'endpoint' => 'Endpoint is required.' ],
-			$set->validate( [ 'mode' => 'remote', 'endpoint' => '' ] )
+			$set->validate( [
+				'mode' => 'remote',
+				'endpoint' => '',
+			] )
 		);
 
 		$this->assertSame(
 			[ 'endpoint' => 'Endpoint must be a web address starting with http:// or https://.' ],
-			$set->validate( [ 'mode' => 'remote', 'endpoint' => 'nowhere' ] )
+			$set->validate( [
+				'mode' => 'remote',
+				'endpoint' => 'nowhere',
+			] )
 		);
 	}
 
@@ -468,7 +496,10 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$stored = $set->save( [ 'name' => 'New', 'contact' => 'bad@' ] );
+		$stored = $set->save( [
+			'name' => 'New',
+			'contact' => 'bad@',
+		] );
 
 		$this->assertSame( [ 'name' => 'New' ], $stored );
 		$this->assertSame( 'old@example.com', $context->values()['contact'] );
@@ -498,7 +529,12 @@ final class ValidationTest extends TestCase {
 	 */
 	public function test_errors_are_reset_by_the_next_save(): void {
 		[ $set ] = $this->option_set(
-			[ 'contact' => [ 'type' => 'text', 'validate' => 'email' ] ]
+			[
+				'contact' => [
+					'type' => 'text',
+					'validate' => 'email',
+				],
+			]
 		);
 
 		$set->save( [ 'contact' => 'bad@' ] );
@@ -518,7 +554,10 @@ final class ValidationTest extends TestCase {
 	public function test_render_marks_the_failing_field_after_a_save(): void {
 		[ $set ] = $this->option_set(
 			[
-				'name'    => [ 'type' => 'text', 'label' => 'Name' ],
+				'name'    => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
 				'contact' => [
 					'type'     => 'text',
 					'label'    => 'Contact',
@@ -527,7 +566,10 @@ final class ValidationTest extends TestCase {
 			]
 		);
 
-		$set->save( [ 'name' => 'Widget', 'contact' => 'bad@' ] );
+		$set->save( [
+			'name' => 'Widget',
+			'contact' => 'bad@',
+		] );
 
 		$html  = $set->render();
 		$error = $set->field( 'contact' )->input_id() . '__error';
@@ -578,12 +620,21 @@ final class ValidationTest extends TestCase {
 	public function test_an_unknown_rule_is_reported_and_accepts(): void {
 		[ $set ] = $this->option_set(
 			[
-				'x' => [ 'type' => 'text', 'validate' => 'emial' ],
-				'y' => [ 'type' => 'text', 'validate' => [ 'email', 'slug' ] ],
+				'x' => [
+					'type' => 'text',
+					'validate' => 'emial',
+				],
+				'y' => [
+					'type' => 'text',
+					'validate' => [ 'email', 'slug' ],
+				],
 			]
 		);
 
-		$this->assertSame( [], $set->validate( [ 'x' => 'anything', 'y' => 'anything' ] ) );
+		$this->assertSame( [], $set->validate( [
+			'x' => 'anything',
+			'y' => 'anything',
+		] ) );
 
 		$this->assertCount( 2, $GLOBALS['fk_doing_it_wrong'] );
 		$this->assertStringContainsString( 'emial', $GLOBALS['fk_doing_it_wrong'][0] );
@@ -595,7 +646,10 @@ final class ValidationTest extends TestCase {
 	 */
 	public function test_a_type_answers_for_itself(): void {
 		$type  = ( new Registry() )->get( 'text' );
-		$field = new Field( 'x', $type, [ 'label' => 'Count', 'validate' => 'numeric' ], null );
+		$field = new Field( 'x', $type, [
+			'label' => 'Count',
+			'validate' => 'numeric',
+		], null );
 
 		$this->assertSame( '', $type->validate( '12', $field ) );
 		$this->assertSame( '', $type->validate( '', $field ) );
@@ -608,8 +662,15 @@ final class ValidationTest extends TestCase {
 	public function test_a_required_checkbox_has_to_be_ticked(): void {
 		[ $set ] = $this->option_set(
 			[
-				'terms' => [ 'type' => 'checkbox', 'label' => 'Terms', 'required' => true ],
-				'news'  => [ 'type' => 'toggle', 'label' => 'News' ],
+				'terms' => [
+					'type' => 'checkbox',
+					'label' => 'Terms',
+					'required' => true,
+				],
+				'news'  => [
+					'type' => 'toggle',
+					'label' => 'News',
+				],
 			]
 		);
 

@@ -40,7 +40,10 @@ final class CreatableTest extends TestCase {
 						'type'     => 'enhanced_select',
 						'label'    => 'Tags',
 						'multiple' => true,
-						'options'  => [ 'a' => 'Alpha', 'b' => 'Beta' ],
+						'options'  => [
+							'a' => 'Alpha',
+							'b' => 'Beta',
+						],
 					],
 					$config
 				),
@@ -127,7 +130,12 @@ final class CreatableTest extends TestCase {
 		$html = $this->render(
 			[
 				'creatable' => true,
-				'options'   => [ 'Letters' => [ 'a' => 'Alpha', 'b' => 'Beta' ] ],
+				'options'   => [
+					'Letters' => [
+						'a' => 'Alpha',
+						'b' => 'Beta',
+					],
+				],
 			],
 			[ 'a' ]
 		);

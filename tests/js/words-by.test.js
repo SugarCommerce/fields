@@ -258,3 +258,22 @@ describe( 'WordsBy', () => {
 		expect( help.textContent ).toBe( 'A share of the cart.' );
 	} );
 } );
+
+test( "a switch's label, which holds the switch, changes as any other", () => {
+	document.body.innerHTML =
+		'<form><select name="s[type]"><option value="one">One</option><option value="many">Many</option></select>' +
+		'<div class="field-kit__field" data-words-by=\'{"field":"type","label":{"many":"One key for all"}}\'>' +
+		'<label class="field-kit__checkbox-label" for="k"><input type="checkbox" id="k" name="s[key]" role="switch"> Give a key</label></div></form>';
+
+	WordsBy.init( document );
+
+	const select = document.querySelector( 'select' );
+	const label = document.querySelector( 'label' );
+
+	expect( label.textContent ).toBe( ' Give a key' );
+	choose( select, 'many' );
+	expect( label.textContent ).toBe( ' One key for all' );
+	expect( label.querySelector( 'input' ) ).not.toBe( null );
+	choose( select, 'one' );
+	expect( label.textContent ).toBe( ' Give a key' );
+} );

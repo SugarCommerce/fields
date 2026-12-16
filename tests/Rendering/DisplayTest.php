@@ -123,7 +123,7 @@ final class DisplayTest extends TestCase {
 	 * reader nothing.
 	 */
 	public function test_an_object_is_used_only_when_it_can_speak(): void {
-		$speaks = new class {
+		$speaks = new class() {
 			public function __toString(): string {
 				return 'Ada Lovelace';
 			}

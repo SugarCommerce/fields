@@ -33,7 +33,12 @@ final class CodeGeneratorTest extends TestCase {
 	 */
 	private function render( array $config = [] ): string {
 		$set = new FieldSet(
-			[ 'coupon' => array_merge( [ 'type' => 'code_generator', 'label' => 'Coupon' ], $config ) ],
+			[
+				'coupon' => array_merge( [
+					'type' => 'code_generator',
+					'label' => 'Coupon',
+				], $config ),
+			],
 			new ArrayContext( [ 'coupon' => 'SUMMER' ] ),
 			''
 		);
@@ -82,7 +87,7 @@ final class CodeGeneratorTest extends TestCase {
 	 * back rather than reaching the page, so a caller cannot put arbitrary
 	 * text into a data attribute and have the generator draw from it.
 	 */
-	public function test_an_unknown_alphabet_falls_back( ): void {
+	public function test_an_unknown_alphabet_falls_back(): void {
 		$html = $this->render( [ 'format' => '<script>alert(1)</script>' ] );
 
 		$this->assertStringContainsString( 'data-format="alphanumeric_upper"', $html );

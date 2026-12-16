@@ -209,5 +209,4 @@ final class NoSharedRuntimeKeysTest extends TestCase {
 			$this->addToAssertionCount( 1 );
 		}
 	}
-
 }

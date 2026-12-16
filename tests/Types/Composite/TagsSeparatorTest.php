@@ -30,7 +30,12 @@ final class TagsSeparatorTest extends TestCase {
 	 */
 	private function round_trip( array $config, array $stored ): array {
 		$context = new ArrayContext( [ 'labels' => $stored ] );
-		$set     = new FieldSet( [ 'labels' => array_merge( [ 'type' => 'tags', 'label' => 'Labels' ], $config ) ], $context, '' );
+		$set     = new FieldSet( [
+			'labels' => array_merge( [
+				'type' => 'tags',
+				'label' => 'Labels',
+			], $config ),
+		], $context, '' );
 		$html    = $set->render_field( $set->field( 'labels' ) );
 
 		preg_match( '/name="labels"[^>]*value="([^"]*)"|value="([^"]*)"[^>]*name="labels"/', $html, $match );

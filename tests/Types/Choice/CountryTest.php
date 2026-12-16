@@ -38,7 +38,10 @@ final class CountryTest extends TestCase {
 		return new Field(
 			'country',
 			$type,
-			array_merge( $type->defaults(), [ 'label' => 'Country', 'input_name' => 'country' ], $config ),
+			array_merge( $type->defaults(), [
+				'label' => 'Country',
+				'input_name' => 'country',
+			], $config ),
 			$value
 		);
 	}
@@ -124,7 +127,13 @@ final class CountryTest extends TestCase {
 	 * code and not the list.
 	 */
 	public function test_a_custom_list_still_stores_codes_only(): void {
-		$config = [ 'options' => [ 'GB' => 'Britain', 'IE' => 'Ireland', 'UK' => 'Not a code' ] ];
+		$config = [
+			'options' => [
+				'GB' => 'Britain',
+				'IE' => 'Ireland',
+				'UK' => 'Not a code',
+			],
+		];
 
 		$this->assertStringContainsString( '>Britain<', ( new Renderer() )->render( $this->field( $config ) ) );
 		$this->assertSame( 'GB', $this->sanitize( 'gb', $config ) );

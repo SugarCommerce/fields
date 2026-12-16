@@ -34,7 +34,11 @@ if ( ! function_exists( 'wp_check_filetype_and_ext' ) ) {
 			$found = [ false, false ];
 		}
 
-		return [ 'ext' => $found[0], 'type' => $found[1], 'proper_filename' => false ];
+		return [
+			'ext' => $found[0],
+			'type' => $found[1],
+			'proper_filename' => false,
+		];
 	}
 }
 

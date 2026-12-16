@@ -41,12 +41,21 @@ final class RepeaterTest extends TestCase {
 	 * @var array<string, array<string, mixed>>
 	 */
 	private const SUB_FIELDS = [
-		'country' => [ 'type' => 'text', 'label' => 'Country' ],
-		'rate'    => [ 'type' => 'number', 'label' => 'Rate' ],
+		'country' => [
+			'type' => 'text',
+			'label' => 'Country',
+		],
+		'rate'    => [
+			'type' => 'number',
+			'label' => 'Rate',
+		],
 		'kind'    => [
 			'type'    => 'select',
 			'label'   => 'Kind',
-			'options' => [ 'flat' => 'Flat', 'percent' => 'Percent' ],
+			'options' => [
+				'flat' => 'Flat',
+				'percent' => 'Percent',
+			],
 		],
 	];
 
@@ -142,8 +151,16 @@ final class RepeaterTest extends TestCase {
 		$html = $this->render(
 			'table',
 			[
-				[ 'country' => 'IE', 'rate' => 23, 'kind' => 'percent' ],
-				[ 'country' => 'GB', 'rate' => 20, 'kind' => 'percent' ],
+				[
+					'country' => 'IE',
+					'rate' => 23,
+					'kind' => 'percent',
+				],
+				[
+					'country' => 'GB',
+					'rate' => 20,
+					'kind' => 'percent',
+				],
 			]
 		);
 
@@ -316,7 +333,12 @@ final class RepeaterTest extends TestCase {
 	 * media library does not know about.
 	 */
 	public function test_the_files_type_brings_its_own_columns(): void {
-		$html = $this->through_a_set( [ 'downloads' => [ 'type' => 'files', 'label' => 'Files' ] ] );
+		$html = $this->through_a_set( [
+			'downloads' => [
+				'type' => 'files',
+				'label' => 'Files',
+			],
+		] );
 
 		$this->assertStringContainsString( 'field-kit__repeater--table', $html, 'A files field is not a table.' );
 		$this->assertStringContainsString( '>Name</th>', $html );
@@ -343,8 +365,14 @@ final class RepeaterTest extends TestCase {
 					'type'   => 'files',
 					'label'  => 'Files',
 					'fields' => [
-						'file'  => [ 'type' => 'file_url', 'label' => 'File' ],
-						'limit' => [ 'type' => 'number', 'label' => 'Downloads' ],
+						'file'  => [
+							'type' => 'file_url',
+							'label' => 'File',
+						],
+						'limit' => [
+							'type' => 'number',
+							'label' => 'Downloads',
+						],
 					],
 				],
 			]
@@ -437,8 +465,16 @@ final class RepeaterTest extends TestCase {
 	public function test_a_width_reaches_the_field_wrapper(): void {
 		$html = $this->through_a_set(
 			[
-				'amount'     => [ 'type' => 'number', 'label' => 'Amount', 'width' => 'half' ],
-				'compare_at' => [ 'type' => 'number', 'label' => 'Compare at', 'width' => 'half' ],
+				'amount'     => [
+					'type' => 'number',
+					'label' => 'Amount',
+					'width' => 'half',
+				],
+				'compare_at' => [
+					'type' => 'number',
+					'label' => 'Compare at',
+					'width' => 'half',
+				],
 			]
 		);
 
@@ -455,7 +491,13 @@ final class RepeaterTest extends TestCase {
 	 */
 	public function test_an_unknown_width_emits_no_class(): void {
 		$html = $this->through_a_set(
-			[ 'amount' => [ 'type' => 'number', 'label' => 'Amount', 'width' => 'two-fifths' ] ]
+			[
+				'amount' => [
+					'type' => 'number',
+					'label' => 'Amount',
+					'width' => 'two-fifths',
+				],
+			]
 		);
 
 		$this->assertStringNotContainsString( 'two-fifths', $html );
@@ -479,7 +521,11 @@ final class RepeaterTest extends TestCase {
 		$owner = new Field(
 			'rates',
 			$type,
-			[ 'label' => 'Rates', 'input_name' => 'rates', 'fields' => self::SUB_FIELDS ],
+			[
+				'label' => 'Rates',
+				'input_name' => 'rates',
+				'fields' => self::SUB_FIELDS,
+			],
 			null
 		);
 
@@ -742,8 +788,14 @@ final class RepeaterTest extends TestCase {
 				'collapsible' => true,
 				'row_title'   => 'name',
 				'fields'      => [
-					'name'   => [ 'type' => 'text', 'label' => 'Name' ],
-					'on'     => [ 'type' => 'toggle', 'label' => 'On' ],
+					'name'   => [
+						'type' => 'text',
+						'label' => 'Name',
+					],
+					'on'     => [
+						'type' => 'toggle',
+						'label' => 'On',
+					],
 					'locked' => [ 'type' => 'hidden' ],
 				],
 			],
@@ -758,13 +810,23 @@ final class RepeaterTest extends TestCase {
 	 * among its fields; without it, it stays with the rest.
 	 */
 	public function test_a_row_switch_is_drawn_in_the_heading(): void {
-		$html = $this->extras( [ 'row_switch' => 'on' ], [ [ 'name' => 'Sale', 'on' => 1 ] ] );
+		$html = $this->extras( [ 'row_switch' => 'on' ], [
+			[
+				'name' => 'Sale',
+				'on' => 1,
+			],
+		] );
 
 		$this->assertMatchesRegularExpression( '#<div class="field-kit__repeater-header">.*<span class="field-kit__repeater-switch">.*name="badges\[0\]\[on\]".*</span><span class="field-kit__repeater-actions">#s', $html );
 		$this->assertSame( 1, substr_count( preg_replace( '#<template.*</template>#s', '', $html ), 'role="switch"' ), 'One switch for the one row.' );
 		$this->assertDoesNotMatchRegularExpression( '#<div class="field-kit__repeater-fields">((?!</li>).)*badges\[0\]\[on\]#s', $html );
 
-		$plain = $this->extras( [], [ [ 'name' => 'Sale', 'on' => 1 ] ] );
+		$plain = $this->extras( [], [
+			[
+				'name' => 'Sale',
+				'on' => 1,
+			],
+		] );
 
 		$this->assertStringNotContainsString( 'field-kit__repeater-switch', $plain );
 		$this->assertMatchesRegularExpression( '#<div class="field-kit__repeater-fields">((?!</li>).)*badges\[0\]\[on\]#s', $plain );
@@ -778,8 +840,14 @@ final class RepeaterTest extends TestCase {
 		$html = $this->extras(
 			[ 'row_lock' => 'locked' ],
 			[
-				[ 'name' => 'Sale', 'locked' => '1' ],
-				[ 'name' => 'Mine', 'locked' => '' ],
+				[
+					'name' => 'Sale',
+					'locked' => '1',
+				],
+				[
+					'name' => 'Mine',
+					'locked' => '',
+				],
 			]
 		);
 
@@ -917,7 +985,10 @@ final class RepeaterTest extends TestCase {
 		$field    = new Field(
 			'rates',
 			$registry->get( 'repeater' ),
-			array_merge( [ 'input_name' => 'rates', 'fields' => self::SUB_FIELDS ], $config ),
+			array_merge( [
+				'input_name' => 'rates',
+				'fields' => self::SUB_FIELDS,
+			], $config ),
 			null
 		);
 
@@ -951,8 +1022,14 @@ final class RepeaterTest extends TestCase {
 	public function test_a_nested_licence_keeps_its_stored_key(): void {
 		$clean = $this->sanitize(
 			[
-				[ 'name' => 'Pro', 'key' => 'abcd********' ],
-				[ 'name' => 'Team', 'key' => 'fresh-key-typed' ],
+				[
+					'name' => 'Pro',
+					'key' => 'abcd********',
+				],
+				[
+					'name' => 'Team',
+					'key' => 'fresh-key-typed',
+				],
 			],
 			[
 				'fields' => [
@@ -961,8 +1038,14 @@ final class RepeaterTest extends TestCase {
 				],
 			],
 			[
-				[ 'name' => 'Pro', 'key' => 'abcd-real-key' ],
-				[ 'name' => 'Team', 'key' => 'old-team-key' ],
+				[
+					'name' => 'Pro',
+					'key' => 'abcd-real-key',
+				],
+				[
+					'name' => 'Team',
+					'key' => 'old-team-key',
+				],
 			]
 		);
 
@@ -1010,8 +1093,14 @@ final class RepeaterTest extends TestCase {
 		$html = ( new Renderer() )->render(
 			$field->with_value(
 				[
-					[ 'country' => 'GB', 'rate' => '20' ],
-					[ 'country' => 'FR', 'rate' => '20' ],
+					[
+						'country' => 'GB',
+						'rate' => '20',
+					],
+					[
+						'country' => 'FR',
+						'rate' => '20',
+					],
 				]
 			)
 		);
@@ -1039,12 +1128,31 @@ final class RepeaterTest extends TestCase {
 				'input_name' => 'accounts',
 				'direction'  => 'column',
 				'fields'     => [
-					'name'  => [ 'type' => 'text', 'label' => 'Holder' ],
-					'wires' => [ 'type' => 'accordion', 'label' => 'International wires (optional)' ] + $fold,
-					'wire'  => [ 'type' => 'text', 'label' => 'Wire routing number', 'width' => 'half' ],
-					'place' => [ 'type' => 'textarea', 'label' => 'Bank address' ],
-					'done'  => [ 'type' => 'accordion', 'endpoint' => true ],
-					'note'  => [ 'type' => 'text', 'label' => 'Note' ],
+					'name'  => [
+						'type' => 'text',
+						'label' => 'Holder',
+					],
+					'wires' => [
+						'type' => 'accordion',
+						'label' => 'International wires (optional)',
+					] + $fold,
+					'wire'  => [
+						'type' => 'text',
+						'label' => 'Wire routing number',
+						'width' => 'half',
+					],
+					'place' => [
+						'type' => 'textarea',
+						'label' => 'Bank address',
+					],
+					'done'  => [
+						'type' => 'accordion',
+						'endpoint' => true,
+					],
+					'note'  => [
+						'type' => 'text',
+						'label' => 'Note',
+					],
 				],
 			],
 			null
@@ -1082,7 +1190,13 @@ final class RepeaterTest extends TestCase {
 	 * @return void
 	 */
 	public function test_a_fold_holding_something_is_drawn_open(): void {
-		$html = $this->folded( [ [ 'name' => 'Northwind', 'place' => "1 Churchill Place\nLondon" ], [ 'name' => 'Other' ] ] );
+		$html = $this->folded( [
+			[
+				'name' => 'Northwind',
+				'place' => "1 Churchill Place\nLondon",
+			],
+			[ 'name' => 'Other' ],
+		] );
 
 		$this->assertMatchesRegularExpression( '/aria-expanded="true" class="privacy-settings-accordion-trigger" aria-controls="accounts_row0_wires"/', $html );
 		$this->assertMatchesRegularExpression( '/aria-expanded="false" class="privacy-settings-accordion-trigger" aria-controls="accounts_row1_wires"/', $html );
@@ -1091,6 +1205,72 @@ final class RepeaterTest extends TestCase {
 		$open = $this->folded( [ [ 'name' => 'Northwind' ] ], [ 'open' => true ] );
 
 		$this->assertStringContainsString( '<div id="accounts_row0_wires" class="field-kit__accordion-panel field-kit__repeater-fold-panel">', $open );
+	}
+
+	/**
+	 * A switch that is off, a value at its default and a field its
+	 * conditions hide are nothing to open a fold for; and the fold says its
+	 * marker's key, as a field says its own.
+	 *
+	 * @return void
+	 */
+	public function test_a_fold_is_not_opened_by_what_nobody_filled_in(): void {
+		$draw = static fn( array $row ): string => ( new Renderer() )->render(
+			( new Field(
+				'prices',
+				( new Registry() )->get( 'repeater' ),
+				[
+					'label'      => 'Prices',
+					'input_name' => 'prices',
+					'direction'  => 'column',
+					'fields'     => [
+						'name'    => [
+							'type' => 'text',
+							'label' => 'Name',
+						],
+						'licence' => [
+							'type' => 'accordion',
+							'label' => 'Licence key',
+						],
+						'gives'   => [
+							'type' => 'toggle',
+							'label' => 'Give a key',
+						],
+						'every'   => [
+							'type' => 'select',
+							'label' => 'Counted in',
+							'default' => 'year',
+							'options' => [
+								'day' => 'Days',
+								'year' => 'Years',
+							],
+						],
+						'sites'   => [
+							'type' => 'number',
+							'label' => 'Sites',
+							'show_when' => [
+								'field' => 'gives',
+								'operator' => '=',
+								'value' => '1',
+							],
+						],
+					],
+				],
+				null
+			) )->with_value( [ $row ] )
+		);
+		$open = 'aria-expanded="true" class="privacy-settings-accordion-trigger" aria-controls="prices_row0_licence"';
+		$off  = [
+			'name' => 'Standard',
+			'gives' => 0,
+			'every' => 'year',
+			'sites' => '3',
+		];
+
+		$this->assertStringContainsString( 'field-kit__repeater-fold" data-field-key="licence"', $draw( $off ) );
+		$this->assertStringNotContainsString( $open, $draw( $off ) );
+		$this->assertStringContainsString( $open, $draw( [ 'gives' => 1 ] + $off ) );
+		$this->assertStringContainsString( $open, $draw( [ 'every' => 'day' ] + $off ) );
 	}
 
 	/**
@@ -1107,17 +1287,37 @@ final class RepeaterTest extends TestCase {
 				'label'      => 'Accounts',
 				'input_name' => 'accounts',
 				'fields'     => [
-					'name'  => [ 'type' => 'text', 'label' => 'Holder' ],
-					'wires' => [ 'type' => 'accordion', 'label' => 'Wires' ],
-					'wire'  => [ 'type' => 'text', 'label' => 'Wire routing number' ],
+					'name'  => [
+						'type' => 'text',
+						'label' => 'Holder',
+					],
+					'wires' => [
+						'type' => 'accordion',
+						'label' => 'Wires',
+					],
+					'wire'  => [
+						'type' => 'text',
+						'label' => 'Wire routing number',
+					],
 				],
 			],
 			null
 		);
 
-		$saved = $field->type()->sanitize( [ [ 'name' => 'Northwind', 'wire' => '026009593', 'wires' => 'x' ] ], $field );
+		$saved = $field->type()->sanitize( [
+			[
+				'name' => 'Northwind',
+				'wire' => '026009593',
+				'wires' => 'x',
+			],
+		], $field );
 
-		$this->assertSame( [ [ 'name' => 'Northwind', 'wire' => '026009593' ] ], $saved );
+		$this->assertSame( [
+			[
+				'name' => 'Northwind',
+				'wire' => '026009593',
+			],
+		], $saved );
 	}
 
 	/**
@@ -1133,12 +1333,22 @@ final class RepeaterTest extends TestCase {
 				'label'      => 'Rates',
 				'input_name' => 'rates',
 				'layout'     => 'table',
-				'fields'     => [ 'id' => [ 'type' => 'hidden', 'label' => 'ID' ] ] + self::SUB_FIELDS,
+				'fields'     => [
+					'id' => [
+						'type' => 'hidden',
+						'label' => 'ID',
+					],
+				] + self::SUB_FIELDS,
 			],
 			null
 		);
 
-		$html = ( new Renderer() )->render( $field->with_value( [ [ 'id' => '7', 'country' => 'DE' ] ] ) );
+		$html = ( new Renderer() )->render( $field->with_value( [
+			[
+				'id' => '7',
+				'country' => 'DE',
+			],
+		] ) );
 		$rows = $this->rows( $html );
 
 		$this->assertStringNotContainsString( '>ID</th>', $rows[0] );

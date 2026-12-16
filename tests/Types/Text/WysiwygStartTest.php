@@ -30,7 +30,12 @@ final class WysiwygStartTest extends TestCase {
 	 */
 	private function render( array $config = [] ): string {
 		$set = new FieldSet(
-			[ 'body' => array_merge( [ 'type' => 'wysiwyg', 'label' => 'Body' ], $config ) ],
+			[
+				'body' => array_merge( [
+					'type' => 'wysiwyg',
+					'label' => 'Body',
+				], $config ),
+			],
 			new ArrayContext(),
 			''
 		);

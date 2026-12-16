@@ -96,10 +96,19 @@ final class MergeTagsTest extends TestCase {
 	public function test_tags_are_kept_together_by_group(): void {
 		$resolved = MergeTags::resolve(
 			[
-				[ 'tag' => '{order_number}', 'group' => 'Order' ],
+				[
+					'tag' => '{order_number}',
+					'group' => 'Order',
+				],
 				[ 'tag' => '{loose}' ],
-				[ 'tag' => '{customer_name}', 'group' => 'Customer' ],
-				[ 'tag' => '{order_total}', 'group' => 'Order' ],
+				[
+					'tag' => '{customer_name}',
+					'group' => 'Customer',
+				],
+				[
+					'tag' => '{order_total}',
+					'group' => 'Order',
+				],
 			]
 		);
 
@@ -119,9 +128,18 @@ final class MergeTagsTest extends TestCase {
 			'm',
 			MergeTags::resolve(
 				[
-					[ 'tag' => '{order_number}', 'group' => 'Order' ],
-					[ 'tag' => '{order_total}', 'group' => 'Order' ],
-					[ 'tag' => '{card}', 'group' => 'Payment & risk' ],
+					[
+						'tag' => '{order_number}',
+						'group' => 'Order',
+					],
+					[
+						'tag' => '{order_total}',
+						'group' => 'Order',
+					],
+					[
+						'tag' => '{card}',
+						'group' => 'Payment & risk',
+					],
 					[ 'tag' => '{loose}' ],
 				]
 			)

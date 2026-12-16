@@ -31,7 +31,10 @@ final class ResolveTest extends TestCase {
 	 * not have worked.
 	 */
 	public function test_a_property_is_found(): void {
-		$row = (object) [ 'name' => 'Ada Lovelace', 'amount' => 0 ];
+		$row = (object) [
+			'name' => 'Ada Lovelace',
+			'amount' => 0,
+		];
 
 		$this->assertSame( 'Ada Lovelace', Resolve::value( $row, 'name' ) );
 
@@ -48,7 +51,7 @@ final class ResolveTest extends TestCase {
 	 * property is just where it happens to be stored.
 	 */
 	public function test_a_getter_beats_a_property(): void {
-		$object = new class {
+		$object = new class() {
 			public $name = 'from the property';
 
 			public function get_name(): string {
@@ -66,7 +69,7 @@ final class ResolveTest extends TestCase {
 	 * component's whole configuration, not one column.
 	 */
 	public function test_a_data_method_beats_a_getter(): void {
-		$object = new class {
+		$object = new class() {
 			public function get_items(): array {
 				return [ 'from the getter' ];
 			}
@@ -105,7 +108,7 @@ final class ResolveTest extends TestCase {
 	 * both — which is why the check is isset().
 	 */
 	public function test_a_magic_property_is_found(): void {
-		$object = new class {
+		$object = new class() {
 			public function __isset( $name ): bool {
 				return 'magic' === $name;
 			}

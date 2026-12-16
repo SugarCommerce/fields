@@ -46,10 +46,30 @@ final class FormTest extends TestCase {
 
 	private function fields(): array {
 		return [
-			'name'  => [ 'type' => 'text', 'label' => 'Name', 'required' => true, 'maxlength' => 10 ],
-			'email' => [ 'type' => 'email', 'label' => 'Email', 'required' => true ],
-			'terms' => [ 'type' => 'checkbox', 'label' => 'I accept', 'required' => true ],
-			'size'  => [ 'type' => 'select', 'label' => 'Size', 'options' => [ 's' => 'Small', 'l' => 'Large' ] ],
+			'name'  => [
+				'type' => 'text',
+				'label' => 'Name',
+				'required' => true,
+				'maxlength' => 10,
+			],
+			'email' => [
+				'type' => 'email',
+				'label' => 'Email',
+				'required' => true,
+			],
+			'terms' => [
+				'type' => 'checkbox',
+				'label' => 'I accept',
+				'required' => true,
+			],
+			'size'  => [
+				'type' => 'select',
+				'label' => 'Size',
+				'options' => [
+					's' => 'Small',
+					'l' => 'Large',
+				],
+			],
 		];
 	}
 
@@ -66,7 +86,10 @@ final class FormTest extends TestCase {
 	}
 
 	public function test_it_draws_a_form_with_a_nonce_a_honeypot_and_the_fields(): void {
-		$html = ( new Form( 'order', $this->fields(), [ 'submit' => 'Buy', 'guard' => true ] ) )->render( [ 'name' => 'Ada' ] );
+		$html = ( new Form( 'order', $this->fields(), [
+			'submit' => 'Buy',
+			'guard' => true,
+		] ) )->render( [ 'name' => 'Ada' ] );
 
 		$this->assertStringStartsWith( '<form class="sugarcommerce-form" id="order" method="post"', $html );
 		$this->assertMatchesRegularExpression( '/^<form [^>]*data-field-kit-build="sugarcommerce-fields"/', $html );
@@ -95,11 +118,20 @@ final class FormTest extends TestCase {
 			]
 		);
 
-		$result = $form->handle( $this->post( [ 'name' => '  Ada <b>L</b> ', 'email' => 'ada@example.com', 'terms' => '1', 'size' => 'x' ] ) );
+		$result = $form->handle( $this->post( [
+			'name' => '  Ada <b>L</b> ',
+			'email' => 'ada@example.com',
+			'terms' => '1',
+			'size' => 'x',
+		] ) );
 
 		$this->assertTrue( $result['ok'] );
 		$this->assertSame( 'Thanks, Ada L.', $result['message'] );
-		$this->assertSame( [ 'name' => 'Ada L', 'email' => 'ada@example.com', 'terms' => 1 ], $got, 'An option not offered is no value.' );
+		$this->assertSame( [
+			'name' => 'Ada L',
+			'email' => 'ada@example.com',
+			'terms' => 1,
+		], $got, 'An option not offered is no value.' );
 	}
 
 	public function test_one_refusal_and_nothing_is_sent_or_stored(): void {
@@ -116,7 +148,11 @@ final class FormTest extends TestCase {
 			]
 		);
 
-		$result = $form->handle( $this->post( [ 'name' => 'Grace', 'email' => 'not-an-email', 'terms' => '' ] ) );
+		$result = $form->handle( $this->post( [
+			'name' => 'Grace',
+			'email' => 'not-an-email',
+			'terms' => '',
+		] ) );
 
 		$this->assertFalse( $result['ok'] );
 		$this->assertFalse( $called );
@@ -128,17 +164,31 @@ final class FormTest extends TestCase {
 	}
 
 	public function test_the_hard_limit_holds_on_the_server(): void {
-		$result = ( new Form( 'order', $this->fields() ) )->handle( $this->post( [ 'name' => 'Ada Lovelace!', 'email' => 'a@example.com', 'terms' => '1' ] ) );
+		$result = ( new Form( 'order', $this->fields() ) )->handle( $this->post( [
+			'name' => 'Ada Lovelace!',
+			'email' => 'a@example.com',
+			'terms' => '1',
+		] ) );
 
 		$this->assertSame( [ 'name' => 'Name can be at most 10 characters long.' ], $result['errors'] );
 	}
 
 	public function test_an_accepted_submission_is_saved_to_the_context(): void {
 		$context = new ArrayContext();
-		$result  = ( new Form( 'order', $this->fields(), [ 'context' => $context ] ) )->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1', 'size' => 'l' ] ) );
+		$result  = ( new Form( 'order', $this->fields(), [ 'context' => $context ] ) )->handle( $this->post( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => '1',
+			'size' => 'l',
+		] ) );
 
 		$this->assertTrue( $result['ok'] );
-		$this->assertSame( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => 1, 'size' => 'l' ], $context->values() );
+		$this->assertSame( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => 1,
+			'size' => 'l',
+		], $context->values() );
 	}
 
 	public function test_on_submit_can_refuse_with_messages_per_field(): void {
@@ -148,7 +198,11 @@ final class FormTest extends TestCase {
 			[ 'on_submit' => static fn() => new WP_Error( 'taken', 'That did not work.', [ 'fields' => [ 'email' => 'That email has an account.' ] ] ) ]
 		);
 
-		$result = $form->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ] ) );
+		$result = $form->handle( $this->post( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => '1',
+		] ) );
 
 		$this->assertFalse( $result['ok'] );
 		$this->assertSame( 'That did not work.', $result['message'] );
@@ -158,19 +212,35 @@ final class FormTest extends TestCase {
 	public function test_a_bad_nonce_is_refused_before_anything_runs(): void {
 		$GLOBALS['pf_nonce_ok'] = false;
 		$called                 = false;
-		$result                 = ( new Form( 'order', $this->fields(), [ 'on_submit' => function () use ( &$called ) { $called = true; } ] ) )->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ] ) );
+		$result                 = ( new Form( 'order', $this->fields(), [
+			'on_submit' => function () use ( &$called ) {
+			$called = true;
+			},
+		] ) )->handle( $this->post( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => '1',
+		] ) );
 
 		$this->assertFalse( $result['ok'] );
 		$this->assertFalse( $called );
 		$this->assertSame( 'This form has expired. Please send it again.', $result['message'] );
 
-		$this->assertTrue( ( new Form( 'order', $this->fields(), [ 'nonce' => false ] ) )->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ] ) )['ok'] );
+		$this->assertTrue( ( new Form( 'order', $this->fields(), [ 'nonce' => false ] ) )->handle( $this->post( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => '1',
+		] ) )['ok'] );
 	}
 
 	public function test_the_capability_is_checked(): void {
 		$GLOBALS['fk_user_can'] = [ 'read' => false ];
 
-		$result = ( new Form( 'order', $this->fields(), [ 'capability' => 'read' ] ) )->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ] ) );
+		$result = ( new Form( 'order', $this->fields(), [ 'capability' => 'read' ] ) )->handle( $this->post( [
+			'name' => 'Ada',
+			'email' => 'a@example.com',
+			'terms' => '1',
+		] ) );
 
 		$this->assertFalse( $result['ok'] );
 		$this->assertSame( 'You are not allowed to send this form.', $result['message'] );
@@ -178,8 +248,15 @@ final class FormTest extends TestCase {
 
 	public function test_a_robot_is_told_it_worked_and_nothing_happens(): void {
 		$called = false;
-		$result = ( new Form( 'order', $this->fields(), [ 'on_submit' => function () use ( &$called ) { $called = true; } ] ) )
-			->handle( $this->post( [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ], [ '_order_website' => 'http://spam.test' ] ) );
+		$result = ( new Form( 'order', $this->fields(), [
+			'on_submit' => function () use ( &$called ) {
+			$called = true; },
+		] ) )
+			->handle( $this->post( [
+				'name' => 'Ada',
+				'email' => 'a@example.com',
+				'terms' => '1',
+			], [ '_order_website' => 'http://spam.test' ] ) );
 
 		$this->assertTrue( $result['ok'] );
 		$this->assertFalse( $called );
@@ -200,7 +277,11 @@ final class FormTest extends TestCase {
 			$form  = new Form( 'order', $this->fields() );
 			$stamp = $this->stamp( $form->render() );
 			$other = $this->stamp( ( new Form( 'other', $this->fields() ) )->render() );
-			$good  = [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ];
+			$good  = [
+				'name' => 'Ada',
+				'email' => 'a@example.com',
+				'terms' => '1',
+			];
 
 			$this->assertNotSame( '', $stamp );
 
@@ -243,9 +324,17 @@ final class FormTest extends TestCase {
 			add_filter( Runtime::hook( 'form_refusal' ), fn ( string $refusal, Form $form, array $input ) => '' !== $refusal || 'ok' === ( $input['captcha'] ?? '' ) ? $refusal : 'Please confirm you are not a robot.' );
 
 			$called = false;
-			$form   = new Form( 'order', $this->fields(), [ 'on_submit' => function () use ( &$called ) { $called = true; } ] );
+			$form   = new Form( 'order', $this->fields(), [
+				'on_submit' => function () use ( &$called ) {
+				$called = true;
+				},
+			] );
 			$html   = $form->render();
-			$good   = [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ];
+			$good   = [
+				'name' => 'Ada',
+				'email' => 'a@example.com',
+				'terms' => '1',
+			];
 
 			$this->assertMatchesRegularExpression( '#<div class="my-captcha" data-form="order"></div><div class="sugarcommerce-form__actions">#', $html );
 
@@ -273,7 +362,10 @@ final class FormTest extends TestCase {
 	}
 
 	public function test_a_refused_form_is_drawn_with_the_list_and_what_was_typed(): void {
-		$_POST = $this->post( [ 'name' => 'Grace', 'email' => '' ] );
+		$_POST = $this->post( [
+			'name' => 'Grace',
+			'email' => '',
+		] );
 		$html  = ( new Form( 'order', $this->fields() ) )->render();
 
 		$this->assertStringContainsString( 'sugarcommerce-form__notice--error" role="alert"', $html );
@@ -284,7 +376,11 @@ final class FormTest extends TestCase {
 	}
 
 	public function test_an_accepted_form_says_so_and_starts_again(): void {
-		$_POST = $this->post( [ 'name' => 'Grace', 'email' => 'g@example.com', 'terms' => '1' ] );
+		$_POST = $this->post( [
+			'name' => 'Grace',
+			'email' => 'g@example.com',
+			'terms' => '1',
+		] );
 		$html  = ( new Form( 'order', $this->fields(), [ 'success' => 'Sent.' ] ) )->render();
 
 		$this->assertStringContainsString( 'sugarcommerce-form__notice--success" role="status" tabindex="-1"><p>Sent.</p>', $html );
@@ -312,14 +408,26 @@ final class FormTest extends TestCase {
 		$form = new Form(
 			'order',
 			[
-				'name'  => [ 'type' => 'text', 'label' => 'Name' ],
-				'photo' => [ 'type' => 'image', 'label' => 'Photo' ],
+				'name'  => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'photo' => [
+					'type' => 'image',
+					'label' => 'Photo',
+				],
 				'rows'  => [
 					'type'   => 'repeater',
 					'label'  => 'Rows',
 					'fields' => [
-						'who'  => [ 'type' => 'user', 'label' => 'Who' ],
-						'note' => [ 'type' => 'text', 'label' => 'Note' ],
+						'who'  => [
+							'type' => 'user',
+							'label' => 'Who',
+						],
+						'note' => [
+							'type' => 'text',
+							'label' => 'Note',
+						],
 					],
 				],
 			]
@@ -352,7 +460,14 @@ final class FormTest extends TestCase {
 
 		$request = new WP_REST_Request( 'POST', '/forms/rest_order' );
 		$request->set_param( 'id', 'rest_order' );
-		$request->set_body_params( [ Form::field() => 'rest_order', 'rest_order' => [ 'name' => 'Ada', 'email' => 'bad' ], '_rest_order_nonce' => 'n' ] );
+		$request->set_body_params( [
+			Form::field() => 'rest_order',
+			'rest_order' => [
+				'name' => 'Ada',
+				'email' => 'bad',
+			],
+			'_rest_order_nonce' => 'n',
+		] );
 
 		$response = ( new FormController() )->submit( $request );
 		$data     = $response->get_data();
@@ -362,7 +477,15 @@ final class FormTest extends TestCase {
 		$this->assertSame( 'rest_order_email_', $data['ids']->email );
 		$this->assertObjectHasProperty( 'terms', $data['errors'] );
 
-		$request->set_body_params( [ Form::field() => 'rest_order', 'rest_order' => [ 'name' => 'Ada', 'email' => 'a@example.com', 'terms' => '1' ], '_rest_order_nonce' => 'n' ] );
+		$request->set_body_params( [
+			Form::field() => 'rest_order',
+			'rest_order' => [
+				'name' => 'Ada',
+				'email' => 'a@example.com',
+				'terms' => '1',
+			],
+			'_rest_order_nonce' => 'n',
+		] );
 
 		$response = ( new FormController() )->submit( $request );
 
@@ -449,14 +572,34 @@ final class FormTest extends TestCase {
 	public function test_a_hidden_conditional_field_sends_nothing(): void {
 		$set = new FieldSet(
 			[
-				'format'  => [ 'type' => 'radio', 'label' => 'Format', 'options' => [ 'digital' => 'D', 'physical' => 'P' ] ],
-				'address' => [ 'type' => 'text', 'label' => 'Address', 'show_when' => [ 'format' => 'physical' ] ],
+				'format'  => [
+					'type' => 'radio',
+					'label' => 'Format',
+					'options' => [
+						'digital' => 'D',
+						'physical' => 'P',
+					],
+				],
+				'address' => [
+					'type' => 'text',
+					'label' => 'Address',
+					'show_when' => [ 'format' => 'physical' ],
+				],
 			],
 			new ArrayContext(),
 			'c'
 		);
 
-		$this->assertSame( [ 'format' => 'digital' ], $set->sanitize( [ 'format' => 'digital', 'address' => '1 Main St' ] ) );
-		$this->assertSame( [ 'format' => 'physical', 'address' => '1 Main St' ], $set->sanitize( [ 'format' => 'physical', 'address' => '1 Main St' ] ) );
+		$this->assertSame( [ 'format' => 'digital' ], $set->sanitize( [
+			'format' => 'digital',
+			'address' => '1 Main St',
+		] ) );
+		$this->assertSame( [
+			'format' => 'physical',
+			'address' => '1 Main St',
+		], $set->sanitize( [
+			'format' => 'physical',
+			'address' => '1 Main St',
+		] ) );
 	}
 }

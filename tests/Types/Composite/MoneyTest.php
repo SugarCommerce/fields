@@ -55,7 +55,13 @@ final class MoneyTest extends TestCase {
 	 */
 	public function test_there_is_no_currency_control(): void {
 		$html = $this->render(
-			[ 'currency' => 'GBP', 'currencies' => [ 'GBP' => '£', 'USD' => '$' ] ],
+			[
+				'currency' => 'GBP',
+				'currencies' => [
+					'GBP' => '£',
+					'USD' => '$',
+				],
+			],
 			'5'
 		);
 
@@ -71,7 +77,10 @@ final class MoneyTest extends TestCase {
 		$html = $this->render(
 			[
 				'currency'     => 'USD',
-				'currencies'   => [ 'GBP' => '£', 'USD' => '$' ],
+				'currencies'   => [
+					'GBP' => '£',
+					'USD' => '$',
+				],
 				'currency_key' => 'currency',
 			],
 			'5'
@@ -87,7 +96,11 @@ final class MoneyTest extends TestCase {
 	 */
 	public function test_a_single_currency_store_carries_no_switching_data(): void {
 		$html = $this->render(
-			[ 'currency' => 'GBP', 'currencies' => [ 'GBP' => '£' ], 'currency_key' => 'currency' ],
+			[
+				'currency' => 'GBP',
+				'currencies' => [ 'GBP' => '£' ],
+				'currency_key' => 'currency',
+			],
 			'5'
 		);
 
@@ -145,7 +158,10 @@ final class MoneyTest extends TestCase {
 		$field = new Field(
 			'amount',
 			( new Registry() )->get( 'money' ),
-			array_merge( [ 'label' => 'Amount', 'input_name' => 'amount' ], $config ),
+			array_merge( [
+				'label' => 'Amount',
+				'input_name' => 'amount',
+			], $config ),
 			null
 		);
 

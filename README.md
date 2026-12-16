@@ -1072,8 +1072,10 @@ stands; `description` is a line atop its panel. An accordion marker takes
 Among a card repeater's fields, one `accordion` marker is enough: it folds
 the fields after it (up to an `endpoint`) behind a heading in each row --
 the optional fields most rows never need. The fold starts closed unless it
-is marked `open` or something in it is filled in, and lays its fields out
-as the row does. Two or more `tab` markers draw segments across each row
+is marked `open` or something in it is filled in -- not a switch that is
+off, a value at its `default` or a field its `show_when` hides -- and lays
+its fields out as the row does. It carries its marker's key
+(`data-field-key`), as a field does. Two or more `tab` markers draw segments across each row
 (always a `switch`), one set of its fields shown at a time, with the fields
 before the first above them and those after an `endpoint` under them; a set
 may hold folds of its own. `selected` and `description` work as above.

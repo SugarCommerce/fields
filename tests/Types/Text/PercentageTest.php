@@ -62,7 +62,12 @@ final class PercentageTest extends TestCase {
 	 */
 	public function test_a_saved_value_is_clamped(): void {
 		$context = new ArrayContext();
-		$set     = new FieldSet( [ 'rate' => [ 'type' => 'percentage', 'label' => 'Rate' ] ], $context, 'demo' );
+		$set     = new FieldSet( [
+			'rate' => [
+				'type' => 'percentage',
+				'label' => 'Rate',
+			],
+		], $context, 'demo' );
 
 		$set->save( [ 'rate' => 150 ] );
 
@@ -111,7 +116,12 @@ final class PercentageTest extends TestCase {
 	 */
 	private function field( array $config = [] ): Field {
 		$set = new FieldSet(
-			[ 'rate' => array_merge( [ 'type' => 'percentage', 'label' => 'Rate' ], $config ) ],
+			[
+				'rate' => array_merge( [
+					'type' => 'percentage',
+					'label' => 'Rate',
+				], $config ),
+			],
 			new ArrayContext(),
 			'demo'
 		);
@@ -133,7 +143,12 @@ final class PercentageTest extends TestCase {
 	 */
 	private function render( array $config, string $value ): string {
 		$set = new FieldSet(
-			[ 'rate' => array_merge( [ 'type' => 'percentage', 'label' => 'Rate' ], $config ) ],
+			[
+				'rate' => array_merge( [
+					'type' => 'percentage',
+					'label' => 'Rate',
+				], $config ),
+			],
 			new ArrayContext(),
 			'demo'
 		);

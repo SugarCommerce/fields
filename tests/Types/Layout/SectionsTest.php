@@ -46,8 +46,14 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_no_markers_means_no_sections(): void {
 		$markup = $this->render( [
-			'one' => [ 'type' => 'text', 'label' => 'One' ],
-			'two' => [ 'type' => 'text', 'label' => 'Two' ],
+			'one' => [
+				'type' => 'text',
+				'label' => 'One',
+			],
+			'two' => [
+				'type' => 'text',
+				'label' => 'Two',
+			],
 		] );
 
 		$this->assertStringNotContainsString( 'field-kit__panel-tabs', $markup );
@@ -62,10 +68,22 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_two_tabs_build_a_tablist(): void {
 		$markup = $this->render( [
-			'general_tab' => [ 'type' => 'tab', 'label' => 'General' ],
-			'name'        => [ 'type' => 'text', 'label' => 'Name' ],
-			'advanced_tab' => [ 'type' => 'tab', 'label' => 'Advanced' ],
-			'secret'      => [ 'type' => 'text', 'label' => 'Secret' ],
+			'general_tab' => [
+				'type' => 'tab',
+				'label' => 'General',
+			],
+			'name'        => [
+				'type' => 'text',
+				'label' => 'Name',
+			],
+			'advanced_tab' => [
+				'type' => 'tab',
+				'label' => 'Advanced',
+			],
+			'secret'      => [
+				'type' => 'text',
+				'label' => 'Secret',
+			],
 		] );
 
 		$this->assertStringContainsString( 'field-kit__panel-tabs', $markup );
@@ -83,8 +101,14 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_a_single_marker_is_not_a_layout(): void {
 		$markup = $this->render( [
-			'only_tab' => [ 'type' => 'tab', 'label' => 'Only' ],
-			'name'     => [ 'type' => 'text', 'label' => 'Name' ],
+			'only_tab' => [
+				'type' => 'tab',
+				'label' => 'Only',
+			],
+			'name'     => [
+				'type' => 'text',
+				'label' => 'Name',
+			],
 		] );
 
 		$this->assertStringNotContainsString( 'field-kit__panel-tabs', $markup );
@@ -107,11 +131,26 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_fields_before_the_first_marker_are_kept(): void {
 		$markup = $this->render( [
-			'title'    => [ 'type' => 'text', 'label' => 'Title' ],
-			'one_tab'  => [ 'type' => 'tab', 'label' => 'One' ],
-			'alpha'    => [ 'type' => 'text', 'label' => 'Alpha' ],
-			'two_tab'  => [ 'type' => 'tab', 'label' => 'Two' ],
-			'beta'     => [ 'type' => 'text', 'label' => 'Beta' ],
+			'title'    => [
+				'type' => 'text',
+				'label' => 'Title',
+			],
+			'one_tab'  => [
+				'type' => 'tab',
+				'label' => 'One',
+			],
+			'alpha'    => [
+				'type' => 'text',
+				'label' => 'Alpha',
+			],
+			'two_tab'  => [
+				'type' => 'tab',
+				'label' => 'Two',
+			],
+			'beta'     => [
+				'type' => 'text',
+				'label' => 'Beta',
+			],
 		] );
 
 		$this->assertStringContainsString( 'name="fk_test[title]"', $markup );
@@ -129,10 +168,22 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_fields_land_in_the_right_tab(): void {
 		$markup = $this->render( [
-			'one_tab' => [ 'type' => 'tab', 'label' => 'One' ],
-			'alpha'   => [ 'type' => 'text', 'label' => 'Alpha' ],
-			'two_tab' => [ 'type' => 'tab', 'label' => 'Two' ],
-			'beta'    => [ 'type' => 'text', 'label' => 'Beta' ],
+			'one_tab' => [
+				'type' => 'tab',
+				'label' => 'One',
+			],
+			'alpha'   => [
+				'type' => 'text',
+				'label' => 'Alpha',
+			],
+			'two_tab' => [
+				'type' => 'tab',
+				'label' => 'Two',
+			],
+			'beta'    => [
+				'type' => 'text',
+				'label' => 'Beta',
+			],
 		] );
 
 		$panels = explode( 'role="tabpanel"', $markup );
@@ -153,10 +204,22 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_accordions_use_cores_accordion(): void {
 		$markup = $this->render( [
-			'one_section' => [ 'type' => 'accordion', 'label' => 'First' ],
-			'alpha'       => [ 'type' => 'text', 'label' => 'Alpha' ],
-			'two_section' => [ 'type' => 'accordion', 'label' => 'Second' ],
-			'beta'        => [ 'type' => 'text', 'label' => 'Beta' ],
+			'one_section' => [
+				'type' => 'accordion',
+				'label' => 'First',
+			],
+			'alpha'       => [
+				'type' => 'text',
+				'label' => 'Alpha',
+			],
+			'two_section' => [
+				'type' => 'accordion',
+				'label' => 'Second',
+			],
+			'beta'        => [
+				'type' => 'text',
+				'label' => 'Beta',
+			],
 		] );
 
 		$this->assertSame( 2, substr_count( $markup, 'privacy-settings-accordion-trigger' ) );
@@ -174,9 +237,15 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_the_first_accordion_starts_open(): void {
 		$markup = $this->render( [
-			'one_section' => [ 'type' => 'accordion', 'label' => 'First' ],
+			'one_section' => [
+				'type' => 'accordion',
+				'label' => 'First',
+			],
 			'alpha'       => [ 'type' => 'text' ],
-			'two_section' => [ 'type' => 'accordion', 'label' => 'Second' ],
+			'two_section' => [
+				'type' => 'accordion',
+				'label' => 'Second',
+			],
 			'beta'        => [ 'type' => 'text' ],
 		] );
 
@@ -193,9 +262,17 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_open_can_be_set_per_section(): void {
 		$markup = $this->render( [
-			'one_section' => [ 'type' => 'accordion', 'label' => 'First', 'open' => false ],
+			'one_section' => [
+				'type' => 'accordion',
+				'label' => 'First',
+				'open' => false,
+			],
 			'alpha'       => [ 'type' => 'text' ],
-			'two_section' => [ 'type' => 'accordion', 'label' => 'Second', 'open' => true ],
+			'two_section' => [
+				'type' => 'accordion',
+				'label' => 'Second',
+				'open' => true,
+			],
 			'beta'        => [ 'type' => 'text' ],
 		] );
 
@@ -211,16 +288,32 @@ final class SectionsTest extends TestCase {
 	public function test_markers_store_nothing(): void {
 		$set = new FieldSet(
 			[
-				'one_tab' => [ 'type' => 'tab', 'label' => 'One' ],
-				'name'    => [ 'type' => 'text', 'label' => 'Name' ],
-				'two_tab' => [ 'type' => 'tab', 'label' => 'Two' ],
-				'other'   => [ 'type' => 'text', 'label' => 'Other' ],
+				'one_tab' => [
+					'type' => 'tab',
+					'label' => 'One',
+				],
+				'name'    => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'two_tab' => [
+					'type' => 'tab',
+					'label' => 'Two',
+				],
+				'other'   => [
+					'type' => 'text',
+					'label' => 'Other',
+				],
 			],
 			new OptionContext( 'fk_test' ),
 			'fk_test'
 		);
 
-		$set->save( [ 'name' => 'Ada', 'other' => 'Grace', 'one_tab' => 'nonsense' ] );
+		$set->save( [
+			'name' => 'Ada',
+			'other' => 'Grace',
+			'one_tab' => 'nonsense',
+		] );
 
 		$stored = $GLOBALS['fk_options']['fk_test'] ?? [];
 
@@ -248,7 +341,10 @@ final class SectionsTest extends TestCase {
 
 		ksort( $openers );
 
-		$this->assertSame( [ 'accordion' => 'accordion', 'tab' => 'tab' ], $openers );
+		$this->assertSame( [
+			'accordion' => 'accordion',
+			'tab' => 'tab',
+		], $openers );
 	}
 
 
@@ -284,8 +380,14 @@ final class SectionsTest extends TestCase {
 	public function test_what_is_not_a_field_is_carried_not_split_on(): void {
 		$set = new FieldSet(
 			[
-				'tab_a' => [ 'type' => 'tab', 'label' => 'A' ],
-				'tab_b' => [ 'type' => 'tab', 'label' => 'B' ],
+				'tab_a' => [
+					'type' => 'tab',
+					'label' => 'A',
+				],
+				'tab_b' => [
+					'type' => 'tab',
+					'label' => 'B',
+				],
 			],
 			new OptionContext( 'fk_test' ),
 			'fk_test'
@@ -312,12 +414,30 @@ final class SectionsTest extends TestCase {
 	 */
 	public function test_an_endpoint_closes_the_tabs(): void {
 		$markup = $this->render( [
-			'one_tab' => [ 'type' => 'tab', 'label' => 'One' ],
-			'alpha'   => [ 'type' => 'text', 'label' => 'Alpha' ],
-			'two_tab' => [ 'type' => 'tab', 'label' => 'Two' ],
-			'beta'    => [ 'type' => 'text', 'label' => 'Beta' ],
-			'end_tab' => [ 'type' => 'tab', 'endpoint' => true ],
-			'gamma'   => [ 'type' => 'text', 'label' => 'Gamma' ],
+			'one_tab' => [
+				'type' => 'tab',
+				'label' => 'One',
+			],
+			'alpha'   => [
+				'type' => 'text',
+				'label' => 'Alpha',
+			],
+			'two_tab' => [
+				'type' => 'tab',
+				'label' => 'Two',
+			],
+			'beta'    => [
+				'type' => 'text',
+				'label' => 'Beta',
+			],
+			'end_tab' => [
+				'type' => 'tab',
+				'endpoint' => true,
+			],
+			'gamma'   => [
+				'type' => 'text',
+				'label' => 'Gamma',
+			],
 		] );
 
 		$this->assertSame( 2, substr_count( $markup, 'role="tab"' ) );
@@ -348,18 +468,30 @@ final class SectionsTest extends TestCase {
 				'type'       => 'tab',
 				'label'      => 'Test',
 				'appearance' => 'switch',
-				'status'     => [ 'label' => 'Connected', 'tone' => 'success' ],
+				'status'     => [
+					'label' => 'Connected',
+					'tone' => 'success',
+				],
 				'selected'   => static fn(): bool => false,
 			],
-			'alpha'    => [ 'type' => 'text', 'label' => 'Alpha' ],
+			'alpha'    => [
+				'type' => 'text',
+				'label' => 'Alpha',
+			],
 			'live_tab' => [
 				'type'        => 'tab',
 				'label'       => 'Live',
-				'status'      => static fn(): array => [ 'label' => 'Needs keys', 'tone' => 'warning' ],
+				'status'      => static fn(): array => [
+					'label' => 'Needs keys',
+					'tone' => 'warning',
+				],
 				'selected'    => static fn(): bool => true,
 				'description' => 'Your live keys.',
 			],
-			'beta'     => [ 'type' => 'text', 'label' => 'Beta' ],
+			'beta'     => [
+				'type' => 'text',
+				'label' => 'Beta',
+			],
 		] );
 
 		$this->assertStringContainsString( 'field-kit__panel-tabs--switch', $markup );

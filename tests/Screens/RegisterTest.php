@@ -68,7 +68,14 @@ final class RegisterTest extends TestCase {
 	 */
 	public function test_post_fields_value(): void {
 		PostFields::register( 'reg_value_a', [ 'fields' => [ 'reg_colour' => [ 'type' => 'text' ] ] ] );
-		PostFields::register( 'reg_value_b', [ 'fields' => [ 'reg_size' => [ 'type' => 'text', 'default' => 'M' ] ] ] );
+		PostFields::register( 'reg_value_b', [
+			'fields' => [
+				'reg_size' => [
+					'type' => 'text',
+					'default' => 'M',
+				],
+			],
+		] );
 
 		$GLOBALS['fk_meta']['post'][7] = [ 'reg_colour' => 'blue' ];
 
@@ -108,7 +115,12 @@ final class RegisterTest extends TestCase {
 	 * TermFields::value() finds the term's taxonomy and reads through its set.
 	 */
 	public function test_term_fields_value(): void {
-		TermFields::register( 'reg_tax_value', [ 'reg_shade' => [ 'type' => 'text', 'default' => 'none' ] ] );
+		TermFields::register( 'reg_tax_value', [
+			'reg_shade' => [
+				'type' => 'text',
+				'default' => 'none',
+			],
+		] );
 
 		$term           = new WP_Term();
 		$term->term_id  = 12;

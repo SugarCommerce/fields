@@ -235,10 +235,22 @@ final class TermFieldsTest extends TestCase {
 		$html = $this->edit(
 			$this->fields(
 				[
-					'general'  => [ 'type' => 'tab', 'label' => 'General' ],
-					'name'     => [ 'type' => 'text', 'label' => 'Name' ],
-					'advanced' => [ 'type' => 'tab', 'label' => 'Advanced' ],
-					'slug'     => [ 'type' => 'text', 'label' => 'Slug' ],
+					'general'  => [
+						'type' => 'tab',
+						'label' => 'General',
+					],
+					'name'     => [
+						'type' => 'text',
+						'label' => 'Name',
+					],
+					'advanced' => [
+						'type' => 'tab',
+						'label' => 'Advanced',
+					],
+					'slug'     => [
+						'type' => 'text',
+						'label' => 'Slug',
+					],
 				]
 			)
 		);
@@ -266,10 +278,22 @@ final class TermFieldsTest extends TestCase {
 		$html = $this->add(
 			$this->fields(
 				[
-					'general'  => [ 'type' => 'tab', 'label' => 'General' ],
-					'name'     => [ 'type' => 'text', 'label' => 'Name' ],
-					'advanced' => [ 'type' => 'tab', 'label' => 'Advanced' ],
-					'slug'     => [ 'type' => 'text', 'label' => 'Slug' ],
+					'general'  => [
+						'type' => 'tab',
+						'label' => 'General',
+					],
+					'name'     => [
+						'type' => 'text',
+						'label' => 'Name',
+					],
+					'advanced' => [
+						'type' => 'tab',
+						'label' => 'Advanced',
+					],
+					'slug'     => [
+						'type' => 'text',
+						'label' => 'Slug',
+					],
 				]
 			)
 		);

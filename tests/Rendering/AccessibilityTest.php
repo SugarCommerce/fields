@@ -40,8 +40,16 @@ final class AccessibilityTest extends TestCase {
 				[
 					'label'      => 'Demo label',
 					'input_name' => 'demo_' . $id,
-					'options'    => [ 'a' => 'Alpha', 'b' => 'Beta' ],
-					'fields'     => [ 'one' => [ 'type' => 'text', 'label' => 'One' ] ],
+					'options'    => [
+						'a' => 'Alpha',
+						'b' => 'Beta',
+					],
+					'fields'     => [
+						'one' => [
+							'type' => 'text',
+							'label' => 'One',
+						],
+					],
 					// `custom` renders through the consumer's callback, and
 					// its contract is that the prepared attributes are used.
 					// Ignoring them is what these tests exist to catch, so
@@ -322,5 +330,4 @@ final class AccessibilityTest extends TestCase {
 			'Two controls share an id, so a label points at the wrong one.'
 		);
 	}
-
 }

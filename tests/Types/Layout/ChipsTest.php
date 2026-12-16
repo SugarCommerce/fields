@@ -54,7 +54,19 @@ final class ChipsTest extends TestCase {
 		$this->assertSame( '', Chips::html( [] ) );
 		$this->assertSame( '', Chips::html( 'Card' ) );
 		$this->assertStringStartsWith( '<details class="field-kit__facts-fold"><summary>All 9</summary><ul', Chips::html( [ 'EUR' ], [ 'fold' => 'All 9' ] ) );
-		$this->assertStringContainsString( '&lt;b&gt;', Chips::html( [ [ 'label' => '<b>', 'state' => 'x', 'title' => '"' ] ] ) );
-		$this->assertStringContainsString( 'title="&quot;"', Chips::html( [ [ 'label' => '<b>', 'state' => 'x', 'title' => '"' ] ] ) );
+		$this->assertStringContainsString( '&lt;b&gt;', Chips::html( [
+			[
+				'label' => '<b>',
+				'state' => 'x',
+				'title' => '"',
+			],
+		] ) );
+		$this->assertStringContainsString( 'title="&quot;"', Chips::html( [
+			[
+				'label' => '<b>',
+				'state' => 'x',
+				'title' => '"',
+			],
+		] ) );
 	}
 }

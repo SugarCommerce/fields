@@ -49,7 +49,10 @@ final class MediaFieldTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( $type ),
-			array_merge( [ 'label' => 'Manual', 'input_name' => 'demo' ], $config ),
+			array_merge( [
+				'label' => 'Manual',
+				'input_name' => 'demo',
+			], $config ),
 			$value
 		);
 
@@ -75,8 +78,14 @@ final class MediaFieldTest extends TestCase {
 				'label'      => 'Files',
 				'input_name' => 'files',
 				'fields'     => [
-					'name' => [ 'type' => 'text', 'label' => 'Name' ],
-					'file' => [ 'type' => $type, 'label' => 'Manual' ],
+					'name' => [
+						'type' => 'text',
+						'label' => 'Name',
+					],
+					'file' => [
+						'type' => $type,
+						'label' => 'Manual',
+					],
 				],
 			],
 			null
@@ -241,7 +250,12 @@ final class MediaFieldTest extends TestCase {
 			[
 				'label'      => 'Block',
 				'input_name' => 'block',
-				'fields'     => [ 'file' => [ 'type' => 'file_url', 'label' => 'Manual' ] ],
+				'fields'     => [
+					'file' => [
+						'type' => 'file_url',
+						'label' => 'Manual',
+					],
+				],
 			],
 			null
 		);

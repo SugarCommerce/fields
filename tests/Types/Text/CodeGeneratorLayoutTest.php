@@ -41,7 +41,10 @@ final class CodeGeneratorLayoutTest extends TestCase {
 		$field = new Field(
 			'code',
 			( new Registry() )->get( $type ),
-			[ 'label' => 'Code', 'input_name' => 'code' ],
+			[
+				'label' => 'Code',
+				'input_name' => 'code',
+			],
 			null
 		);
 

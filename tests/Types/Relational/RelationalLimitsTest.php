@@ -40,7 +40,10 @@ final class RelationalLimitsTest extends TestCase {
 		$field = new Field(
 			'demo',
 			( new Registry() )->get( $type ),
-			array_merge( [ 'label' => 'Demo', 'input_name' => 'demo' ], $config )
+			array_merge( [
+				'label' => 'Demo',
+				'input_name' => 'demo',
+			], $config )
 		);
 
 		return ( new Renderer() )->render( $field );
@@ -60,7 +63,10 @@ final class RelationalLimitsTest extends TestCase {
 		$field    = new Field(
 			'demo',
 			$registry->get( $type ),
-			array_merge( [ 'label' => 'Demo', 'input_name' => 'demo' ], $config )
+			array_merge( [
+				'label' => 'Demo',
+				'input_name' => 'demo',
+			], $config )
 		);
 
 		return $registry->get( $type )->sanitize( $value, $field );
@@ -88,7 +94,10 @@ final class RelationalLimitsTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'relational_types' )]
 	public function test_sortable_is_advertised( string $type ): void {
-		$markup = $this->render( $type, [ 'multiple' => true, 'sortable' => true ] );
+		$markup = $this->render( $type, [
+			'multiple' => true,
+			'sortable' => true,
+		] );
 
 		$this->assertStringContainsString( 'data-sortable="true"', $markup, $type );
 	}
@@ -122,7 +131,11 @@ final class RelationalLimitsTest extends TestCase {
 	 * @return void
 	 */
 	public function test_limits_are_advertised(): void {
-		$markup = $this->render( 'post', [ 'multiple' => true, 'min' => 1, 'max' => 3 ] );
+		$markup = $this->render( 'post', [
+			'multiple' => true,
+			'min' => 1,
+			'max' => 3,
+		] );
 
 		$this->assertStringContainsString( 'data-min="1"', $markup );
 		$this->assertStringContainsString( 'data-max="3"', $markup );
@@ -151,7 +164,10 @@ final class RelationalLimitsTest extends TestCase {
 	public function test_max_is_enforced_on_save(): void {
 		$this->assertSame(
 			[ 1, 2, 3 ],
-			$this->sanitize( 'post', [ 1, 2, 3, 4, 5 ], [ 'multiple' => true, 'max' => 3 ] )
+			$this->sanitize( 'post', [ 1, 2, 3, 4, 5 ], [
+				'multiple' => true,
+				'max' => 3,
+			] )
 		);
 	}
 
@@ -163,7 +179,10 @@ final class RelationalLimitsTest extends TestCase {
 	public function test_max_keeps_the_earliest_choices(): void {
 		$this->assertSame(
 			[ 10, 20 ],
-			$this->sanitize( 'post', [ 10, 20, 30 ], [ 'multiple' => true, 'max' => 2 ] )
+			$this->sanitize( 'post', [ 10, 20, 30 ], [
+				'multiple' => true,
+				'max' => 2,
+			] )
 		);
 	}
 
@@ -191,7 +210,11 @@ final class RelationalLimitsTest extends TestCase {
 			$this->sanitize(
 				'post',
 				[ 'alpha', 'beta', 'gamma' ],
-				[ 'multiple' => true, 'creatable' => true, 'max' => 2 ]
+				[
+					'multiple' => true,
+					'creatable' => true,
+					'max' => 2,
+				]
 			)
 		);
 	}
@@ -275,7 +298,12 @@ final class RelationalLimitsTest extends TestCase {
 	 * that had been applied.
 	 */
 	public function test_search_args_drop_anything_that_is_not_scalar(): void {
-		$markup = $this->render( 'ajax', [ 'search_args' => [ 'ok' => 1, 'bad' => [ 1, 2 ] ] ] );
+		$markup = $this->render( 'ajax', [
+			'search_args' => [
+				'ok' => 1,
+				'bad' => [ 1, 2 ],
+			],
+		] );
 
 		$this->assertStringContainsString( '&quot;ok&quot;:1', $markup );
 		$this->assertStringNotContainsString( 'bad', $markup );
@@ -287,7 +315,10 @@ final class RelationalLimitsTest extends TestCase {
 	public function test_ajax_max_is_enforced_on_save(): void {
 		$this->assertSame(
 			[ 'a', 'b' ],
-			$this->sanitize( 'ajax', [ 'a', 'b', 'c' ], [ 'multiple' => true, 'max' => 2 ] )
+			$this->sanitize( 'ajax', [ 'a', 'b', 'c' ], [
+				'multiple' => true,
+				'max' => 2,
+			] )
 		);
 	}
 
@@ -315,7 +346,12 @@ final class RelationalLimitsTest extends TestCase {
 				'search_callback' => function ( $term, $ids, $args ) use ( &$seen ) {
 					$seen = $args;
 
-					return [ [ 'id' => '7', 'text' => 'Seven' ] ];
+					return [
+						[
+							'id' => '7',
+							'text' => 'Seven',
+						],
+					];
 				},
 			],
 			'7'

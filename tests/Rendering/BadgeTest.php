@@ -66,7 +66,12 @@ final class BadgeTest extends TestCase {
 	 * A badge's icon is a Dashicon or a set's icon, decorative either way.
 	 */
 	public function test_a_badge_icon_takes_either_form(): void {
-		$badge = [ 'text' => 'Pro', 'url' => '', 'class' => '', 'icon' => 'heroicons-solid:star' ];
+		$badge = [
+			'text' => 'Pro',
+			'url' => '',
+			'class' => '',
+			'icon' => 'heroicons-solid:star',
+		];
 
 		$this->assertMatchesRegularExpression( '/<svg [^>]*class="sugarcommerce-icon" aria-hidden="true"/', Badge::render( $badge ) );
 		$this->assertStringContainsString( 'dashicons dashicons-star-filled sugarcommerce-icon', Badge::render( array_merge( $badge, [ 'icon' => 'star-filled' ] ) ) );
@@ -195,10 +200,19 @@ final class BadgeTest extends TestCase {
 		}
 
 		$sizes = [
-			'small' => [ 'label' => 'Small', 'height' => 40 ],
-			'large' => [ 'label' => 'Large', 'height' => 80 ],
+			'small' => [
+				'label' => 'Small',
+				'height' => 40,
+			],
+			'large' => [
+				'label' => 'Large',
+				'height' => 80,
+			],
 		];
-		$html  = ( new Renderer() )->render( $this->field( [ 'badge' => 'Pro', 'sizes' => $sizes ], 'image' ) );
+		$html  = ( new Renderer() )->render( $this->field( [
+			'badge' => 'Pro',
+			'sizes' => $sizes,
+		], 'image' ) );
 
 		$this->assertSame( 2, preg_match_all( '/<input[^>]*type="radio"[^>]* disabled/', $html ), 'image sizes' );
 	}

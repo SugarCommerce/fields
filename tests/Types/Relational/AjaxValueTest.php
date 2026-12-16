@@ -31,9 +31,18 @@ final class AjaxValueTest extends TestCase {
 	 */
 	public static function search( string $term, array $ids = [] ): array {
 		$all = [
-			[ 'id' => 'small', 'text' => 'Small' ],
-			[ 'id' => 'large', 'text' => 'Large' ],
-			[ 'id' => '12', 'text' => 'Twelve' ],
+			[
+				'id' => 'small',
+				'text' => 'Small',
+			],
+			[
+				'id' => 'large',
+				'text' => 'Large',
+			],
+			[
+				'id' => '12',
+				'text' => 'Twelve',
+			],
 		];
 
 		return array_values( array_filter( $all, static fn( $one ) => [] === $ids || in_array( $one['id'], array_map( 'strval', $ids ), true ) ) );
@@ -126,7 +135,12 @@ final class AjaxValueTest extends TestCase {
 
 		$source = \SugarCommerce\Fields\Search\Sources::shared()->get( $match[1] );
 
-		$this->assertSame( [ [ 'id' => 'large', 'text' => 'Large' ] ], $source->search( '', [], 1, 10 )['results'] );
+		$this->assertSame( [
+			[
+				'id' => 'large',
+				'text' => 'Large',
+			],
+		], $source->search( '', [], 1, 10 )['results'] );
 		$this->assertSame( 'Small', $source->search( 'sm', [], 1, 10 )['results'][0]['text'] );
 	}
 }

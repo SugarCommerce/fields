@@ -38,7 +38,10 @@ final class ButtonTest extends TestCase {
 	public function test_a_submit_can_be_asked_for(): void {
 		$this->assertStringContainsString(
 			'type="submit"',
-			Button::render( [ 'label' => 'Save', 'type' => 'submit' ] )
+			Button::render( [
+				'label' => 'Save',
+				'type' => 'submit',
+			] )
 		);
 	}
 
@@ -54,7 +57,10 @@ final class ButtonTest extends TestCase {
 	public function test_a_variant_renders_cores_class( string $variant, string $expected ): void {
 		$this->assertStringContainsString(
 			$expected,
-			Button::render( [ 'label' => 'Go', 'variant' => $variant ] )
+			Button::render( [
+				'label' => 'Go',
+				'variant' => $variant,
+			] )
 		);
 	}
 
@@ -87,7 +93,10 @@ final class ButtonTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'inventedProvider' )]
 	public function test_an_invented_variant_falls_back_to_secondary( string $variant ): void {
-		$html = Button::render( [ 'label' => 'Go', 'variant' => $variant ] );
+		$html = Button::render( [
+			'label' => 'Go',
+			'variant' => $variant,
+		] );
 
 		$this->assertStringContainsString( 'button-secondary', $html );
 		$this->assertStringNotContainsString( 'button-' . $variant, $html );
@@ -115,7 +124,10 @@ final class ButtonTest extends TestCase {
 	 * this was corrected from.
 	 */
 	public function test_a_destructive_button_is_not_a_red_link(): void {
-		$html = Button::render( [ 'label' => 'Delete', 'variant' => 'destructive' ] );
+		$html = Button::render( [
+			'label' => 'Delete',
+			'variant' => 'destructive',
+		] );
 
 		$this->assertStringNotContainsString( 'button-link-delete', $html );
 		$this->assertStringContainsString( 'class="button field-kit__button--delete"', $html );
@@ -125,8 +137,14 @@ final class ButtonTest extends TestCase {
 	 * Only the sizes core has.
 	 */
 	public function test_only_cores_sizes_are_accepted(): void {
-		$this->assertStringContainsString( 'button-small', Button::render( [ 'size' => 'small', 'label' => 'x' ] ) );
-		$this->assertStringNotContainsString( 'button-enormous', Button::render( [ 'size' => 'enormous', 'label' => 'x' ] ) );
+		$this->assertStringContainsString( 'button-small', Button::render( [
+			'size' => 'small',
+			'label' => 'x',
+		] ) );
+		$this->assertStringNotContainsString( 'button-enormous', Button::render( [
+			'size' => 'enormous',
+			'label' => 'x',
+		] ) );
 	}
 
 	/**
@@ -138,7 +156,10 @@ final class ButtonTest extends TestCase {
 	 * a caller who has a label is always better served by it.
 	 */
 	public function test_a_labelled_button_drops_its_icon(): void {
-		$html = Button::render( [ 'label' => 'Add', 'icon' => 'plus-alt' ] );
+		$html = Button::render( [
+			'label' => 'Add',
+			'icon' => 'plus-alt',
+		] );
 
 		$this->assertStringNotContainsString( 'dashicons', $html );
 		$this->assertStringContainsString( '>Add<', $html );
@@ -151,7 +172,10 @@ final class ButtonTest extends TestCase {
 	 * would read the button out twice.
 	 */
 	public function test_an_icon_only_button_hides_the_glyph_from_assistive_technology(): void {
-		$html = Button::render( [ 'icon' => 'trash', 'aria_label' => 'Remove' ] );
+		$html = Button::render( [
+			'icon' => 'trash',
+			'aria_label' => 'Remove',
+		] );
 
 		$this->assertStringContainsString( 'dashicons-trash', $html );
 		$this->assertStringContainsString( 'aria-hidden="true"', $html );
@@ -184,7 +208,10 @@ final class ButtonTest extends TestCase {
 	public function test_an_icon_button_is_marked_and_aligned(): void {
 		$this->assertStringContainsString(
 			'field-kit__button--icon',
-			Button::render( [ 'icon' => 'plus-alt', 'aria_label' => 'Add' ] )
+			Button::render( [
+				'icon' => 'plus-alt',
+				'aria_label' => 'Add',
+			] )
 		);
 
 		// And not when there is no icon to align.
@@ -209,7 +236,10 @@ final class ButtonTest extends TestCase {
 	 * reader reads out as "button" and nothing else.
 	 */
 	public function test_an_icon_only_button_has_a_name(): void {
-		$html = Button::render( [ 'icon' => 'trash', 'aria_label' => 'Remove row' ] );
+		$html = Button::render( [
+			'icon' => 'trash',
+			'aria_label' => 'Remove row',
+		] );
 
 		$this->assertStringContainsString( 'aria-label="Remove row"', $html );
 	}
@@ -242,7 +272,10 @@ final class ButtonTest extends TestCase {
 	 * class core switches it with either way.
 	 */
 	public function test_a_spinner_is_hidden_until_it_runs(): void {
-		$html = Button::render( [ 'label' => 'Run', 'spinner' => true ] );
+		$html = Button::render( [
+			'label' => 'Run',
+			'spinner' => true,
+		] );
 
 		$this->assertStringContainsString( 'class="spinner field-kit__button-spinner"', $html );
 		$this->assertStringNotContainsString( 'is-active', $html );

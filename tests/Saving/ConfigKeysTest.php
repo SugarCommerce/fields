@@ -176,7 +176,10 @@ final class ConfigKeysTest extends TestCase {
 		];
 
 		foreach ( $cases as [ $type, $bad, $meant ] ) {
-			$field = new Field( 'demo', $registry->get( $type ), [ 'label' => 'Demo', $bad => 'x' ], null );
+			$field = new Field( 'demo', $registry->get( $type ), [
+				'label' => 'Demo',
+				$bad => 'x',
+			], null );
 
 			$this->assertSame(
 				[ $bad ],
@@ -185,7 +188,10 @@ final class ConfigKeysTest extends TestCase {
 			);
 
 			if ( null !== $meant ) {
-				$right = new Field( 'demo', $registry->get( $type ), [ 'label' => 'Demo', $meant => 'x' ], null );
+				$right = new Field( 'demo', $registry->get( $type ), [
+					'label' => 'Demo',
+					$meant => 'x',
+				], null );
 
 				$this->assertSame( [], $right->unknown_keys(), sprintf( '%s is wrongly reported.', $meant ) );
 			}

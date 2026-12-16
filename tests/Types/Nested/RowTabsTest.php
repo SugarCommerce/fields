@@ -28,15 +28,43 @@ final class RowTabsTest extends TestCase {
 	 */
 	private static function fields( array $files = [] ): array {
 		return [
-			'name'     => [ 'type' => 'text', 'label' => 'Name' ],
-			'price'    => [ 'type' => 'tab', 'label' => 'Price' ],
-			'amount'   => [ 'type' => 'text', 'label' => 'Amount' ],
-			'gets'     => [ 'type' => 'tab', 'label' => 'What buyers get', 'description' => 'Sent after paying.' ] + $files,
-			'files'    => [ 'type' => 'text', 'label' => 'Files' ],
-			'more'     => [ 'type' => 'accordion', 'label' => 'Message' ],
-			'message'  => [ 'type' => 'textarea', 'label' => 'Message after purchase' ],
-			'tabs_end' => [ 'type' => 'tab', 'endpoint' => true ],
-			'note'     => [ 'type' => 'text', 'label' => 'Note' ],
+			'name'     => [
+				'type' => 'text',
+				'label' => 'Name',
+			],
+			'price'    => [
+				'type' => 'tab',
+				'label' => 'Price',
+			],
+			'amount'   => [
+				'type' => 'text',
+				'label' => 'Amount',
+			],
+			'gets'     => [
+				'type' => 'tab',
+				'label' => 'What buyers get',
+				'description' => 'Sent after paying.',
+			] + $files,
+			'files'    => [
+				'type' => 'text',
+				'label' => 'Files',
+			],
+			'more'     => [
+				'type' => 'accordion',
+				'label' => 'Message',
+			],
+			'message'  => [
+				'type' => 'textarea',
+				'label' => 'Message after purchase',
+			],
+			'tabs_end' => [
+				'type' => 'tab',
+				'endpoint' => true,
+			],
+			'note'     => [
+				'type' => 'text',
+				'label' => 'Note',
+			],
 		];
 	}
 
@@ -172,8 +200,25 @@ final class RowTabsTest extends TestCase {
 	 */
 	public function test_every_set_is_saved_and_no_marker(): void {
 		$field = $this->field( self::fields() );
-		$saved = $field->type()->sanitize( [ [ 'name' => 'Pro', 'price' => 'x', 'amount' => '49', 'files' => 'a.zip', 'message' => 'Hi', 'note' => 'n' ] ], $field );
+		$saved = $field->type()->sanitize( [
+			[
+				'name' => 'Pro',
+				'price' => 'x',
+				'amount' => '49',
+				'files' => 'a.zip',
+				'message' => 'Hi',
+				'note' => 'n',
+			],
+		], $field );
 
-		$this->assertSame( [ [ 'name' => 'Pro', 'amount' => '49', 'files' => 'a.zip', 'message' => 'Hi', 'note' => 'n' ] ], $saved );
+		$this->assertSame( [
+			[
+				'name' => 'Pro',
+				'amount' => '49',
+				'files' => 'a.zip',
+				'message' => 'Hi',
+				'note' => 'n',
+			],
+		], $saved );
 	}
 }

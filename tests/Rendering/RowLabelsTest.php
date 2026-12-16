@@ -61,7 +61,12 @@ final class RowLabelsTest extends TestCase {
 	 */
 	public function test_a_single_column_row_draws_no_label(): void {
 		$html = $this->render(
-			[ 'item' => [ 'type' => 'text', 'label' => 'Item' ] ],
+			[
+				'item' => [
+					'type' => 'text',
+					'label' => 'Item',
+				],
+			],
 			'stacked',
 			[ [ 'item' => 'One year of updates' ], [ 'item' => 'Priority support' ] ]
 		);
@@ -79,11 +84,22 @@ final class RowLabelsTest extends TestCase {
 	public function test_a_multi_column_row_keeps_its_labels(): void {
 		$html = $this->render(
 			[
-				'name'  => [ 'type' => 'text', 'label' => 'Name' ],
-				'price' => [ 'type' => 'text', 'label' => 'Price' ],
+				'name'  => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'price' => [
+					'type' => 'text',
+					'label' => 'Price',
+				],
 			],
 			'stacked',
-			[ [ 'name' => 'A thing', 'price' => '9.99' ] ]
+			[
+				[
+					'name' => 'A thing',
+					'price' => '9.99',
+				],
+			]
 		);
 
 		$this->assertStringContainsString( '>Name</label>', $html );
@@ -99,7 +115,12 @@ final class RowLabelsTest extends TestCase {
 	 */
 	public function test_a_single_column_repeater_says_so(): void {
 		$html = $this->render(
-			[ 'item' => [ 'type' => 'text', 'label' => 'Item' ] ],
+			[
+				'item' => [
+					'type' => 'text',
+					'label' => 'Item',
+				],
+			],
 			'stacked',
 			[ [ 'item' => 'One' ] ]
 		);
@@ -121,11 +142,22 @@ final class RowLabelsTest extends TestCase {
 	public function test_a_multi_column_repeater_is_not_single(): void {
 		$html = $this->render(
 			[
-				'name'  => [ 'type' => 'text', 'label' => 'Name' ],
-				'price' => [ 'type' => 'text', 'label' => 'Price' ],
+				'name'  => [
+					'type' => 'text',
+					'label' => 'Name',
+				],
+				'price' => [
+					'type' => 'text',
+					'label' => 'Price',
+				],
 			],
 			'stacked',
-			[ [ 'name' => 'A thing', 'price' => '9.99' ] ]
+			[
+				[
+					'name' => 'A thing',
+					'price' => '9.99',
+				],
+			]
 		);
 
 		$this->assertStringNotContainsString( 'field-kit__repeater--single', $html );
@@ -136,7 +168,12 @@ final class RowLabelsTest extends TestCase {
 	 */
 	public function test_a_table_repeater_is_never_single(): void {
 		$html = $this->render(
-			[ 'item' => [ 'type' => 'text', 'label' => 'Item' ] ],
+			[
+				'item' => [
+					'type' => 'text',
+					'label' => 'Item',
+				],
+			],
 			'table',
 			[ [ 'item' => 'One' ] ]
 		);
@@ -153,11 +190,22 @@ final class RowLabelsTest extends TestCase {
 	public function test_a_table_cell_carries_its_columns_name(): void {
 		$html = $this->render(
 			[
-				'country' => [ 'type' => 'text', 'label' => 'Country' ],
-				'rate'    => [ 'type' => 'text', 'label' => 'Rate' ],
+				'country' => [
+					'type' => 'text',
+					'label' => 'Country',
+				],
+				'rate'    => [
+					'type' => 'text',
+					'label' => 'Rate',
+				],
 			],
 			'table',
-			[ [ 'country' => 'GB', 'rate' => '20' ] ]
+			[
+				[
+					'country' => 'GB',
+					'rate' => '20',
+				],
+			]
 		);
 
 		$this->assertStringContainsString( '<th scope="col">Country</th>', $html );
@@ -167,5 +215,4 @@ final class RowLabelsTest extends TestCase {
 		// And no <label> duplicating the header inside the cell.
 		$this->assertSame( 0, substr_count( $html, '<label' ) );
 	}
-
 }

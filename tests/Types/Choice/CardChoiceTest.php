@@ -94,8 +94,15 @@ final class CardChoiceTest extends TestCase {
 						'type'    => 'card_choice',
 						'label'   => 'Plan',
 						'options' => [
-							'free' => [ 'label' => 'Free', 'description' => 'One site' ],
-							'pro'  => [ 'label' => 'Pro', 'description' => 'Five sites', 'icon' => 'star-filled' ],
+							'free' => [
+								'label' => 'Free',
+								'description' => 'One site',
+							],
+							'pro'  => [
+								'label' => 'Pro',
+								'description' => 'Five sites',
+								'icon' => 'star-filled',
+							],
 							'plus' => 'Plus',
 						],
 					],
@@ -163,7 +170,14 @@ final class CardChoiceTest extends TestCase {
 	 * icon class.
 	 */
 	public function test_an_icon_from_a_set_is_drawn_as_svg(): void {
-		$html = $this->render( [ 'options' => [ 'pro' => [ 'label' => 'Pro', 'icon' => 'heroicons-outline:star' ] ] ] );
+		$html = $this->render( [
+			'options' => [
+				'pro' => [
+					'label' => 'Pro',
+					'icon' => 'heroicons-outline:star',
+				],
+			],
+		] );
 
 		$this->assertMatchesRegularExpression( '/<svg [^>]*class="sugarcommerce-icon field-kit__card-icon" aria-hidden="true"/', $html );
 		$this->assertStringNotContainsString( 'dashicons', $html );
@@ -189,7 +203,10 @@ final class CardChoiceTest extends TestCase {
 			[
 				'plan' => [
 					'type'    => 'card_choice',
-					'options' => [ 'free' => 'Free', 'pro' => 'Pro' ],
+					'options' => [
+						'free' => 'Free',
+						'pro' => 'Pro',
+					],
 				],
 			],
 			$context,

@@ -40,7 +40,10 @@ final class ColorFieldTest extends TestCase {
 		return new Field(
 			'tint',
 			( new Registry() )->get( 'color' ),
-			array_merge( [ 'label' => 'Colour', 'input_name' => 'tint' ], $config ),
+			array_merge( [
+				'label' => 'Colour',
+				'input_name' => 'tint',
+			], $config ),
 			$value
 		);
 	}
@@ -137,7 +140,10 @@ final class ColorFieldTest extends TestCase {
 	 * A disabled field disables every part of it.
 	 */
 	public function test_disabled_reaches_every_part(): void {
-		$html = $this->render( [ 'disabled' => true, 'presets' => [ '#ff0000' ] ], '#00ff00' );
+		$html = $this->render( [
+			'disabled' => true,
+			'presets' => [ '#ff0000' ],
+		], '#00ff00' );
 
 		$this->assertMatchesRegularExpression( '/type="color"[^>]*disabled/', $html );
 		$this->assertMatchesRegularExpression( '/field-kit__color-clear"[^>]*disabled/', $html );
@@ -160,9 +166,30 @@ final class ColorFieldTest extends TestCase {
 	 */
 	public static function presetProvider(): array {
 		return [
-			'a list'                   => [ [ '#E8A5C4', '#abc' ], [ '#e8a5c4' => '', '#aabbcc' => '' ] ],
-			'named'                    => [ [ '#e8a5c4' => 'Rose', '#3858e9' => 'Blue' ], [ '#e8a5c4' => 'Rose', '#3858e9' => 'Blue' ] ],
-			"Iris's comma string"      => [ '#e8a5c4,#3858E9', [ '#e8a5c4' => '', '#3858e9' => '' ] ],
+			'a list'                   => [
+				[ '#E8A5C4', '#abc' ],
+				[
+					'#e8a5c4' => '',
+					'#aabbcc' => '',
+				],
+			],
+			'named'                    => [
+				[
+					'#e8a5c4' => 'Rose',
+					'#3858e9' => 'Blue',
+				],
+				[
+					'#e8a5c4' => 'Rose',
+					'#3858e9' => 'Blue',
+				],
+			],
+			"Iris's comma string"      => [
+				'#e8a5c4,#3858E9',
+				[
+					'#e8a5c4' => '',
+					'#3858e9' => '',
+				],
+			],
 			'rubbish and repeats out'  => [ [ 'red', '#e8a5c4', 'javascript:alert(1)', '#E8A5C4', '' ], [ '#e8a5c4' => '' ] ],
 			'nothing'                  => [ null, [] ],
 		];
@@ -172,7 +199,12 @@ final class ColorFieldTest extends TestCase {
 	 * The swatch matching the colour is pressed; the others are not.
 	 */
 	public function test_the_matching_preset_is_pressed(): void {
-		$html = $this->render( [ 'presets' => [ '#e8a5c4' => 'Rose', '#3858e9' => 'Blue' ] ], '#E8A5C4' );
+		$html = $this->render( [
+			'presets' => [
+				'#e8a5c4' => 'Rose',
+				'#3858e9' => 'Blue',
+			],
+		], '#E8A5C4' );
 
 		$this->assertStringContainsString( 'role="group" aria-label="Suggested colours"', $html );
 		$this->assertMatchesRegularExpression( '/data-color="#e8a5c4" aria-pressed="true" aria-label="Rose #e8a5c4"/', $html );
@@ -200,7 +232,10 @@ final class ColorFieldTest extends TestCase {
 	 * Core's picker is still there for anybody who asks.
 	 */
 	public function test_wordpress_picker_on_request(): void {
-		$html = $this->render( [ 'picker' => 'wordpress', 'presets' => [ '#e8a5c4', '#3858e9' ] ], '#e8a5c4' );
+		$html = $this->render( [
+			'picker' => 'wordpress',
+			'presets' => [ '#e8a5c4', '#3858e9' ],
+		], '#e8a5c4' );
 
 		$this->assertMatchesRegularExpression( '/<input[^>]*class="[^"]*field-kit__color field-kit__color--wordpress/', $html );
 		$this->assertStringContainsString( 'data-palette="#e8a5c4,#3858e9"', $html );
@@ -209,7 +244,10 @@ final class ColorFieldTest extends TestCase {
 		// Alpha is only core's, so it implies core's picker; and a field
 		// that says native and alpha gets native, because it said so.
 		$this->assertStringContainsString( 'data-alpha-enabled="true"', $this->render( [ 'alpha' => true ] ) );
-		$this->assertStringContainsString( 'type="color"', $this->render( [ 'alpha' => true, 'picker' => 'native' ] ) );
+		$this->assertStringContainsString( 'type="color"', $this->render( [
+			'alpha' => true,
+			'picker' => 'native',
+		] ) );
 	}
 
 	/**
@@ -251,7 +289,10 @@ final class ColorFieldTest extends TestCase {
 	public function test_rgba_only_with_alpha(): void {
 		$this->assertSame( 'rgba(10, 20, 30, 0.5)', $this->sanitize( 'rgba(10, 20, 30, 0.5)', [ 'alpha' => true ] ) );
 		$this->assertSame( '', $this->sanitize( 'rgba(10, 20, 30, 0.5)' ) );
-		$this->assertSame( '', $this->sanitize( 'rgba(10, 20, 30, 0.5)', [ 'alpha' => true, 'picker' => 'native' ] ) );
+		$this->assertSame( '', $this->sanitize( 'rgba(10, 20, 30, 0.5)', [
+			'alpha' => true,
+			'picker' => 'native',
+		] ) );
 		$this->assertSame( '#aabbcc', $this->sanitize( '#ABC', [ 'alpha' => true ] ) );
 	}
 

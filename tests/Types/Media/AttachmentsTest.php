@@ -64,7 +64,13 @@ final class AttachmentsTest extends TestCase {
 	 */
 	private function render( array $rows, array $config = [] ): string {
 		$set = new FieldSet(
-			[ 'files' => array_merge( [ 'type' => 'attachments', 'label' => 'Files', 'locations' => self::LOCATIONS ], $config ) ],
+			[
+				'files' => array_merge( [
+					'type' => 'attachments',
+					'label' => 'Files',
+					'locations' => self::LOCATIONS,
+				], $config ),
+			],
 			new ArrayContext( [ 'files' => $rows ] ),
 			''
 		);
@@ -82,7 +88,10 @@ final class AttachmentsTest extends TestCase {
 	private function field( array $config = [] ): Field {
 		$type = ( new Registry() )->get( 'attachments' );
 
-		return new Field( 'files', $type, array_merge( $type->defaults(), [ 'input_name' => 'files', 'locations' => self::LOCATIONS ], $config ), null );
+		return new Field( 'files', $type, array_merge( $type->defaults(), [
+			'input_name' => 'files',
+			'locations' => self::LOCATIONS,
+		], $config ), null );
 	}
 
 	public function test_a_row_is_a_tile_carrying_its_path_in_a_hidden_input(): void {
@@ -221,7 +230,10 @@ final class AttachmentsTest extends TestCase {
 				[ 'path' => 's3://bucket/kit.zip' ],
 				[ 'path' => 'packs/kit.zip' ],
 			],
-			$type->sanitize( $sent, $this->field( [ 'protocols' => [ 's3' ], 'paths' => true ] ) )
+			$type->sanitize( $sent, $this->field( [
+				'protocols' => [ 's3' ],
+				'paths' => true,
+			] ) )
 		);
 
 		// The field's own rule, where it has one; and its limit.

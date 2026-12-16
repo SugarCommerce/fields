@@ -174,7 +174,7 @@ final class QuickEditFieldsTest extends TestCase {
 			'colour' => 'blue',
 		];
 
-		$_POST[ 'quick_edit_post_nonce' ] = 'nonce';
+		$_POST['quick_edit_post_nonce'] = 'nonce';
 
 		$fields = $this->fields();
 
@@ -272,7 +272,11 @@ final class QuickEditFieldsTest extends TestCase {
 	 * and none of this renders.
 	 */
 	public function test_a_column_is_added_when_there_is_none(): void {
-		$core = [ 'cb' => '', 'title' => 'Title', 'date' => 'Date' ];
+		$core = [
+			'cb' => '',
+			'title' => 'Title',
+			'date' => 'Date',
+		];
 
 		$columns = $this->fields()->ensure_column( $core );
 

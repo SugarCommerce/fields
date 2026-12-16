@@ -46,7 +46,10 @@ final class PlaceholderTest extends TestCase {
 				[
 					'label'      => 'Demo',
 					'input_name' => 'demo',
-					'options'    => [ 'a' => 'Alpha', 'b' => 'Beta' ],
+					'options'    => [
+						'a' => 'Alpha',
+						'b' => 'Beta',
+					],
 				],
 				$config
 			),
@@ -144,7 +147,13 @@ final class PlaceholderTest extends TestCase {
 			'single'    => [ [], 'Type to search' ],
 			'multiple'  => [ [ 'multiple' => true ], 'Search to add one or more' ],
 			'creatable' => [ [ 'creatable' => true ], 'Search, or type to add' ],
-			'both'      => [ [ 'multiple' => true, 'creatable' => true ], 'Search, or type to add' ],
+			'both'      => [
+				[
+					'multiple' => true,
+					'creatable' => true,
+				],
+				'Search, or type to add',
+			],
 		];
 	}
 
@@ -166,7 +175,10 @@ final class PlaceholderTest extends TestCase {
 	public function test_a_configured_placeholder_wins(): void {
 		$this->assertSame(
 			'Pick a country',
-			$this->placeholder( 'post', [ 'multiple' => true, 'placeholder' => 'Pick a country' ] )
+			$this->placeholder( 'post', [
+				'multiple' => true,
+				'placeholder' => 'Pick a country',
+			] )
 		);
 	}
 

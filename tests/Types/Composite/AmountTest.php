@@ -33,7 +33,12 @@ final class AmountTest extends TestCase {
 	 */
 	private function render( array $config ): string {
 		$set = new FieldSet(
-			[ 'rate' => array_merge( [ 'type' => 'amount_type', 'label' => 'Rate' ], $config ) ],
+			[
+				'rate' => array_merge( [
+					'type' => 'amount_type',
+					'label' => 'Rate',
+				], $config ),
+			],
 			new ArrayContext(),
 			''
 		);
@@ -90,7 +95,10 @@ final class AmountTest extends TestCase {
 	 * Which is what a currency wants in most of the world's locales.
 	 */
 	public function test_the_unit_can_come_first(): void {
-		$html = $this->render( [ 'unit' => '$', 'unit_position' => 'prefix' ] );
+		$html = $this->render( [
+			'unit' => '$',
+			'unit_position' => 'prefix',
+		] );
 
 		$this->assertStringContainsString( 'field-kit__amount--prefix', $html );
 

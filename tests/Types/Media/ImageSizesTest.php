@@ -61,7 +61,10 @@ final class ImageSizesTest extends TestCase {
 	 * @return void
 	 */
 	public function test_the_sizes_are_radios_over_the_picture_at_the_height_chosen(): void {
-		$set  = new FieldSet( $this->configs(), new ArrayContext( [ 'logo' => 7, 'logo_height' => 'large' ] ), 'opts' );
+		$set  = new FieldSet( $this->configs(), new ArrayContext( [
+			'logo' => 7,
+			'logo_height' => 'large',
+		] ), 'opts' );
 		$html = $set->render_field( $set->field( 'logo' ) );
 
 		$this->assertStringContainsString( '<div class="field-kit__media-stage" style="--field-kit-media-height:72px">', $html );
@@ -103,15 +106,27 @@ final class ImageSizesTest extends TestCase {
 		$context = new ArrayContext( [] );
 		$set     = new FieldSet( $this->configs(), $context, 'opts' );
 
-		$set->save( [ 'logo' => '7', 'logo_height' => 'small' ] );
+		$set->save( [
+			'logo' => '7',
+			'logo_height' => 'small',
+		] );
 
-		$this->assertSame( [ 'logo' => 7, 'logo_height' => 'small' ], $context->values() );
+		$this->assertSame( [
+			'logo' => 7,
+			'logo_height' => 'small',
+		], $context->values() );
 
 		$set->save( [ 'logo' => '8' ] );
 
-		$this->assertSame( [ 'logo' => 8, 'logo_height' => 'small' ], $context->values() );
+		$this->assertSame( [
+			'logo' => 8,
+			'logo_height' => 'small',
+		], $context->values() );
 
-		$set->save( [ 'logo' => '8', 'logo_height' => 'huge' ] );
+		$set->save( [
+			'logo' => '8',
+			'logo_height' => 'huge',
+		] );
 
 		$this->assertSame( [ 'logo' => 8 ], $context->values() );
 
@@ -119,9 +134,15 @@ final class ImageSizesTest extends TestCase {
 		$context = new ArrayContext( [] );
 		$set     = new FieldSet( $this->configs( [ 'size_key' => '' ] ), $context, 'opts' );
 
-		$set->save( [ 'logo' => '7', 'logo_size' => 'large' ] );
+		$set->save( [
+			'logo' => '7',
+			'logo_size' => 'large',
+		] );
 
-		$this->assertSame( [ 'logo' => 7, 'logo_size' => 'large' ], $context->values() );
+		$this->assertSame( [
+			'logo' => 7,
+			'logo_size' => 'large',
+		], $context->values() );
 	}
 
 	/**
@@ -135,7 +156,10 @@ final class ImageSizesTest extends TestCase {
 
 		$this->assertStringNotContainsString( 'field-kit__media-stage', $set->render_field( $set->field( 'logo' ) ) );
 
-		$set->save( [ 'logo' => '7', 'logo_size' => 'large' ] );
+		$set->save( [
+			'logo' => '7',
+			'logo_size' => 'large',
+		] );
 
 		$this->assertSame( [ 'logo' => 7 ], $context->values() );
 	}

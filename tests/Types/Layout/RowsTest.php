@@ -30,8 +30,14 @@ final class RowsTest extends TestCase {
 			. '</ul>',
 			RowsType::list(
 				[
-					[ 'title' => 'Email <b>x</b>', 'meta' => '3 stopped & more' ],
-					[ 'title' => 'IP 10.0.0.1', 'meta_html' => '<time title="1 Dec">a week ago</time>' ],
+					[
+						'title' => 'Email <b>x</b>',
+						'meta' => '3 stopped & more',
+					],
+					[
+						'title' => 'IP 10.0.0.1',
+						'meta_html' => '<time title="1 Dec">a week ago</time>',
+					],
 					[ 'meta' => 'No title: left out' ],
 					'not a row',
 				],
@@ -54,7 +60,12 @@ final class RowsTest extends TestCase {
 				$type->defaults(),
 				[
 					'type' => 'rows',
-					'rows' => static fn(): array => [ [ 'title' => 'iPhone', 'meta' => 'Last used today' ] ],
+					'rows' => static fn(): array => [
+						[
+							'title' => 'iPhone',
+							'meta' => 'Last used today',
+						],
+					],
 				]
 			),
 			null

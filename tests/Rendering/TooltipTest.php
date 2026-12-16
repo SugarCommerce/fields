@@ -35,7 +35,13 @@ final class TooltipTest extends TestCase {
 	 */
 	private function render( mixed $tooltip ): string {
 		return ( new FieldSet(
-			[ 'key' => [ 'type' => 'text', 'label' => 'API key', 'tooltip' => $tooltip ] ],
+			[
+				'key' => [
+					'type' => 'text',
+					'label' => 'API key',
+					'tooltip' => $tooltip,
+				],
+			],
 			new ArrayContext( [] ),
 			''
 		) )->render();
@@ -115,7 +121,10 @@ final class TooltipTest extends TestCase {
 	 * A title is rendered above the content.
 	 */
 	public function test_a_title_is_rendered_above_the_content(): void {
-		$html = $this->render( [ 'title' => 'Where to find it', 'content' => 'In your account.' ] );
+		$html = $this->render( [
+			'title' => 'Where to find it',
+			'content' => 'In your account.',
+		] );
 
 		$this->assertMatchesRegularExpression(
 			'/field-kit__tooltip-title">Where to find it<\/strong>In your account\./',
@@ -174,7 +183,13 @@ final class TooltipTest extends TestCase {
 	 */
 	public function test_a_caller_drawing_its_own_heading_gets_none_here(): void {
 		$set   = new FieldSet(
-			[ 'key' => [ 'type' => 'text', 'label' => 'API key', 'tooltip' => 'Some help.' ] ],
+			[
+				'key' => [
+					'type' => 'text',
+					'label' => 'API key',
+					'tooltip' => 'Some help.',
+				],
+			],
 			new ArrayContext( [] ),
 			''
 		);

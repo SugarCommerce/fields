@@ -55,7 +55,13 @@ final class AttributesTest extends TestCase {
 	 * conditional logic when a caller escaped the encoded string again.
 	 */
 	public function test_array_values_encode_to_parseable_json(): void {
-		$conditions = [ [ 'field' => 'a', 'operator' => '=', 'value' => 1 ] ];
+		$conditions = [
+			[
+				'field' => 'a',
+				'operator' => '=',
+				'value' => 1,
+			],
+		];
 
 		$rendered = ( new Attributes( [ 'data-conditions' => $conditions ] ) )->render();
 
@@ -73,7 +79,11 @@ final class AttributesTest extends TestCase {
 	 * True renders as a bare boolean attribute; false and null are omitted.
 	 */
 	public function test_boolean_attributes(): void {
-		$attributes = new Attributes( [ 'required' => true, 'disabled' => false, 'readonly' => null ] );
+		$attributes = new Attributes( [
+			'required' => true,
+			'disabled' => false,
+			'readonly' => null,
+		] );
 
 		$this->assertSame( ' required', $attributes->render() );
 	}

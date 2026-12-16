@@ -161,9 +161,11 @@ trait Rows {
 	 * what follows is drawn under it. Unlike a field set's accordion, one
 	 * marker is enough: a row's fold is a disclosure -- the optional fields
 	 * most rows never need -- not a layout. It starts closed, unless it is
-	 * marked `open` or something in it is filled in: what was saved is
-	 * never hidden. Core's accordion markup, as Sections draws it, so the
-	 * one script opens both, a row added on the page included.
+	 * marked `open` or something in it is filled in (holds_any()): what
+	 * was saved is never hidden. Core's accordion markup, as Sections draws
+	 * it, so the one script opens both, a row added on the page included.
+	 * Its marker's key is on it as a field's is (`data-field-key`), so
+	 * whatever shows and hides a row's fields can do the same to a fold.
 	 *
 	 * @param Field                               $field    The repeater.
 	 * @param int                                 $index    Row index.
@@ -190,11 +192,11 @@ trait Rows {
 
 			[ $key, $marker ] = $group['marker'];
 
-			$open  = ! empty( $marker['open'] ) || $this->holds_any( $row, array_keys( $group['fields'] ) );
+			$open  = ! empty( $marker['open'] ) || $this->holds_any( $row, $group['fields'] );
 			$panel = sanitize_key( $field->input_id() . '_' . $scope . '_' . $key );
 
 			$markup .= sprintf(
-				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold"%1$s>' .
+				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold" data-field-key="%7$s"%1$s>' .
 				'<h4 class="privacy-settings-accordion-heading">' .
 				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button">' .
 				'<span class="title">%4$s</span><span class="icon"></span></button></h4>' .
@@ -204,7 +206,8 @@ trait Rows {
 				esc_attr( $panel ),
 				esc_html( (string) ( $marker['label'] ?? '' ) ),
 				$open ? '' : ' hidden',
-				$inside
+				$inside,
+				esc_attr( (string) $key )
 			);
 		}
 
@@ -252,19 +255,39 @@ trait Rows {
 	}
 
 	/**
-	 * Whether a row holds anything in any of some of its fields.
+	 * Whether a row has something in any of some fields: what opens the
+	 * fold they are in.
 	 *
-	 * @param array<string, mixed> $row  Row values.
-	 * @param array<int, string>   $keys The fields.
+	 * Something a person would look for there. A switch that is off, a
+	 * value still at its default and a field its own `show_when` hides in
+	 * this row are nothing to open it for.
+	 *
+	 * @param array<string, mixed>                $row    Row values.
+	 * @param array<string, array<string, mixed>> $fields The fields, by key.
 	 *
 	 * @return bool
 	 * @since 1.0.0
 	 */
-	private function holds_any( array $row, array $keys ): bool {
-		foreach ( $keys as $key ) {
+	private function holds_any( array $row, array $fields ): bool {
+		foreach ( $fields as $key => $child ) {
 			$value = $row[ $key ] ?? null;
 
-			if ( is_array( $value ) ? [] !== array_filter( $value ) : '' !== trim( (string) $value ) ) {
+			if ( is_array( $value ) ? [] === array_filter( $value ) : '' === trim( (string) $value ) ) {
+				continue;
+			}
+
+			if ( is_scalar( $value ) && is_scalar( $child['default'] ?? null ) && (string) $value === (string) $child['default'] ) {
+				continue;
+			}
+
+			if ( in_array( $child['type'] ?? '', [ 'toggle', 'checkbox' ], true ) && ! in_array( $value, [ 1, '1', true, 'yes', 'on' ], true ) ) {
+				continue;
+			}
+
+			$shown = Conditions::from( $child['show_when'] ?? [] );
+
+			// One that turns on a field outside the row cannot be told here.
+			if ( [] !== array_diff( $shown->fields(), array_keys( $row ) ) || $shown->are_met( $row ) ) {
 				return true;
 			}
 		}

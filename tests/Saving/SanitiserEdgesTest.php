@@ -71,7 +71,12 @@ final class SanitiserEdgesTest extends TestCase {
 	 */
 	public function test_a_checkbox_draws_checked_for_the_same_values(): void {
 		foreach ( [ [ 1, true ], [ true, true ], [ 'yes', true ], [ 'no', false ], [ 2, false ], [ false, false ] ] as [ $stored, $checked ] ) {
-			$set  = new FieldSet( [ 'x' => [ 'type' => 'checkbox', 'label' => 'X' ] ], new ArrayContext( [ 'x' => $stored ] ), '' );
+			$set  = new FieldSet( [
+				'x' => [
+					'type' => 'checkbox',
+					'label' => 'X',
+				],
+			], new ArrayContext( [ 'x' => $stored ] ), '' );
 			$html = $set->render();
 
 			$this->assertSame( $checked, str_contains( $html, 'checked' ), var_export( $stored, true ) );
@@ -84,7 +89,11 @@ final class SanitiserEdgesTest extends TestCase {
 	public function test_a_checkbox_group_keeps_what_was_ticked(): void {
 		$config = [
 			'type'    => 'checkbox_group',
-			'options' => [ 'a' => 'A', 'b' => 'B', 'c' => 'C' ],
+			'options' => [
+				'a' => 'A',
+				'b' => 'B',
+				'c' => 'C',
+			],
 		];
 
 		$this->assertSame( [ 'a', 'c' ], $this->stored( $config, [ 'a', '', 'c', 'z' ] ) );
@@ -94,13 +103,28 @@ final class SanitiserEdgesTest extends TestCase {
 	 * A choice is matched as text, exactly: "1.0" is not the option "1".
 	 */
 	public function test_a_choice_is_matched_exactly(): void {
-		$options = [ '1' => 'One', '2' => 'Two' ];
+		$options = [
+			'1' => 'One',
+			'2' => 'Two',
+		];
 
 		// Refused is stored as nothing at all.
-		$this->assertNull( $this->stored( [ 'type' => 'radio', 'options' => $options ], '1.0' ) );
-		$this->assertSame( '1', $this->stored( [ 'type' => 'radio', 'options' => $options ], '1' ) );
-		$this->assertNull( $this->stored( [ 'type' => 'select', 'options' => $options ], '1.0' ) );
-		$this->assertSame( '2', $this->stored( [ 'type' => 'select', 'options' => $options ], '2' ) );
+		$this->assertNull( $this->stored( [
+			'type' => 'radio',
+			'options' => $options,
+		], '1.0' ) );
+		$this->assertSame( '1', $this->stored( [
+			'type' => 'radio',
+			'options' => $options,
+		], '1' ) );
+		$this->assertNull( $this->stored( [
+			'type' => 'select',
+			'options' => $options,
+		], '1.0' ) );
+		$this->assertSame( '2', $this->stored( [
+			'type' => 'select',
+			'options' => $options,
+		], '2' ) );
 	}
 
 	/**
@@ -109,7 +133,11 @@ final class SanitiserEdgesTest extends TestCase {
 	public function test_a_select_multiple_stores_a_list(): void {
 		$config = [
 			'type'    => 'select_multiple',
-			'options' => [ 'a' => 'A', 'b' => 'B', 'c' => 'C' ],
+			'options' => [
+				'a' => 'A',
+				'b' => 'B',
+				'c' => 'C',
+			],
 		];
 
 		$this->assertSame( [ 'a', 'b' ], $this->stored( $config, [ 'a', 'b', 'z' ] ) );
@@ -124,20 +152,49 @@ final class SanitiserEdgesTest extends TestCase {
 	public function test_a_number_left_empty_stays_empty(): void {
 		foreach ( [ '', null, '  ', 'abc' ] as $empty ) {
 			$this->assertNull( $this->stored( [ 'type' => 'number' ], $empty ), var_export( $empty, true ) );
-			$this->assertNull( $this->stored( [ 'type' => 'number', 'min' => 3 ], $empty ), var_export( $empty, true ) );
+			$this->assertNull( $this->stored( [
+				'type' => 'number',
+				'min' => 3,
+			], $empty ), var_export( $empty, true ) );
 		}
 
 		$type  = ( new Registry() )->get( 'number' );
-		$field = new Field( 'x', $type, [ 'type' => 'number', 'min' => 1 ] );
+		$field = new Field( 'x', $type, [
+			'type' => 'number',
+			'min' => 1,
+		] );
 
 		$this->assertSame( '', $type->sanitize( '', $field ) );
-		$this->assertSame( 0, $this->stored( [ 'type' => 'number', 'min' => 0 ], '0' ), 'Zero is a number, not an empty box.' );
-		$this->assertSame( 1, $this->stored( [ 'type' => 'number', 'min' => 1, 'empty_value' => 1 ], '' ) );
-		$this->assertSame( 0.0, $this->stored( [ 'type' => 'number', 'step' => 'any', 'empty_value' => 0 ], 'abc' ) );
-		$this->assertSame( 3, $this->stored( [ 'type' => 'number', 'min' => 3 ], '1' ), 'A number under the minimum is still raised to it.' );
-		$this->assertSame( 1.5, $this->stored( [ 'type' => 'number', 'step' => 'any' ], '1.5' ) );
-		$this->assertSame( 1.5, $this->stored( [ 'type' => 'number', 'step' => '0.5' ], '1.5' ) );
-		$this->assertSame( 1, $this->stored( [ 'type' => 'number', 'step' => 'nonsense' ], '1.5' ) );
+		$this->assertSame( 0, $this->stored( [
+			'type' => 'number',
+			'min' => 0,
+		], '0' ), 'Zero is a number, not an empty box.' );
+		$this->assertSame( 1, $this->stored( [
+			'type' => 'number',
+			'min' => 1,
+			'empty_value' => 1,
+		], '' ) );
+		$this->assertSame( 0.0, $this->stored( [
+			'type' => 'number',
+			'step' => 'any',
+			'empty_value' => 0,
+		], 'abc' ) );
+		$this->assertSame( 3, $this->stored( [
+			'type' => 'number',
+			'min' => 3,
+		], '1' ), 'A number under the minimum is still raised to it.' );
+		$this->assertSame( 1.5, $this->stored( [
+			'type' => 'number',
+			'step' => 'any',
+		], '1.5' ) );
+		$this->assertSame( 1.5, $this->stored( [
+			'type' => 'number',
+			'step' => '0.5',
+		], '1.5' ) );
+		$this->assertSame( 1, $this->stored( [
+			'type' => 'number',
+			'step' => 'nonsense',
+		], '1.5' ) );
 		$this->assertSame( 1, $this->stored( [ 'type' => 'number' ], '1.5' ) );
 	}
 
@@ -160,7 +217,12 @@ final class SanitiserEdgesTest extends TestCase {
 	 */
 	public function test_tags_without_a_rule_validate(): void {
 		$context = new ArrayContext();
-		$set     = new FieldSet( [ 'x' => [ 'type' => 'tags', 'label' => 'X' ] ], $context, '' );
+		$set     = new FieldSet( [
+			'x' => [
+				'type' => 'tags',
+				'label' => 'X',
+			],
+		], $context, '' );
 
 		$set->save( [ 'x' => [ 'one', 'two' ] ] );
 
@@ -173,7 +235,13 @@ final class SanitiserEdgesTest extends TestCase {
 	 */
 	public function test_the_url_rule_refuses_a_malformed_address(): void {
 		$context = new ArrayContext();
-		$set     = new FieldSet( [ 'x' => [ 'type' => 'text', 'label' => 'X', 'validate' => 'url' ] ], $context, '' );
+		$set     = new FieldSet( [
+			'x' => [
+				'type' => 'text',
+				'label' => 'X',
+				'validate' => 'url',
+			],
+		], $context, '' );
 
 		$set->save( [ 'x' => 'http://exa mple.com' ] );
 

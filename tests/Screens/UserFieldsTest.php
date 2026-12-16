@@ -134,8 +134,15 @@ final class UserFieldsTest extends TestCase {
 	public function test_a_key_is_written_through_rest_only_by_who_the_screen_lets(): void {
 		$this->fields(
 			[
-				'tax_exempt' => [ 'type' => 'toggle', 'show_in_rest' => true ],
-				'nickname2'  => [ 'type' => 'text', 'show_in_rest' => true, 'own_capability' => 'read' ],
+				'tax_exempt' => [
+					'type' => 'toggle',
+					'show_in_rest' => true,
+				],
+				'nickname2'  => [
+					'type' => 'text',
+					'show_in_rest' => true,
+					'own_capability' => 'read',
+				],
 			]
 		)->register_meta();
 
@@ -431,7 +438,12 @@ final class UserFieldsTest extends TestCase {
 	 * An unsaved field reads back its configured default.
 	 */
 	public function test_an_unsaved_field_reads_back_its_default(): void {
-		$fields = $this->fields( [ 'department' => [ 'type' => 'text', 'default' => 'Support' ] ] );
+		$fields = $this->fields( [
+			'department' => [
+				'type' => 'text',
+				'default' => 'Support',
+			],
+		] );
 
 		$this->assertSame( 'Support', $fields->get_value( 7, 'department' ) );
 	}
@@ -480,7 +492,10 @@ final class UserFieldsTest extends TestCase {
 
 		$GLOBALS['uf_denied'] = [ 'manage_network' ];
 
-		$_POST = [ 'api_key' => 'sk-restricted', 'internal' => 'nope' ];
+		$_POST = [
+			'api_key' => 'sk-restricted',
+			'internal' => 'nope',
+		];
 		$fields->save( 7 );
 
 		$this->assertArrayNotHasKey(
@@ -528,5 +543,4 @@ final class UserFieldsTest extends TestCase {
 		$this->assertSame( [], $GLOBALS['rf_transients'] );
 		$this->assertStringNotContainsString( 'notice-error', $this->render( $fields ) );
 	}
-
 }
