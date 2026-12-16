@@ -340,6 +340,22 @@ final class NewTypesTest extends TestCase {
 	}
 
 	/**
+	 * A pair of dates or times is described to REST by the keys it is
+	 * stored under: core refuses a key the schema does not name.
+	 */
+	public function test_a_range_pairs_schema_names_what_it_stores(): void {
+		foreach ( [ 'date_range', 'time_range' ] as $type ) {
+			$field = $this->field( $type );
+
+			$this->assertSame(
+				array_keys( $field->type()->sanitize( '', $field ) ),
+				array_keys( $field->type()->schema( $field )['properties'] ),
+				$type
+			);
+		}
+	}
+
+	/**
 	 * A surface that builds its set only while drawing registers its
 	 * lookups up front, and the set keeps the names it was given.
 	 */

@@ -109,8 +109,8 @@ abstract class AbstractRangePairType extends AbstractType {
 		return [
 			'type'       => 'object',
 			'properties' => [
-				'start' => [ 'type' => 'string' ],
-				'end'   => [ 'type' => 'string' ],
+				'from' => [ 'type' => 'string' ],
+				'to'   => [ 'type' => 'string' ],
 			],
 		];
 	}
