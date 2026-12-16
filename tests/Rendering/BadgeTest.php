@@ -175,6 +175,35 @@ final class BadgeTest extends TestCase {
 	}
 
 	/**
+	 * So does one whose control is a set of options, each its own input: a
+	 * choice nobody can save is not one to click.
+	 */
+	public function test_every_option_of_a_badged_field_is_locked(): void {
+		$config = [
+			'label'   => 'Layout',
+			'badge'   => 'Pro',
+			'options' => [
+				'grid' => 'Grid',
+				'list' => 'List',
+			],
+		];
+
+		foreach ( [ 'radio', 'button_group', 'checkbox_group', 'card_choice' ] as $type ) {
+			$html = ( new Renderer() )->render( $this->field( $config, $type ) );
+
+			$this->assertSame( 2, preg_match_all( '/<input[^>]*type="(?:radio|checkbox)"[^>]* disabled/', $html ), $type );
+		}
+
+		$sizes = [
+			'small' => [ 'label' => 'Small', 'height' => 40 ],
+			'large' => [ 'label' => 'Large', 'height' => 80 ],
+		];
+		$html  = ( new Renderer() )->render( $this->field( [ 'badge' => 'Pro', 'sizes' => $sizes ], 'image' ) );
+
+		$this->assertSame( 2, preg_match_all( '/<input[^>]*type="radio"[^>]* disabled/', $html ), 'image sizes' );
+	}
+
+	/**
 	 * A hidden badge leaves the field alone.
 	 */
 	public function test_a_field_whose_badge_is_hidden_is_not_locked(): void {

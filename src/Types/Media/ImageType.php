@@ -13,6 +13,7 @@ use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Contracts\Companions;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
+use SugarCommerce\Fields\Support\Badge;
 use SugarCommerce\Fields\Types\AbstractMediaType;
 use SugarCommerce\Text\Text;
 
@@ -186,7 +187,7 @@ final class ImageType extends AbstractMediaType implements Companions {
 			$input->set( 'data-height', (string) $size['height'] );
 			$input->add_class( 'field-kit__media-size-input' );
 			$input->set_if( (string) $value === $current, 'checked', true );
-			$input->set_if( (bool) $field->get( 'disabled' ), 'disabled', true );
+			$input->set_if( (bool) $field->get( 'disabled' ) || Badge::locks( $field ), 'disabled', true );
 
 			$options .= sprintf(
 				'<label class="field-kit__media-size"><input%1$s /><span>%2$s</span></label>',

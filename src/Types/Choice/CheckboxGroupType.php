@@ -11,6 +11,7 @@ namespace SugarCommerce\Fields\Types\Choice;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Support\Badge;
 use SugarCommerce\Fields\Types\AbstractType;
 
 /**
@@ -43,7 +44,7 @@ final class CheckboxGroupType extends AbstractType {
 			$option->set( 'value', (string) $value );
 			$option->add_class( 'field-kit__checkbox' );
 			$option->set_if( in_array( (string) $value, $current, true ), 'checked', true );
-			$option->set_if( (bool) $field->get( 'disabled' ), 'disabled', true );
+			$option->set_if( (bool) $field->get( 'disabled' ) || Badge::locks( $field ), 'disabled', true );
 
 			// Wrapping label, as core writes checkbox groups on
 			// options-discussion.php — and so no per-option id to collide

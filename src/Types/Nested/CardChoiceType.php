@@ -15,6 +15,7 @@ namespace SugarCommerce\Fields\Types\Nested;
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Icons;
+use SugarCommerce\Fields\Support\Badge;
 use SugarCommerce\Fields\Types\Choice\RadioType;
 
 /**
@@ -95,7 +96,7 @@ final class CardChoiceType extends RadioType {
 			$input->add_class( 'field-kit__card-input' );
 			$input->set_if( (string) $value === $current, 'checked', true );
 			$input->set_if( $required, 'required', true );
-			$input->set_if( (bool) $field->get( 'disabled' ), 'disabled', true );
+			$input->set_if( (bool) $field->get( 'disabled' ) || Badge::locks( $field ), 'disabled', true );
 
 			$markup .= $this->render_card( $input, (array) ( is_array( $option ) ? $option : [ 'label' => $option ] ) );
 		}

@@ -11,6 +11,7 @@ namespace SugarCommerce\Fields\Types\Choice;
 
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
+use SugarCommerce\Fields\Support\Badge;
 use SugarCommerce\Fields\Types\AbstractType;
 
 /**
@@ -50,7 +51,7 @@ class RadioType extends AbstractType {
 			$option->add_class( 'radio' === $this->input_type() ? 'field-kit__radio' : 'field-kit__checkbox' );
 			$option->set_if( (string) $value === $current, 'checked', true );
 			$option->set_if( $required, 'required', true );
-			$option->set_if( (bool) $field->get( 'disabled' ), 'disabled', true );
+			$option->set_if( (bool) $field->get( 'disabled' ) || Badge::locks( $field ), 'disabled', true );
 
 			$markup .= $this->render_option( $option, (string) $label, $field );
 		}
