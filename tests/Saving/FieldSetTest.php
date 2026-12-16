@@ -512,6 +512,40 @@ final class FieldSetTest extends TestCase {
 	}
 
 	/**
+	 * A field shown by a control nobody can change is stored as it was sent.
+	 *
+	 * A disabled control sends nothing -- a switch, its hidden 0 -- so the
+	 * submission says "off" where the screen says "on": what it holds is
+	 * what the condition is read from. One it hides is still cleared.
+	 */
+	public function test_a_field_shown_by_a_locked_one_is_stored(): void {
+		$context = new ArrayContext(
+			[
+				'enabled' => 1,
+				'mode'    => 'live',
+				'detail'  => 'before',
+				'live'    => 'before',
+				'test'    => 'before',
+			]
+		);
+
+		$set = new FieldSet(
+			[
+				'enabled' => [ 'type' => 'toggle', 'disabled' => true ],
+				'mode'    => [ 'type' => 'select', 'options' => [ 'live' => 'Live', 'test' => 'Test' ], 'badge' => 'Pro' ],
+				'detail'  => [ 'type' => 'text', 'show_when' => [ 'enabled' => 1 ] ],
+				'live'    => [ 'type' => 'text', 'show_when' => [ 'mode' => 'live' ] ],
+				'test'    => [ 'type' => 'text', 'show_when' => [ 'mode' => 'test' ] ],
+			],
+			$context
+		);
+
+		$set->save( [ 'enabled' => '0', 'detail' => 'after', 'live' => 'after', 'test' => 'forged' ] );
+
+		$this->assertSame( [ 'enabled' => 1, 'mode' => 'live', 'detail' => 'after', 'live' => 'after' ], $context->values() );
+	}
+
+	/**
 	 * A field asked to keep its value while hidden keeps it: switching
 	 * off the toggle it sits under does not throw its key away.
 	 */

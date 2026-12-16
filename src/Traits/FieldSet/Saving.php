@@ -202,7 +202,10 @@ trait Saving {
 		// array or as nothing: a string under this key is not a list.
 		$clear = is_array( $input[ self::CLEAR_KEY ] ?? null ) ? $input[ self::CLEAR_KEY ] : [];
 
-		foreach ( $this->fields( $object_id ) as $field ) {
+		$fields = $this->fields( $object_id );
+		$shown  = self::locked_values( $fields ) + $input;
+
+		foreach ( $fields as $field ) {
 			if ( ! $field->type()->stores_value() ) {
 				continue;
 			}
@@ -211,7 +214,7 @@ trait Saving {
 			// read it as cleared and delete the stored value. An install that lost
 			// a licence would have its premium settings wiped by the next unrelated
 			// save, and get them back as blanks when the licence returned.
-			if ( (bool) $field->get( 'disabled' ) || Badge::locks( $field ) ) {
+			if ( self::sends_nothing( $field ) ) {
 				continue;
 			}
 
@@ -226,7 +229,14 @@ trait Saving {
 
 			$conditions = Conditions::from( $field->get( 'show_when', $field->get( 'depends', [] ) ) );
 
-			if ( ! $conditions->is_empty() && ! $conditions->are_met( $input ) ) {
+			// A locked control the condition is on is no part of the
+			// submission, but it was on the screen, and showed this field
+			// by what it holds: what was typed here is stored.
+			$met = $conditions->is_empty()
+				|| $conditions->are_met( $input )
+				|| ( array_key_exists( $field->key(), $input ) && $conditions->are_met( $shown ) );
+
+			if ( ! $met ) {
 				// Hidden by a switch that is off, and asked to keep what it
 				// holds: the keys under a "Use this" toggle are not thrown
 				// away by switching it off for a while.
@@ -302,6 +312,42 @@ trait Saving {
 		}
 
 		return $entries;
+	}
+
+	/**
+	 * Whether a field's control is drawn disabled, and so sends nothing.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private static function sends_nothing( Field $field ): bool {
+		return (bool) $field->get( 'disabled' ) || Badge::locks( $field );
+	}
+
+	/**
+	 * What each field whose control sends nothing holds, as the screen drew
+	 * it: what a condition on one is read from.
+	 *
+	 * Not one that never shows what is stored. Its box is drawn empty, so
+	 * empty is what the screen's script read a condition on it from.
+	 *
+	 * @param Field[] $fields The set's fields.
+	 *
+	 * @return array<string, mixed> Keyed by field.
+	 * @since 1.0.0
+	 */
+	private static function locked_values( array $fields ): array {
+		$values = [];
+
+		foreach ( $fields as $field ) {
+			if ( $field->type()->stores_value() && ! $field->type() instanceof Unechoed && self::sends_nothing( $field ) ) {
+				$values[ $field->key() ] = $field->value();
+			}
+		}
+
+		return $values;
 	}
 
 	/**
