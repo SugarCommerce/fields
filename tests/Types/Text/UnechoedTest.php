@@ -403,4 +403,24 @@ final class UnechoedTest extends TestCase {
 
 		$this->assertSame( [], $set->validate( [ 'api_key' => '' ] ) );
 	}
+
+	/**
+	 * A secret is not words: what sanitizing text takes out of one is part
+	 * of it. Only the space and the line break a paste brings go.
+	 */
+	public function test_a_secret_is_stored_as_it_was_typed(): void {
+		foreach ( [ 'a%abc<d>e', 'two  spaces', 'p&ss"\'word', 'ключ' ] as $secret ) {
+			[ $set, $context ] = $this->set( [] );
+
+			$set->save( [ 'api_key' => wp_slash( " {$secret}\r\n" ) ] );
+
+			$this->assertSame( $secret, $context->values()['api_key'] ?? null );
+		}
+
+		[ $set, $context ] = $this->set( [] );
+
+		$set->save( [ 'api_key' => "sk_\0live\nHost: evil" ] );
+
+		$this->assertSame( 'sk_liveHost: evil', $context->values()['api_key'] ?? null );
+	}
 }

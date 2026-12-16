@@ -542,6 +542,10 @@ ciphertext and read back as nothing. Ciphertext the store wrote and can open,
 which is what a reset or an import hands back, passes through as before (a
 context that seals says so through `Contracts\Sealer::opens()`).
 
+Say it on the group or the repeater, not on a field inside one. A field in there is saved as part of the
+whole: its own `encrypted`, `validate`, `show_when`, `sanitize_callback` and locks are not read, and a `password`
+left blank in there is stored blank, where one of the set's own keeps what it had.
+
 Each purpose seals under a key of its own, so a secret one plugin stored does
 not open under another's even though both start from the same salts. The
 context names the purpose, `sugarcommerce/fields` when it is not told, and a

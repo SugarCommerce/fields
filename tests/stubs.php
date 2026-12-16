@@ -107,6 +107,12 @@ if ( ! function_exists( 'sanitize_text_field' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_check_invalid_utf8' ) ) {
+	function wp_check_invalid_utf8( $text, $strip = false ) {
+		return mb_check_encoding( (string) $text, 'UTF-8' ) ? (string) $text : '';
+	}
+}
+
 if ( ! function_exists( 'sanitize_textarea_field' ) ) {
 	function sanitize_textarea_field( $str ) {
 		return trim( wp_strip_all_tags( (string) $str ) );

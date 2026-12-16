@@ -159,7 +159,13 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	}
 
 	/**
-	 * Coerce a submitted value.
+	 * The secret as it was typed, without the space around it and without
+	 * line breaks or other control characters.
+	 *
+	 * Not sanitize_text_field(): a secret is not words. That takes `%ab`
+	 * and anything after a `<` out of one, and the key that is stored is
+	 * then refused with nothing to say why. It is never printed, so there
+	 * is no markup to guard against.
 	 *
 	 * @param mixed $value Raw submitted value.
 	 * @param Field $field The field.
@@ -169,7 +175,7 @@ final class PasswordType extends AbstractInputType implements Unechoed {
 	 */
 	#[\Override]
 	public function sanitize( mixed $value, Field $field ): mixed {
-		return sanitize_text_field( $this->scalar( $value ) );
+		return trim( (string) preg_replace( '/[\x00-\x1F\x7F]/', '', wp_check_invalid_utf8( $this->scalar( $value ) ) ) );
 	}
 
 	/**
