@@ -148,6 +148,94 @@ describe( 'an any group on the page', () => {
 	} );
 } );
 
+// What PHP draws for a secret with something stored: the box, always empty,
+// and the mark that says "remove it", sent only once Remove is pressed.
+const SECRET = `<div class="field-kit__field" data-field-key="secret" data-conditions='[{"field":"service","operator":"=","value":"turnstile"}]'>
+	<span class="field-kit__password"><span class="field-kit__password-box">
+		<input type="password" name="opt[secret]" value="" />
+		<input type="hidden" class="field-kit__password-clear" name="opt[__clear][secret]" value="1" disabled />
+		<button type="button" class="field-kit__password-remove" data-remove-label="Remove" data-undo-label="Keep" data-pending="Will be removed"></button>
+	</span></span></div>`;
+
+/**
+ * A select and the controls that follow it.
+ *
+ * @param {string} follower The follower's markup.
+ * @return {Function} What the form would send, as the names in it.
+ */
+function following( follower ) {
+	document.body.innerHTML = `<form>
+		<div class="field-kit__field" data-field-key="service"><select name="service"><option>turnstile</option><option>off</option></select></div>
+		${ follower }</form>`;
+
+	modules.init( document.body );
+
+	return () => [
+		...new window.FormData( document.querySelector( 'form' ) ).keys(),
+	];
+}
+
+describe( 'a control the page drew disabled', () => {
+	test( 'a stored secret is not marked for removal by being shown', () => {
+		const sent = following( SECRET );
+
+		expect( sent() ).toEqual( [ 'service', 'opt[secret]' ] );
+
+		// Hidden and shown again, and after a change to anything else.
+		choose( 'service', 'off' );
+		expect( sent() ).toEqual( [ 'service' ] );
+
+		choose( 'service', 'turnstile' );
+		expect( sent() ).toEqual( [ 'service', 'opt[secret]' ] );
+	} );
+
+	test( 'Remove still marks it, hidden and shown again too, and Undo takes the mark away', () => {
+		const sent = following( SECRET );
+		const button = document.querySelector( '.field-kit__password-remove' );
+		const marked = [ 'service', 'opt[secret]', 'opt[__clear][secret]' ];
+
+		button.click();
+		expect( sent() ).toEqual( marked );
+
+		choose( 'service', 'off' );
+		expect( sent() ).toEqual( [ 'service' ] );
+
+		choose( 'service', 'turnstile' );
+		expect( sent() ).toEqual( marked );
+
+		button.click();
+		expect( sent() ).toEqual( [ 'service', 'opt[secret]' ] );
+	} );
+
+	test( 'a locked field stays locked when its condition holds', () => {
+		const sent = following(
+			`<div class="field-kit__field" data-field-key="key" data-conditions='[{"field":"service","operator":"=","value":"turnstile"}]'><input type="text" name="key" disabled /></div>`
+		);
+
+		choose( 'service', 'off' );
+		choose( 'service', 'turnstile' );
+
+		expect( sent() ).toEqual( [ 'service' ] );
+	} );
+
+	test( 'a hidden field copied with its row is opened when its copy is shown', () => {
+		const sent = following( SECRET );
+
+		choose( 'service', 'off' );
+
+		const copy = document
+			.querySelector( '[data-field-key="secret"]' )
+			.cloneNode( true );
+
+		document.querySelector( 'form' ).append( copy );
+		copy.querySelector( '[type="password"]' ).name = 'opt[copy]';
+
+		choose( 'service', 'turnstile' );
+
+		expect( sent() ).toEqual( [ 'service', 'opt[secret]', 'opt[copy]' ] );
+	} );
+} );
+
 describe( 'Conditions.met', () => {
 	const read = ( values ) => ( key ) => values[ key ] ?? null;
 

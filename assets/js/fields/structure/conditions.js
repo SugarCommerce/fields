@@ -90,6 +90,13 @@ const Conditions = {
 		// the server deletes a field whose conditions fail, but not
 		// submitting it in the first place keeps the two agreeing.
 		//
+		// What is disabled here is marked, and only that is switched on
+		// again. A control drawn disabled is disabled for a reason of its
+		// own: a locked field's, whose value a save ignores, and the mark
+		// that a stored secret is to be removed, which the form sends only
+		// once Remove is pressed. The mark is an attribute so that a row's
+		// copy has it too.
+		//
 		// A region field is two controls of one name, and the one
 		// standing down is hidden and disabled so that only the other
 		// posts. Showing the field must not switch it back on. An
@@ -98,6 +105,21 @@ const Conditions = {
 		field
 			.querySelectorAll( 'input, select, textarea' )
 			.forEach( function ( input ) {
+				if ( ! met ) {
+					if ( ! input.disabled ) {
+						input.disabled = true;
+						input.dataset.fkUnmet = '1';
+					}
+
+					return;
+				}
+
+				if ( ! input.dataset.fkUnmet ) {
+					return;
+				}
+
+				delete input.dataset.fkUnmet;
+
 				const address = input.closest( '.field-kit__address' );
 				const standing =
 					address &&
@@ -109,7 +131,6 @@ const Conditions = {
 							) ) );
 
 				input.disabled =
-					! met ||
 					( input.hidden &&
 						!! input.closest( '.field-kit__region' ) ) ||
 					!! standing;
