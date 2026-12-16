@@ -16,6 +16,7 @@ use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
 use SugarCommerce\Fields\Registry;
 use SugarCommerce\Fields\Screens\Errors;
+use SugarCommerce\Fields\Screens\Inline;
 use SugarCommerce\Fields\Types\Composite\AmountType;
 
 /**
@@ -153,11 +154,7 @@ trait Saving {
 		return array_values(
 			array_filter(
 				$this->set->fields( $term_id ),
-				function ( $field ) {
-					$callback = $field->get( 'permission_callback' );
-
-					return ! is_callable( $callback ) || (bool) $callback( $field );
-				}
+				static fn( Field $field ): bool => Inline::permitted( $field, $term_id )
 			)
 		);
 	}

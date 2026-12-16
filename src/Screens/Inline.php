@@ -60,13 +60,14 @@ final class Inline {
 	}
 
 	/**
-	 * Whether the current user may see and change a field on a post.
+	 * Whether the current user may see and change a field on a post, or on
+	 * a term.
 	 *
 	 * The field's `capability`, checked against the post, and its
 	 * `permission_callback`. Either one saying no is no.
 	 *
 	 * @param Field $field   The field.
-	 * @param int   $post_id The post, or 0 for the screen as a whole.
+	 * @param int   $post_id The post or term, or 0 for the screen as a whole.
 	 *
 	 * @return bool
 	 * @since 1.0.0

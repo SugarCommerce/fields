@@ -378,6 +378,45 @@ final class TermFieldsTest extends TestCase {
 	}
 
 	/**
+	 * A field's own capability is asked, as a metabox's and quick edit's is.
+	 *
+	 * Somebody who may edit a category is not always somebody who may set
+	 * the tax its products are charged.
+	 */
+	public function test_a_field_needs_its_capability(): void {
+		$fields = $this->fields(
+			[
+				'colour'    => [ 'type' => 'text' ],
+				'tax_class' => [
+					'type'       => 'text',
+					'label'      => 'Tax class',
+					'capability' => 'manage_shop_settings',
+				],
+			]
+		);
+
+		$GLOBALS['tf_denied'] = [ 'manage_shop_settings' ];
+
+		$this->submit(
+			[
+				'colour'    => 'blue',
+				'tax_class' => 'zero',
+			]
+		);
+
+		$fields->save( 5 );
+
+		$this->assertSame( [ 'colour' => 'blue' ], $GLOBALS['fk_meta']['term'][5] );
+		$this->assertStringNotContainsString( 'Tax class', $this->add( $fields ) );
+
+		$GLOBALS['tf_denied'] = [];
+
+		$fields->save( 5 );
+
+		$this->assertSame( 'zero', $GLOBALS['fk_meta']['term'][5]['tax_class'] );
+	}
+
+	/**
 	 * An unticked checkbox stores off rather than reverting to its default.
 	 */
 	public function test_an_unticked_checkbox_stores_off(): void {
