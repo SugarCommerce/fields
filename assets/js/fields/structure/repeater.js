@@ -457,10 +457,16 @@ const Repeater = {
 			return '';
 		}
 
-		function shown( key ) {
+		function shown( key, filter ) {
 			const field = find( key );
 
-			return field ? Repeater.shown( field ) : '';
+			if ( ! field ) {
+				return '';
+			}
+
+			return 'count' === filter
+				? Repeater.count( field )
+				: Repeater.shown( field );
 		}
 
 		return parts
@@ -493,10 +499,12 @@ const Repeater = {
 	},
 
 	/**
-	 * Fill a template's `{key}` and `{key|lower}` from the row.
+	 * Fill a template's `{key}`, `{key|lower}` and `{key|count}` from the
+	 * row.
 	 *
 	 * @param {string}   template The template.
-	 * @param {Function} shown    Key to the text the row shows for it.
+	 * @param {Function} shown    Key, and what follows its bar, to the text
+	 *                            the row shows for it.
 	 * @return {string} The text, or '' when any key has nothing to give --
 	 *                  "-day trial" is worse than saying nothing.
 	 */
@@ -506,7 +514,7 @@ const Repeater = {
 		const text = String( template ).replace(
 			/\{([\w-]+)(?:\|(\w+))?\}/g,
 			function ( all, key, filter ) {
-				let value = shown( key );
+				let value = shown( key, filter );
 
 				if ( ! value ) {
 					missing = true;
@@ -523,6 +531,20 @@ const Repeater = {
 		);
 
 		return missing ? '' : text.trim();
+	},
+
+	/**
+	 * How many are chosen in a field: of a list, or boxes ticked.
+	 *
+	 * @param {Element} field The field's wrapper.
+	 * @return {string} The number; '' for none.
+	 */
+	count( field ) {
+		const chosen = Array.from(
+			field.querySelectorAll( 'option:checked, input:checked' )
+		).filter( ( each ) => each.value );
+
+		return chosen.length ? String( chosen.length ) : '';
 	},
 
 	/**

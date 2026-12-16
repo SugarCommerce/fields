@@ -889,8 +889,8 @@ room and under it where there is not: "Studio £19.99 · one-off · Licence".
 It is a list of parts joined with a middle dot. A part is a template, or
 `text` (one template, or several: the first the row can fill) and `when` (a
 condition in `show_when`'s shape). `{key}` is a sub-field as the row shows
-it -- a choice by its label, an amount with its symbol -- and `{key|lower}`
-lower-cases it. A key that is empty or zero leaves its part out, so a trial
+it -- a choice by its label, an amount with its symbol --, `{key|lower}`
+lower-cases it and `{key|count}` says how many are chosen in a list. A key that is empty or zero leaves its part out, so a trial
 of 0 days is not mentioned. The script writes it when the panel opens and
 again as the fields change; it is hidden while the row is open.
 
@@ -912,7 +912,10 @@ again as the fields change; it is hidden while the row is open.
 fields except a `hidden` one -- a row's id -- whose input goes in the row's
 last cell, with no header and no empty cell under it.
 
-**A row's heading** can say more on a `collapsible` list. `preview` takes
+**A row's heading** is what it is dragged by on a `collapsible` list, so
+`drag_icon` `false` leaves the handle's picture out where the room is wanted;
+the handle stays for the keyboard, seen when it has the focus. The heading
+can say more, too. `preview` takes
 the same parts as `summary` and draws them as a small pill after the name,
 open or closed -- a badge as it will look. `row_switch` names a `toggle`
 among the row's fields that is drawn in the heading instead, so a row is
@@ -1070,7 +1073,10 @@ Among a card repeater's fields, one `accordion` marker is enough: it folds
 the fields after it (up to an `endpoint`) behind a heading in each row --
 the optional fields most rows never need. The fold starts closed unless it
 is marked `open` or something in it is filled in, and lays its fields out
-as the row does.
+as the row does. Two or more `tab` markers draw segments across each row
+(always a `switch`), one set of its fields shown at a time, with the fields
+before the first above them and those after an `endpoint` under them; a set
+may hold folds of its own. `selected` and `description` work as above.
 
 ```php
 'wires'   => [ 'type' => 'accordion', 'label' => 'International wires (optional)' ],

@@ -4082,7 +4082,7 @@ body.term-php .field-kit__accordion {
    quiet heading -- core's accordion, without its frame, so it reads as
    part of the card rather than a box dropped in it. The panel lays its
    fields out as the row does, halves and all. */
-.field-kit__repeater-fields > .field-kit__repeater-fold {
+.field-kit__repeater-fields .field-kit__repeater-fold {
 	flex: 1 1 100%;
 	width: 100%;
 	margin: 0;
@@ -4148,6 +4148,63 @@ body.term-php .field-kit__accordion {
 @media screen and (max-width: 600px) {
 
 	.field-kit__repeater-fold-panel > .field-kit__field--half {
+		flex-basis: 100%;
+	}
+}
+
+/* Tabs in a row: one set of its fields shown at a time, the segments the
+   width of the card so they read as its parts rather than a control in it.
+   Each set lays its fields out as the row does, halves and all. */
+.field-kit__repeater-fields > .field-kit__panel-tabs {
+	flex: 1 1 100%;
+	width: 100%;
+}
+
+.js .field-kit__repeater-fields > .field-kit__panel-tabs .field-kit__panel-tablist,
+.field-kit__repeater-fields > .field-kit__panel-tabs.is-enhanced .field-kit__panel-tablist {
+	display: flex;
+}
+
+.field-kit__repeater-fields > .field-kit__panel-tabs > .field-kit__panel-tablist > .field-kit__panel-tab {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.field-kit__repeater-fields > .field-kit__panel-tabs > .field-kit__panel-bodies > .field-kit__panel-body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px 12px;
+}
+
+.field-kit__repeater-fields > .field-kit__panel-tabs > .field-kit__panel-bodies > .field-kit__panel-body[hidden] {
+	display: none;
+}
+
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__panel-heading,
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__panel-description,
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__repeater-fold,
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__field {
+	flex: 1 1 100%;
+	width: 100%;
+	margin: 0;
+}
+
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__field--half {
+	flex: 0 1 calc(50% - 6px);
+}
+
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__field--third {
+	flex: 0 1 calc(33.333% - 8px);
+}
+
+.field-kit__repeater-fields .field-kit__panel-body > .field-kit__field--two-thirds {
+	flex: 0 1 calc(66.666% - 4px);
+}
+
+@media screen and (max-width: 600px) {
+
+	.field-kit__repeater-fields .field-kit__panel-body > .field-kit__field {
 		flex-basis: 100%;
 	}
 }
@@ -4583,6 +4640,18 @@ li.field-kit__repeater-row--collapsible {
 
 .field-kit__repeater-header .field-kit__repeater-actions {
 	cursor: default;
+}
+
+/* Dragged by its heading alone (`drag_icon` false): the handle is the
+   keyboard's way to move a row, so it stays, out of sight until it has the
+   focus. Its own rows only, not those of a list inside one. */
+.field-kit__repeater--no-drag-icon > .field-kit__repeater-rows > .field-kit__repeater-row > .field-kit__repeater-header .field-kit__repeater-handle:not(:focus-visible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
 }
 
 .field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-header {

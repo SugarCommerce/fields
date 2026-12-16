@@ -195,6 +195,29 @@ describe( 'a closed row’s summary', () => {
 		expect( said() ).toBe( 'Free · one-off' );
 	} );
 
+	test( 'says how many are chosen, and leaves none out', () => {
+		const wrap = prices( {} );
+		const row = wrap.querySelector( '.field-kit__repeater-row' );
+
+		wrap.dataset.rowSummary = JSON.stringify( [
+			{ text: [ 'Products: {products|count}', 'No products' ], when: [] },
+		] );
+		row.insertAdjacentHTML(
+			'beforeend',
+			'<div class="field-kit__field" data-field-key="products"><select multiple><option value="">Choose</option><option value="1" selected>A, B</option><option value="2" selected>C</option><option value="3">D</option></select></div>'
+		);
+		modules.Repeater.summarise( wrap, row );
+
+		expect( said() ).toBe( 'Products: 2' );
+
+		row.querySelectorAll( 'option' ).forEach( ( option ) => {
+			option.selected = false;
+		} );
+		modules.Repeater.summarise( wrap, row );
+
+		expect( said() ).toBe( 'No products' );
+	} );
+
 	test( 'reads a part’s `when` with its any groups', () => {
 		prices( { recurring: '1', trial: '7' } );
 

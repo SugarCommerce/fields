@@ -132,6 +132,13 @@ class RepeaterType extends AbstractNestedType {
 			);
 			$wrapper->set_if( [] !== $this->summary( $field ), 'data-row-summary', $this->summary( $field ) );
 			$wrapper->set_if( [] !== $this->summary( $field, 'preview' ), 'data-row-preview', $this->summary( $field, 'preview' ) );
+
+			// A row is dragged by any part of its heading, so the handle's
+			// picture can go where the room is wanted; the handle itself
+			// stays, for the keyboard.
+			if ( ! $field->get( 'drag_icon', true ) ) {
+				$wrapper->add_class( 'field-kit__repeater--no-drag-icon' );
+			}
 		}
 
 		$markup = '';
@@ -411,7 +418,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'connect', 'direction', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'connect', 'direction', 'drag_icon', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }

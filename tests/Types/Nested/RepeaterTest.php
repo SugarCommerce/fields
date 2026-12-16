@@ -664,6 +664,18 @@ final class RepeaterTest extends TestCase {
 	}
 
 	/**
+	 * The handle's picture can go; the handle stays, for the keyboard.
+	 */
+	public function test_the_drag_icon_can_be_left_out(): void {
+		$rows = [ [ 'country' => 'IE' ] ];
+		$html = $this->collapsible( $rows, [ 'drag_icon' => false ] );
+
+		$this->assertStringContainsString( 'field-kit__repeater--no-drag-icon', $html );
+		$this->assertStringContainsString( 'aria-label="Reorder row, 1 of 1"', $html );
+		$this->assertStringNotContainsString( 'field-kit__repeater--no-drag-icon', $this->collapsible( $rows ) );
+	}
+
+	/**
 	 * Without a summary a row's header is what it was.
 	 */
 	public function test_a_row_without_a_summary_is_drawn_as_before(): void {
@@ -855,10 +867,11 @@ final class RepeaterTest extends TestCase {
 	 * Render a collapsible repeater.
 	 *
 	 * @param array<int, array<string, mixed>> $value Stored rows.
+	 * @param array<string, mixed> $more More of its configuration.
 	 *
 	 * @return string
 	 */
-	private function collapsible( array $value ): string {
+	private function collapsible( array $value, array $more = [] ): string {
 		$field = new Field(
 			'rates',
 			( new Registry() )->get( 'repeater' ),
@@ -868,7 +881,7 @@ final class RepeaterTest extends TestCase {
 				'collapsible' => true,
 				'row_title'   => 'country',
 				'fields'      => self::SUB_FIELDS,
-			],
+			] + $more,
 			null
 		);
 

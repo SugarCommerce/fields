@@ -12,6 +12,7 @@ namespace SugarCommerce\Fields\Traits\RepeaterType;
 use SugarCommerce\Fields\Conditions;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Icons\Glyphs;
+use SugarCommerce\Fields\Support\PanelTabs;
 use SugarCommerce\Fields\Utils\Runtime;
 
 /**
@@ -94,7 +95,66 @@ trait Rows {
 	}
 
 	/**
-	 * A card row's fields, with any folded behind an `accordion` marker.
+	 * A card row's fields, with `tab` markers among them drawn as a switch.
+	 *
+	 * The fields before the first marker are drawn above it, then segments
+	 * across the row -- one set of the row's fields shown at a time -- and
+	 * what follows an `endpoint` is drawn under them, as in a field set
+	 * (Sections). Always segments: a rail down the side of a card leaves
+	 * its fields no room. One marker is no set of tabs, and is ignored.
+	 * Each set, and the fields around them, may hold folds of its own.
+	 *
+	 * @param Field                               $field    The repeater.
+	 * @param int                                 $index    Row index.
+	 * @param array<string, mixed>                $row      Row values.
+	 * @param array<string, array<string, mixed>> $children Its fields.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function render_row_fields( Field $field, int $index, array $row, array $children ): string {
+		$groups   = $this->split_on( 'tab', $children );
+		$tabs     = array_filter( $groups, static fn( array $group ): bool => null !== $group['marker'] );
+		$is_tabs  = count( $tabs ) > 1;
+		$above    = '';
+		$under    = '';
+		$panels   = [];
+		$selected = '';
+
+		foreach ( $groups as $group ) {
+			$inside = $this->render_folds( $field, $index, $row, $group['fields'] );
+
+			if ( ! $is_tabs || null === $group['marker'] ) {
+				$above .= [] === $panels ? $inside : '';
+				$under .= [] === $panels ? '' : $inside;
+
+				continue;
+			}
+
+			[ $key, $marker ] = $group['marker'];
+
+			$selected       = ! empty( $marker['selected'] ) ? $key : $selected;
+			$panels[ $key ] = [
+				'label'       => (string) ( $marker['label'] ?? '' ),
+				'description' => (string) ( $marker['description'] ?? '' ),
+				'content'     => $inside,
+			];
+		}
+
+		$switch = PanelTabs::render(
+			sanitize_key( $field->input_id() . '_row' . $index ),
+			$panels,
+			[
+				'appearance' => 'switch',
+				'selected'   => $selected,
+			]
+		);
+
+		return $above . $switch . $under;
+	}
+
+	/**
+	 * Some of a card row's fields, with any folded behind an `accordion` marker.
 	 *
 	 * A marker among a row's fields opens a fold holding every field after
 	 * it, up to the next marker; one with `endpoint` closes the fold, and
@@ -113,13 +173,13 @@ trait Rows {
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function render_row_fields( Field $field, int $index, array $row, array $children ): string {
+	private function render_folds( Field $field, int $index, array $row, array $children ): string {
 		$prefix = $field->input_name() . '[' . $index . ']';
 		$scope  = 'row' . $index;
 		$labels = $this->labels_rows( $field );
 		$markup = '';
 
-		foreach ( $this->folds( $children ) as $group ) {
+		foreach ( $this->split_on( 'accordion', $children ) as $group ) {
 			$inside = $this->render_children( $field, $row, $prefix, $scope, $group['fields'], $labels );
 
 			if ( null === $group['marker'] ) {
@@ -152,16 +212,17 @@ trait Rows {
 	}
 
 	/**
-	 * A row's fields split on `accordion` markers: the fields before the
+	 * A row's fields split on one kind of marker: the fields before the
 	 * first, then a group for each marker, then what follows an endpoint.
-	 * A marker with nothing after it is no fold.
+	 * A marker with nothing after it is no group.
 	 *
+	 * @param string                              $kind     `tab` or `accordion`.
 	 * @param array<string, array<string, mixed>> $children The row's fields.
 	 *
 	 * @return array<int, array{marker: array{0: string, 1: array<string, mixed>}|null, fields: array<string, array<string, mixed>>}>
 	 * @since 1.0.0
 	 */
-	private function folds( array $children ): array {
+	private function split_on( string $kind, array $children ): array {
 		$groups = [
 			[
 				'marker' => null,
@@ -170,7 +231,7 @@ trait Rows {
 		];
 
 		foreach ( $children as $key => $config ) {
-			if ( 'accordion' !== ( $config['type'] ?? '' ) ) {
+			if ( $kind !== ( $config['type'] ?? '' ) ) {
 				$groups[ array_key_last( $groups ) ]['fields'][ $key ] = $config;
 
 				continue;
@@ -376,7 +437,8 @@ trait Rows {
 	 * `text` one template or several, the first whose every `{key}` the row
 	 * has a value for, and `when` a condition in show_when's shape. A key is
 	 * a sub-field, read as it is shown: a choice by its label, an amount
-	 * with its symbol; `|lower` lower-cases it. Empty and zero are nothing,
+	 * with its symbol; `|lower` lower-cases it and `|count` says how many are
+	 * chosen in a list. Empty and zero are nothing,
 	 * so a part about a trial of zero days is left out rather than said.
 	 *
 	 * Templates, not a callback: the header follows the row's controls as

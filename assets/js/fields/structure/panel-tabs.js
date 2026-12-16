@@ -32,9 +32,11 @@ const PanelTabs = {
 	 * @param {Element} wrap The tabbed panel.
 	 */
 	bind( wrap ) {
-		const tabs = Array.prototype.slice.call(
+		// Its own tabs: a repeater on one of its panels may hold rows with
+		// tabs of their own, which are not this strip's to press.
+		const tabs = Array.from(
 			wrap.querySelectorAll( '.field-kit__panel-tab' )
-		);
+		).filter( ( tab ) => tab.closest( '.field-kit__panel-tabs' ) === wrap );
 
 		if ( ! tabs.length ) {
 			return;
