@@ -155,12 +155,26 @@ final class CardRowsTest extends TestCase {
 		$this->assertStringNotContainsString( '<button aria-expanded="true"', $html );
 	}
 
-	public function test_a_toggle_opens_its_fold(): void {
-		$off = self::rows( $this->draw( [ [ 'licensed' => '' ] ] ) );
-		$on  = self::rows( $this->draw( [ [ 'licensed' => '1' ] ] ) );
+	public function test_a_toggle_says_whether_its_fold_can_be_opened(): void {
+		$fields = self::fields();
+		$off    = self::rows( $this->draw( [ [ 'sites' => '3' ] ] ) );
+		$on     = self::rows( $this->draw( [ [ 'licensed' => '1' ] ] ) );
 
-		$this->assertMatchesRegularExpression( '#field-kit__repeater-fold--switch" data-field-key="key"[^>]*><div class="field-kit__repeater-fold-switch"><div[^>]*data-field-key="licensed"#', $off );
-		$this->assertMatchesRegularExpression( '#class="field-kit__repeater-fold-panel" hidden>.*data-field-key="sites"#s', $off );
-		$this->assertMatchesRegularExpression( '#class="field-kit__repeater-fold-panel"><div[^>]*data-field-key="sites"#', $on );
+		// The toggle is beside the button, once, and not in what is folded.
+		$this->assertMatchesRegularExpression( '#aria-controls="prices_row0_key" type="button" disabled><span class="title">Licence key</span><span class="icon"></span></button></h4><div class="field-kit__repeater-fold-switch"><div[^>]*data-field-key="licensed"#', $off );
+		$this->assertSame( 1, substr_count( $off, 'data-field-key="licensed"' ) );
+		$this->assertMatchesRegularExpression( '#id="prices_row0_key" class="[^"]*field-kit__repeater-fold-panel" hidden><div[^>]*data-field-key="sites"#', $off );
+
+		// On, it opens, and is open where nothing else says what it holds.
+		$this->assertStringContainsString( '<button aria-expanded="true" class="privacy-settings-accordion-trigger" aria-controls="prices_row0_key" type="button">', $on );
+		$this->assertMatchesRegularExpression( '#id="prices_row0_key" class="[^"]*field-kit__repeater-fold-panel"><div[^>]*data-field-key="sites"#', $on );
+
+		// One that does say starts closed, as any other.
+		$fields['key']['summary'] = [ '{sites} sites' ];
+
+		$says = self::rows( $this->draw( [ [ 'licensed' => '1' ] ], [ 'fields' => $fields ] ) );
+
+		$this->assertMatchesRegularExpression( '#<button aria-expanded="false"[^>]*aria-controls="prices_row0_key" type="button"><span class="title">Licence key</span><span class="field-kit__repeater-fold-summary"#', $says );
+		$this->assertMatchesRegularExpression( '#id="prices_row0_key"[^>]* hidden>#', $says );
 	}
 }

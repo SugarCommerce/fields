@@ -1117,13 +1117,14 @@ may hold folds of its own. `selected` and `description` work as above.
 A fold in a row may say what it holds, after its heading: `summary`, a
 template like a closed row's (`{key}`, `{key|count}`), and `none`, the words
 for nothing. It follows the fields as they change, and the fold starts closed
-whatever is in it. Or one of its fields, a toggle, may be its heading:
-`switch` names it, and the rest of the fold is there while it is on.
+whatever is in it. One of its fields, a toggle, may go on its heading:
+`switch` names it. The fold can be opened while it is on, and turning it on
+opens it.
 
 ```php
 'says'     => [ 'type' => 'accordion', 'label' => 'Message', 'summary' => [ '{message}' ], 'none' => 'None' ],
 'message'  => [ 'type' => 'textarea', 'label' => 'Message to the buyer' ],
-'key'      => [ 'type' => 'accordion', 'label' => 'Licence key', 'switch' => 'licensed' ],
+'key'      => [ 'type' => 'accordion', 'label' => 'Licence key', 'switch' => 'licensed', 'summary' => [ '{sites} sites' ], 'none' => 'No limit' ],
 'licensed' => [ 'type' => 'toggle', 'label' => 'Licence key' ],
 'sites'    => [ 'type' => 'number', 'label' => 'Sites' ],
 ```

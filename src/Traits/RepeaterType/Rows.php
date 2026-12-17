@@ -173,8 +173,9 @@ trait Rows {
 	 *   fields in it change: templates, as a closed row's are (summary()),
 	 *   with `none` the words for nothing. A fold that says what it holds
 	 *   hides nothing by being closed, so it starts closed.
-	 * - `switch` -- the key of a toggle in the fold, drawn as its heading:
-	 *   the rest of the fold is there while the toggle is on.
+	 * - `switch` -- the key of a toggle in the fold, drawn on its heading:
+	 *   the rest of the fold can be opened while the toggle is on, and
+	 *   turning it on opens it.
 	 *
 	 * @param Field                               $field    The repeater.
 	 * @param int                                 $index    Row index.
@@ -202,28 +203,25 @@ trait Rows {
 			[ $key, $marker ] = $group['marker'];
 
 			$panel  = sanitize_key( $field->input_id() . '_' . $scope . '_' . $key );
-			$switch = (string) ( $marker['switch'] ?? '' );
+			$name   = (string) ( $marker['switch'] ?? '' );
+			$switch = array_intersect_key( $group['fields'], [ $name => true ] );
+			$on     = [] === $switch || $this->holds_any( $row, $switch );
+			$says   = $this->summary_parts( $marker['summary'] ?? [] );
+			$open   = $on && ( ! empty( $marker['open'] ) || ( [] === $says && $this->holds_any( $row, $group['fields'] ) ) );
+			$toggle = '';
 
-			if ( isset( $group['fields'][ $switch ] ) ) {
-				$markup .= $this->render_switched_fold(
-					(string) $key,
-					$panel,
-					$this->render_children( $field, $row, $prefix, $scope, [ $switch => $group['fields'][ $switch ] ] ),
-					$this->render_children( $field, $row, $prefix, $scope, array_diff_key( $group['fields'], [ $switch => true ] ) ),
-					$this->holds_any( $row, [ $switch => $group['fields'][ $switch ] ] )
-				);
-
-				continue;
+			// Beside the button that opens the fold, not in it: each is
+			// worked, and read out, on its own.
+			if ( [] !== $switch ) {
+				$inside = $this->render_children( $field, $row, $prefix, $scope, array_diff_key( $group['fields'], $switch ), $labels );
+				$toggle = '<div class="field-kit__repeater-fold-switch">' . $this->render_children( $field, $row, $prefix, $scope, $switch ) . '</div>';
 			}
 
-			$says = $this->summary_parts( $marker['summary'] ?? [] );
-			$open = ! empty( $marker['open'] ) || ( [] === $says && $this->holds_any( $row, $group['fields'] ) );
-
 			$markup .= sprintf(
-				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold" data-field-key="%7$s"%1$s>' .
+				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold%9$s" data-field-key="%7$s"%1$s>' .
 				'<h4 class="privacy-settings-accordion-heading">' .
-				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button">' .
-				'<span class="title">%4$s</span>%8$s<span class="icon"></span></button></h4>' .
+				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button"%10$s>' .
+				'<span class="title">%4$s</span>%8$s<span class="icon"></span></button></h4>%11$s' .
 				'<div id="%3$s" class="field-kit__accordion-panel field-kit__repeater-fold-panel"%5$s>%6$s</div></div>',
 				Runtime::stamp(),
 				$open ? 'true' : 'false',
@@ -236,37 +234,14 @@ trait Rows {
 					'<span class="field-kit__repeater-fold-summary" data-summary="%s" data-none="%s"></span>',
 					esc_attr( (string) wp_json_encode( $says ) ),
 					esc_attr( (string) ( $marker['none'] ?? '' ) )
-				)
+				),
+				[] === $switch ? '' : ' field-kit__repeater-fold--switch',
+				$on ? '' : ' disabled',
+				$toggle
 			);
 		}
 
 		return $markup;
-	}
-
-	/**
-	 * A fold opened and closed by a toggle in it, which is its heading.
-	 *
-	 * @param string $key    Its marker's key.
-	 * @param string $panel  The id of what is folded.
-	 * @param string $toggle The toggle, as a field.
-	 * @param string $inside The rest of the fold's fields.
-	 * @param bool   $on     Whether the toggle is on.
-	 *
-	 * @return string
-	 * @since 1.0.0
-	 */
-	private function render_switched_fold( string $key, string $panel, string $toggle, string $inside, bool $on ): string {
-		return sprintf(
-			'<div class="field-kit__accordion field-kit__repeater-fold field-kit__repeater-fold--switch" data-field-key="%1$s"%2$s>' .
-			'<div class="field-kit__repeater-fold-switch">%3$s</div>' .
-			'<div id="%4$s" class="field-kit__repeater-fold-panel"%5$s>%6$s</div></div>',
-			esc_attr( $key ),
-			Runtime::stamp(),
-			$toggle,
-			esc_attr( $panel ),
-			$on ? '' : ' hidden',
-			$inside
-		);
 	}
 
 	/**

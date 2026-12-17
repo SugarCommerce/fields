@@ -127,21 +127,37 @@ describe( 'what a fold holds', () => {
 	} );
 } );
 
-test( 'a toggle opens its fold', () => {
+test( 'a toggle opens its fold, which can then be closed and opened', () => {
 	document.body.innerHTML =
-		'<div class="field-kit__repeater-fold field-kit__repeater-fold--switch">' +
+		'<div class="field-kit__accordion field-kit__repeater-fold field-kit__repeater-fold--switch">' +
+		'<h4><button class="privacy-settings-accordion-trigger" aria-expanded="false" aria-controls="inside" type="button" disabled></button></h4>' +
 		'<div class="field-kit__repeater-fold-switch"><input type="checkbox" /></div>' +
-		'<div class="field-kit__repeater-fold-panel" hidden></div></div>';
+		'<div id="inside" class="field-kit__repeater-fold-panel" hidden></div></div>';
 
 	modules.init( document );
 
 	const panel = document.querySelector( '.field-kit__repeater-fold-panel' );
+	const trigger = document.querySelector( 'button' );
+	const toggle = document.querySelector( 'input' );
+	const state = () => [
+		trigger.disabled,
+		trigger.getAttribute( 'aria-expanded' ),
+		panel.hidden,
+	];
 
-	document.querySelector( 'input' ).click();
-	expect( panel.hidden ).toBe( false );
+	toggle.click();
+	expect( state() ).toEqual( [ false, 'true', false ] );
 
-	document.querySelector( 'input' ).click();
-	expect( panel.hidden ).toBe( true );
+	// Closed, with the toggle left as it is.
+	trigger.click();
+	expect( state() ).toEqual( [ false, 'false', true ] );
+	expect( toggle.checked ).toBe( true );
+
+	trigger.click();
+	expect( state() ).toEqual( [ false, 'true', false ] );
+
+	toggle.click();
+	expect( state() ).toEqual( [ true, 'false', true ] );
 } );
 
 test( 'a control is read as its own, not as the one joined to it', () => {

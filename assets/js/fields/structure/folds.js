@@ -1,7 +1,7 @@
 /**
  * The folds in a repeater's rows (Rows::render_folds()): what each holds,
- * said after its heading as the fields in it change, and one that a toggle
- * opens, there while the toggle is on.
+ * said after its heading as the fields in it change, and one with a toggle
+ * on its heading, which can be opened while the toggle is on.
  */
 
 import { bound, ours } from '../../lib/dom';
@@ -74,9 +74,16 @@ const Folds = {
 			)?.parentElement;
 
 			if ( fold ) {
+				const on = event.target.checked;
+				const trigger = fold.querySelector(
+					'.privacy-settings-accordion-trigger'
+				);
+
+				trigger.disabled = ! on;
+				trigger.setAttribute( 'aria-expanded', String( on ) );
 				fold.querySelector(
 					':scope > .field-kit__repeater-fold-panel'
-				).hidden = ! event.target.checked;
+				).hidden = ! on;
 			}
 		} );
 

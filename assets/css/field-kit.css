@@ -4186,22 +4186,46 @@ body.term-php .field-kit__accordion {
 	white-space: nowrap;
 }
 
-/* One a toggle opens: the toggle is the heading, its words at one end of
-   the line and its switch at the other. */
-.field-kit__repeater-fold-switch .field-kit__field .field-kit__checkbox-label {
-	display: flex;
-	flex-direction: row-reverse;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	width: 100%;
-	color: var(--fk-card-text, #1d2327);
-	font-size: 13px;
-	font-weight: 600;
+/* One with a toggle on its heading: the toggle lies over the button that
+   opens the fold, before its arrow, and stays there on or off. While it is
+   off there is nothing to open, so the arrow and what it holds go. */
+.field-kit__repeater-fold--switch {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.field-kit__repeater-fold--switch > .privacy-settings-accordion-heading {
+	grid-area: 1 / 1 / 2 / 3;
+}
+
+.field-kit__repeater-fold--switch > .field-kit__repeater-fold-panel {
+	grid-column: 1 / -1;
 }
 
 .field-kit__repeater-fold-switch {
+	display: flex;
+	grid-area: 1 / 2 / 2 / 3;
+	align-self: center;
+	margin-inline-end: 28px;
 	padding-top: 12px;
+}
+
+.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger {
+	padding-inline-end: 80px;
+}
+
+.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger:disabled {
+	color: var(--fk-card-text, #1d2327);
+	cursor: default;
+}
+
+.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger:disabled > :is(.icon, .field-kit__repeater-fold-summary) {
+	visibility: hidden;
+}
+
+/* Its words are the heading's, and said there. */
+.field-kit__repeater-fold-switch .field-kit__field .field-kit__checkbox-label {
+	font-size: 0;
 }
 
 /* A row in folds has the gap between its fields, and no more. */
@@ -4378,8 +4402,7 @@ body.term-php .field-kit__accordion {
 	margin-bottom: 0;
 }
 
-.field-kit__repeater--cards .field-kit__repeater-fold .privacy-settings-accordion-trigger,
-.field-kit__repeater--cards .field-kit__repeater-fold-switch {
+.field-kit__repeater--cards .field-kit__repeater-fold .privacy-settings-accordion-trigger {
 	min-height: 46px;
 	padding: 0 18px;
 	box-sizing: border-box;
@@ -4395,10 +4418,12 @@ body.term-php .field-kit__accordion {
 }
 
 .field-kit__repeater--cards .field-kit__repeater-fold-switch {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	padding-block: 12px;
+	margin-inline-end: 44px;
+	padding-top: 0;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold--switch .privacy-settings-accordion-trigger {
+	padding-inline-end: 98px;
 }
 
 .field-kit__repeater--cards .field-kit__repeater-fold > .field-kit__repeater-fold-panel {
