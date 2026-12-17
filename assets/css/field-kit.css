@@ -4118,9 +4118,13 @@ body.term-php .field-kit__accordion {
 	outline-offset: 2px;
 }
 
+/* As thin as the one that opens the row. */
 .field-kit__repeater-fold .privacy-settings-accordion-trigger .icon {
 	right: 6px;
 	top: calc(50% + 6px);
+	width: 6px;
+	height: 6px;
+	border-width: 0 1.5px 1.5px 0;
 }
 
 .field-kit__repeater-fold .privacy-settings-accordion-trigger[aria-expanded="true"] .icon {
@@ -4152,7 +4156,8 @@ body.term-php .field-kit__accordion {
 
 @media screen and (max-width: 600px) {
 
-	.field-kit__repeater-fold-panel > .field-kit__field--half {
+	.field-kit__repeater-fold-panel > .field-kit__field--half,
+	.field-kit__repeater-fields:has(> .field-kit__repeater-fold) > .field-kit__field.field-kit__field--half {
 		flex-basis: 100%;
 	}
 }
@@ -4193,6 +4198,20 @@ body.term-php .field-kit__accordion {
 	color: var(--fk-card-text, #1d2327);
 	font-size: 13px;
 	font-weight: 600;
+}
+
+.field-kit__repeater-fold-switch {
+	padding-top: 12px;
+}
+
+/* A row in folds has the gap between its fields, and no more. */
+.field-kit__repeater-fields:has(> .field-kit__repeater-fold) > .field-kit__field.field-kit__field {
+	margin-bottom: 0;
+}
+
+/* Nothing after it on the line to be kept clear of. */
+.field-kit__repeater-fold-switch .field-kit__field input[type="checkbox"].field-kit__toggle {
+	margin-inline-end: 0;
 }
 
 /* A control with another's at the end of it (AbstractNestedType's `joined`):
@@ -4247,6 +4266,8 @@ body.term-php .field-kit__accordion {
 	width: auto;
 	max-width: none;
 	padding-inline-start: 8px;
+	/* As wide as what is chosen, not as the longest there is to choose. */
+	field-sizing: content;
 }
 
 /* Cards side by side (`layout` cards): as many on a line as there is room
@@ -4312,8 +4333,19 @@ body.term-php .field-kit__accordion {
 }
 
 .field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields {
-	gap: 14px 12px;
-	padding: 18px 18px 0;
+	gap: 18px 12px;
+	padding: 22px 18px 0;
+}
+
+/* The gap is all there is between one and the next. */
+.field-kit__repeater--cards .field-kit__repeater-fields .field-kit__field.field-kit__field {
+	margin: 0;
+}
+
+/* Nearer to each other than to the first fold, whichever of either is
+   hidden. */
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > .field-kit__field.field-kit__field {
+	margin-top: -4px;
 }
 
 /* Two to a line are exactly that, whatever is in them. */
@@ -4335,12 +4367,8 @@ body.term-php .field-kit__accordion {
 .field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > .field-kit__repeater-fold {
 	flex: 1 0 calc(100% + 36px);
 	width: auto;
-	margin: 0 -18px -14px;
+	margin: 0 -18px -18px;
 	border-top-color: #ddd;
-}
-
-.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > :not(.field-kit__repeater-fold):has(+ .field-kit__repeater-fold) {
-	margin-bottom: 4px;
 }
 
 .field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > .field-kit__repeater-fold:last-child {
@@ -4466,6 +4494,7 @@ body.term-php .field-kit__accordion {
 .field-kit__repeater-fields .field-kit__field textarea {
 	max-width: 100%;
 	width: 100%;
+	margin-inline: 0;
 }
 
 /* The grab handle, shared by every list that has one. */

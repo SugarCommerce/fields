@@ -144,8 +144,9 @@ class SelectType extends AbstractType {
 		// the field says there is no such thing as unset -- a status is
 		// always one of its values, and "Select" in that list is a choice
 		// that means nothing. `allow_empty => false` says so without the
-		// asterisk that `required` would draw beside it.
-		if ( ! $this->is_multiple( $field ) && ! $field->is_required() && false !== $field->get( 'allow_empty', true ) ) {
+		// asterisk that `required` would draw beside it. A list with a choice
+		// of its own for nothing, such as "One-time", has that one.
+		if ( ! $this->is_multiple( $field ) && ! $field->is_required() && false !== $field->get( 'allow_empty', true ) && ! array_key_exists( '', $field->options() ) ) {
 			$markup .= sprintf(
 				'<option value="">%s</option>',
 				esc_html( $field->get( 'empty_label', $field->placeholder() ?: __( '— Select —', 'sugarcommerce' ) ) )

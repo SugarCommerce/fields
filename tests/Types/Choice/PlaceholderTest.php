@@ -170,6 +170,22 @@ final class PlaceholderTest extends TestCase {
 	}
 
 	/**
+	 * A list with a choice of its own for nothing has no other.
+	 */
+	public function test_a_choice_for_nothing_stands_in_for_the_empty_option(): void {
+		$html = $this->render( 'select', [
+			'options' => [
+				''      => 'One-time',
+				'month' => 'Monthly',
+			],
+		] );
+
+		$this->assertSame( 1, substr_count( $html, 'value=""' ) );
+		$this->assertStringContainsString( '>One-time<', $html );
+		$this->assertStringNotContainsString( 'Select', $html );
+	}
+
+	/**
 	 * A configured placeholder wins over the derived one.
 	 */
 	public function test_a_configured_placeholder_wins(): void {
