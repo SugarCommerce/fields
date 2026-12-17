@@ -41,13 +41,6 @@ use SugarCommerce\Plugin\Build;
 final class EmbedType extends AbstractInputType {
 
 	/**
-	 * What a link may be to, when the field does not say.
-	 *
-	 * The platforms the embeds package can draw a player for.
-	 */
-	public const array PLATFORMS = [ 'youtube', 'vimeo', 'soundcloud', 'spotify', 'bandcamp' ];
-
-	/**
 	 * The type's id.
 	 *
 	 * @return string
@@ -227,40 +220,44 @@ final class EmbedType extends AbstractInputType {
 	 *
 	 * @param array<int, string> $asked The field's `platforms`; empty for every one.
 	 *
-	 * @return string[]
+	 * @return string[] None where the build has no embeds package.
 	 * @since 1.0.0
 	 */
 	public static function platforms( array $asked ): array {
+		$known = array_column( self::known(), 'value' );
 		$asked = array_map( 'strval', $asked );
 
-		return array_values( [] === $asked ? self::PLATFORMS : array_intersect( self::PLATFORMS, $asked ) );
+		return array_values( [] === $asked ? $known : array_intersect( $known, $asked ) );
 	}
 
 	/**
-	 * Platform ids as the embeds package's cases, never an empty list.
+	 * Platform ids as the embeds package's cases, never an empty list where
+	 * it is in the build.
 	 *
 	 * @param string[] $platforms Platform ids.
 	 *
-	 * @return \UnitEnum[] The embeds package's Models\Platform cases.
+	 * @return \BackedEnum[] The embeds package's Models\Platform cases.
 	 * @since 1.0.0
 	 */
 	private static function cases( array $platforms ): array {
-		$cases    = [];
+		$known = self::known();
+		$cases = array_filter( $known, static fn( \BackedEnum $platform ): bool => in_array( $platform->value, $platforms, true ) );
+
+		return [] === $cases ? $known : array_values( $cases );
+	}
+
+	/**
+	 * Every platform the embeds package can draw a player for.
+	 *
+	 * @return \BackedEnum[] Its Models\Platform cases; none where the build has no such package.
+	 * @since 1.0.0
+	 */
+	private static function known(): array {
 		$platform = null === self::embeds() ? '' : Build::sibling( __NAMESPACE__, 4, 'Embeds\\Models\\Platform' );
 
-		if ( '' === $platform || ! enum_exists( $platform ) ) {
-			return [];
-		}
-
-		foreach ( [] === $platforms ? self::PLATFORMS : $platforms as $id ) {
-			$case = $platform::tryFrom( (string) $id );
-
-			if ( null !== $case && $case->embeddable() ) {
-				$cases[] = $case;
-			}
-		}
-
-		return [] === $cases ? array_map( static fn( string $id ): object => $platform::from( $id ), self::PLATFORMS ) : $cases;
+		return '' === $platform || ! enum_exists( $platform )
+			? []
+			: array_values( array_filter( $platform::cases(), static fn( \BackedEnum $one ): bool => $one->embeddable() ) );
 	}
 
 	/**

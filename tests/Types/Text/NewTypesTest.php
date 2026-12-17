@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Fields\Tests\Types\Text;
 
+use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\Fields\Context\ArrayContext;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\FieldSet;
@@ -320,7 +321,9 @@ final class NewTypesTest extends TestCase {
 
 		$this->assertStringContainsString( 'type="url"', $html );
 		$this->assertStringContainsString( 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $html );
-		$this->assertStringContainsString( 'data-embed-platforms="youtube,vimeo,soundcloud,spotify,bandcamp"', $html );
+		// Every site the embeds package has a player for, and no other.
+		$this->assertSame( array_column( array_filter( Platform::cases(), static fn( Platform $one ): bool => $one->embeddable() ), 'value' ), EmbedType::platforms( [] ) );
+		$this->assertStringContainsString( 'data-embed-platforms="' . implode( ',', EmbedType::platforms( [] ) ) . '"', $html );
 		$this->assertStringNotContainsString( 'field-kit__embed-preview" hidden', $html );
 	}
 
