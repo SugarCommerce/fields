@@ -286,6 +286,26 @@ test( 'a file is shown by its cover, or an icon and what it is', async () => {
 	expect( editor.asked ).toEqual( [ [ 1, 2 ] ] );
 } );
 
+test( 'what plays it takes the icon’s place, where there is one', async () => {
+	await draw( [
+		{ id: 1, url: '', title: '' },
+		{ id: 2, url: '', title: '' },
+	] );
+
+	const [ icon, cover ] = document.querySelectorAll(
+		'.sugarcommerce-gallery__play'
+	);
+	const mark = document.querySelector( '.sugarcommerce-gallery__type' );
+
+	expect( icon.classList.contains( 'has-type' ) ).toBe( true );
+	expect( cover.classList.contains( 'has-type' ) ).toBe( false );
+	expect( mark.className ).toContain( 'has-play' );
+	expect( mark.className ).not.toContain( 'is-playing' );
+
+	await press( 'Play Kick & snare' );
+	expect( mark.className ).toContain( 'is-playing' );
+} );
+
 test( 'a title of its own is shown before the file’s', async () => {
 	await draw( [ { id: 1, url: '', title: 'The kick' } ] );
 

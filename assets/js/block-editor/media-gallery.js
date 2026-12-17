@@ -84,6 +84,18 @@ const stopIcon = h(
 );
 
 /**
+ * A class, and those beside it that apply.
+ *
+ * @param {string}                  base The class.
+ * @param {Object<string, boolean>} more Each other, and whether it applies.
+ * @return {string} They.
+ */
+const classes = ( base, more ) =>
+	[ base, ...Object.keys( more ).filter( ( name ) => more[ name ] ) ].join(
+		' '
+	);
+
+/**
  * What tells one item from another: its file, or its link.
  *
  * @param {Object} item The item.
@@ -498,7 +510,9 @@ export function MediaGallery( {
 			)
 		);
 
-	const picture = ( { cover, type, file } ) => {
+	// What a tile shows; `over` is whether a play button can be over it, and
+	// whether it is playing now.
+	const picture = ( { cover, type, file }, over ) => {
 		if ( cover ) {
 			return h( 'img', { src: cover, alt: '', draggable: false } );
 		}
@@ -514,7 +528,7 @@ export function MediaGallery( {
 				} )
 			: h(
 					'span',
-					{ className: `${ BASE }__type` },
+					{ className: classes( `${ BASE }__type`, over ) },
 					h( Icon, { icon: ICONS[ kind ] || linkIcon } ),
 					type
 				);
@@ -524,6 +538,7 @@ export function MediaGallery( {
 		const shown = about( item );
 		const key = keyOf( item );
 		const sounding = playing === key;
+		const plays = !! ( shown.file || ( ! ( item.id > 0 ) && embed ) );
 		const main = ( onClick ) => [
 			h(
 				Button,
@@ -533,20 +548,27 @@ export function MediaGallery( {
 					'aria-label': worded( words.item, values ),
 					label: worded( words.edit, values ),
 					showTooltip: true,
-					tooltipPosition: 'top',
+					// Over its own title, cut short there, and nothing else.
+					tooltipPosition: 'bottom',
 					onClick: () => {
 						stop();
 						onClick();
 					},
 				},
-				picture( shown )
+				picture( shown, {
+					'has-play': plays,
+					'is-playing': sounding,
+				} )
 			),
-			( shown.file || ( ! ( item.id > 0 ) && embed ) ) &&
+			plays &&
 				h( Button, {
 					key: 'play',
-					className: [ `${ BASE }__play`, sounding && 'is-playing' ]
-						.filter( Boolean )
-						.join( ' ' ),
+					className: classes( `${ BASE }__play`, {
+						'has-type':
+							! shown.cover &&
+							! ( 'video' === kind && shown.file ),
+						'is-playing': sounding,
+					} ),
 					icon: sounding ? stopIcon : playIcon,
 					label: worded( sounding ? words.stop : words.play, values ),
 					// It would be over the picture, and the icon says it.

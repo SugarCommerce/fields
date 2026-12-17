@@ -191,7 +191,8 @@ export function Tiles( {
 				icon: closeSmall,
 				size: 'small',
 				label: worded( words.remove, values ),
-				tooltipPosition: 'top',
+				// It would be over the tiles beside it, and a cross says it.
+				showTooltip: false,
 				onClick: () => remove( at ),
 			} )
 		);

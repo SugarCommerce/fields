@@ -157,7 +157,7 @@ export function ImageGallery( {
 				'aria-label': worded( words.image, values ),
 				label: title && worded( words.edit, { title } ),
 				showTooltip: !! title,
-				tooltipPosition: 'top',
+				tooltipPosition: 'bottom',
 				onClick: open,
 			},
 			src && h( 'img', { src, alt: '', draggable: false } )
