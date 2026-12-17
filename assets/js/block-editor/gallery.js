@@ -16,22 +16,15 @@
  * What is kept is the list of ids; nothing is stored here. The words are the
  * caller's (`labels`, English when left out), and the layout is gallery.css.
  */
-import { speak } from '@wordpress/a11y';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import { Button } from '@wordpress/components';
-import { useInstanceId } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import {
-	createElement as h,
-	useEffect,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { createElement as h, useRef } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
-import { closeSmall } from '@wordpress/icons';
 
-import { moved } from './order';
-import './gallery.css';
+import { BASE, Tiles, worded } from './tiles';
+
+export { worded };
 
 /** The gallery's words, unless the caller gives its own. */
 export const GALLERY_LABELS = {
@@ -47,27 +40,6 @@ export const GALLERY_LABELS = {
 	removed: 'Image removed',
 	help: 'Press the arrow keys to move this image, or Delete to remove it.',
 };
-
-/**
- * What marks a picture being dragged as this gallery's: no other drop zone
- * of the editor's takes it for a file or a block.
- */
-const DRAGGED = 'application/x-sugarcommerce-image';
-
-/**
- * Some words with their numbers in them.
- *
- * @param {string} text    The words.
- * @param {Object} numbers Each `{name}` in them and its value.
- * @return {string} The words to show.
- */
-export function worded( text, numbers ) {
-	return Object.entries( numbers ).reduce(
-		( said, [ name, value ] ) =>
-			said.replace( `{${ name }}`, String( value ) ),
-		text
-	);
-}
 
 /**
  * A list with more ids at its end, each in it once.
@@ -163,30 +135,8 @@ export function ImageGallery( {
 	className = '',
 } ) {
 	const words = { ...GALLERY_LABELS, ...labels };
-	const base = 'sugarcommerce-gallery';
 	const ids = joined( [], value || [] );
 	const { known, learn } = usePictures( ids );
-	const helpId = useInstanceId( ImageGallery, base );
-	const grid = useRef( null );
-
-	// The one being dragged and the order it would leave; and the one to
-	// give the focus back to, which a move takes it from.
-	const [ drag, setDrag ] = useState( null );
-	const focus = useRef( null );
-	const shown = drag ? drag.order : ids;
-
-	useEffect( () => {
-		if ( null === focus.current ) {
-			return;
-		}
-
-		const items = grid.current?.querySelectorAll( `.${ base }__image` );
-
-		(
-			items?.[ Math.min( focus.current, items.length - 1 ) ] || null
-		)?.focus();
-		focus.current = null;
-	} );
 
 	const chosen = ( pictures ) => {
 		const list = [].concat( pictures || [] );
@@ -196,105 +146,27 @@ export function ImageGallery( {
 		return list.map( ( picture ) => Number( picture.id ) );
 	};
 
-	const move = ( from, to ) => {
-		if ( to < 0 || to >= ids.length ) {
-			return;
-		}
-
-		focus.current = to;
-		onChange( moved( ids, from, to - from ) );
-		speak( worded( words.moved, { number: to + 1, total: ids.length } ) );
-	};
-
-	const remove = ( at ) => {
-		focus.current = at;
-		onChange( ids.filter( ( id, index ) => index !== at ) );
-		speak( words.removed );
-	};
-
-	const pressed = ( event, at ) => {
-		const step = {
-			ArrowLeft: -1,
-			ArrowUp: -1,
-			ArrowRight: 1,
-			ArrowDown: 1,
-		}[ event.key ];
-
-		if ( step ) {
-			event.preventDefault();
-			move( at, at + step );
-		} else if ( 'Delete' === event.key || 'Backspace' === event.key ) {
-			event.preventDefault();
-			remove( at );
-		}
-	};
-
-	const image = ( id, at, open ) => {
-		const numbers = { number: at + 1, total: shown.length };
+	const image = ( id, { values, button }, open ) => {
 		const src = thumbnail( known.get( id ) );
 		const title = titleOf( known.get( id ) );
 
 		return h(
-			'li',
+			Button,
 			{
-				key: id,
-				className: [
-					`${ base }__item`,
-					drag?.id === id && 'is-dragged',
-				]
-					.filter( Boolean )
-					.join( ' ' ),
-				draggable: true,
-				onDragStart: ( event ) => {
-					event.dataTransfer.effectAllowed = 'move';
-					event.dataTransfer.setData( DRAGGED, String( id ) );
-
-					// After the browser has taken its picture of it.
-					setTimeout( () => setDrag( { id, order: ids } ) );
-				},
-				onDragEnter: () => {
-					if ( drag && drag.id !== id ) {
-						setDrag( {
-							id: drag.id,
-							order: moved(
-								drag.order,
-								drag.order.indexOf( drag.id ),
-								drag.order.indexOf( id ) -
-									drag.order.indexOf( drag.id )
-							),
-						} );
-					}
-				},
-				onDragEnd: () => setDrag( null ),
-			},
-			h(
-				Button,
-				{
-					className: `${ base }__image`,
-					'aria-label': worded( words.image, numbers ),
-					'aria-describedby': helpId,
-					label: title && worded( words.edit, { title } ),
-					showTooltip: !! title,
-					tooltipPosition: 'top',
-					onClick: open,
-					onKeyDown: ( event ) => pressed( event, at ),
-				},
-				src && h( 'img', { src, alt: '', draggable: false } )
-			),
-			h( Button, {
-				className: `${ base }__remove`,
-				icon: closeSmall,
-				size: 'small',
-				label: worded( words.remove, numbers ),
+				...button,
+				'aria-label': worded( words.image, values ),
+				label: title && worded( words.edit, { title } ),
+				showTooltip: !! title,
 				tooltipPosition: 'top',
-				onClick: () => remove( at ),
-			} )
+				onClick: open,
+			},
+			src && h( 'img', { src, alt: '', draggable: false } )
 		);
 	};
 
 	return h(
 		'div',
-		{ className: [ base, className ].filter( Boolean ).join( ' ' ) },
+		{ className: [ BASE, className ].filter( Boolean ).join( ' ' ) },
 		ids.length > 0 &&
 			h( MediaUpload, {
 				title: words.editTitle,
@@ -306,28 +178,11 @@ export function ImageGallery( {
 					onChange( joined( [], chosen( pictures ) ) ),
 				render: ( { open } ) =>
 					h(
-						'ul',
-						{
-							ref: grid,
-							className: `${ base }__grid`,
-							onDragOver: ( event ) => {
-								if ( drag ) {
-									event.preventDefault();
-									event.dataTransfer.dropEffect = 'move';
-								}
-							},
-							onDrop: ( event ) => {
-								if ( drag ) {
-									event.preventDefault();
-									onChange( drag.order );
-									setDrag( null );
-								}
-							},
-						},
-						shown.map( ( id, at ) => image( id, at, open ) )
+						Tiles,
+						{ items: ids, keyOf: String, words, onChange },
+						( id, at, parts ) => image( id, parts, open )
 					),
 			} ),
-		h( 'span', { id: helpId, hidden: true }, words.help ),
 		h(
 			MediaUploadCheck,
 			null,
@@ -342,7 +197,7 @@ export function ImageGallery( {
 					h(
 						Button,
 						{
-							className: `${ base }__add`,
+							className: `${ BASE }__add`,
 							__next40pxDefaultSize: true,
 							onClick: open,
 						},

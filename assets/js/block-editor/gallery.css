@@ -1,7 +1,8 @@
 /*
- * The gallery's layout (block-editor/gallery.js), brought into the importing
- * plugin's editor stylesheet by its build. Its colours and edges are those of
- * the editor's own Featured Image panel, which it stands under.
+ * The galleries' layout (block-editor/gallery.js and media-gallery.js),
+ * brought into the importing plugin's editor stylesheet by its build. Its
+ * colours and edges are those of the editor's own Featured Image panel,
+ * which it stands under.
  */
 
 .sugarcommerce-gallery {
@@ -103,4 +104,127 @@
 	border-color: var(--wp-admin-theme-color-darker-20, #183ad6);
 	background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 4%, transparent);
 	color: var(--wp-admin-theme-color-darker-20, #183ad6);
+}
+
+/*
+ * Audio and video (media-gallery.js): the same squares, each with its name
+ * under it and, under the pointer, a button in its middle that plays it.
+ */
+.sugarcommerce-gallery--audio .sugarcommerce-gallery__item,
+.sugarcommerce-gallery--video .sugarcommerce-gallery__item {
+	aspect-ratio: auto;
+}
+
+.sugarcommerce-gallery--audio .sugarcommerce-gallery__image.components-button,
+.sugarcommerce-gallery--video .sugarcommerce-gallery__image.components-button {
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.sugarcommerce-gallery__holder {
+	display: block;
+}
+
+.sugarcommerce-gallery__image video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: 2px;
+	background: #1e1e1e;
+	object-fit: cover;
+	pointer-events: none;
+}
+
+.sugarcommerce-gallery__type {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	height: 100%;
+	border-radius: 2px;
+	background: #f0f0f0;
+	color: #1e1e1e;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.2;
+	overflow: hidden;
+}
+
+.sugarcommerce-gallery__title {
+	display: block;
+	margin-top: 4px;
+	overflow: hidden;
+	color: #757575;
+	font-size: 11px;
+	line-height: 1.3;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* In the middle of the square, whose sides are the tile's width. */
+.sugarcommerce-gallery .sugarcommerce-gallery__play.components-button {
+	position: absolute;
+	inset-block-start: calc(50% - 8px);
+	inset-inline-start: 50%;
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	padding: 4px;
+	border-radius: 50%;
+	background: #1e1e1e;
+	color: #fff;
+	opacity: 0;
+	transform: translate(-50%, -50%);
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__play.components-button:hover {
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+}
+
+.sugarcommerce-gallery__item:hover .sugarcommerce-gallery__play.components-button,
+.sugarcommerce-gallery__item:focus-within .sugarcommerce-gallery__play.components-button,
+.sugarcommerce-gallery .sugarcommerce-gallery__play.is-playing.components-button {
+	opacity: 1;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__play.is-playing.components-button {
+	background: var(--wp-admin-theme-color, #3858e9);
+}
+
+.sugarcommerce-gallery__item.is-dragged .sugarcommerce-gallery__play.components-button {
+	opacity: 0;
+}
+
+@media (hover: none) {
+	.sugarcommerce-gallery .sugarcommerce-gallery__play.components-button {
+		opacity: 1;
+	}
+}
+
+/* A link being typed, in its popover. */
+.sugarcommerce-gallery__link {
+	display: grid;
+	gap: 16px;
+	justify-items: start;
+	width: 280px;
+	padding: 16px;
+}
+
+.sugarcommerce-gallery__link .components-base-control {
+	width: 100%;
+}
+
+.sugarcommerce-gallery__link p[role="alert"] {
+	margin: 0;
+	color: #cc1818;
+}
+
+.sugarcommerce-gallery__player video {
+	display: block;
+	width: 100%;
+	max-height: 70vh;
+	background: #000;
 }

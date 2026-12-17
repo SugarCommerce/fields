@@ -471,6 +471,38 @@ above. `labels` (`GALLERY_LABELS`: `add`, `addTitle`, `editTitle`, `image`,
 `gallery.css`, which the importing build puts in its editor stylesheet, under
 `sugarcommerce-gallery` with `className` beside it.
 
+### Audio and video in the sidebar
+
+`assets/js/block-editor/media-gallery.js` is the same grid for audio or video.
+A tile shows the file's picture from the media library (an audio file's cover
+art) or an icon and what it is (MP3, WAV), with its title under it. Under the
+pointer it has a play button: audio plays where it is until it is stopped, one
+at a time, and a video or a link opens in a window. Pressing a tile opens the
+media library on that file, where its title and caption are changed.
+
+```js
+import { MediaGallery } from '../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/media-gallery';
+
+<MediaGallery
+	kind="audio"
+	value={ audio }
+	onChange={ setAudio }
+	embed="/sugarcommerce-fields/v1/embed"
+	platforms={ [ 'soundcloud', 'spotify' ] }
+	labels={ { add: __( 'Add audio', 'my-plugin' ) } }
+/>;
+```
+
+`kind` is `audio` or `video`. `value` is a list of `{ id, url, title }` in
+order: a file's `id`, or a link's `url` with no id, and `title` where it has
+one of its own. Links are offered when `embed` names the route that checks
+them (the `embed` field's, under `Runtime::rest_namespace()`), from the
+`platforms` given; a link takes its title and picture from its site, and its
+tile opens a small form. `onLink( link )` may answer with an item of its own
+before the route is asked, or nothing. `onFile( file )` is told of each file
+chosen. `labels` (`MEDIA_LABELS`) are its words, and its layout is
+`gallery.css` too.
+
 ## Adding an item from a search
 
 A `post`, `page`, `taxonomy` or `user` picker with `'create' => true` offers
