@@ -1,7 +1,7 @@
 /**
  * Audio and video in the block editor's sidebar (block-editor/
  * media-gallery.js): drawn for real, against stand-ins for the editor's
- * media library, its buttons and windows, and the sites links are to.
+ * media library, its buttons and windows.
  */
 import { createElement, createRoot, useState } from '@wordpress/element';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -10,9 +10,6 @@ const editor = vi.hoisted( () => ( {
 	frames: {},
 	opened: [],
 	asked: [],
-	paths: [],
-	answers: {},
-	sites: {},
 	said: [],
 	sounds: [],
 } ) );
@@ -23,34 +20,10 @@ vi.mock( '@wordpress/a11y', () => ( {
 vi.mock( '@wordpress/icons', () => ( {
 	audio: 'audio',
 	closeSmall: 'x',
-	link: 'link',
 	play: 'play',
 	video: 'video',
 } ) );
-vi.mock( '@wordpress/url', () => ( {
-	addQueryArgs: ( path, { url } ) => `${ path }?${ url }`,
-} ) );
-vi.mock( '@wordpress/api-fetch', () => ( {
-	default: async ( { path } ) => {
-		const link = path.split( '?' ).slice( 1 ).join( '?' );
-
-		editor.paths.push( path );
-
-		if ( ! editor.answers[ link ] ) {
-			throw new Error( 'Paste a link to YouTube.' );
-		}
-
-		return editor.answers[ link ];
-	},
-} ) );
 vi.mock( '@wordpress/compose', () => ( { useInstanceId: () => 'help-1' } ) );
-vi.mock( '@wordpress/data', () => ( {
-	useSelect: ( read ) =>
-		read( () => ( { getEmbedPreview: ( url ) => editor.sites[ url ] } ) ),
-	resolveSelect: () => ( {
-		getEmbedPreview: async ( url ) => editor.sites[ url ],
-	} ),
-} ) );
 vi.mock( '@wordpress/block-editor', () => ( {
 	MediaUploadCheck: ( { children } ) => children,
 	MediaUpload: ( props ) => {
@@ -62,8 +35,7 @@ vi.mock( '@wordpress/block-editor', () => ( {
 	},
 } ) );
 vi.mock( '@wordpress/components', async () => {
-	const { createElement: el, useState: state } =
-		await import( '@wordpress/element' );
+	const { createElement: el } = await import( '@wordpress/element' );
 
 	return {
 		Button: ( { label, icon, showTooltip, children, ...props } ) => {
@@ -83,19 +55,6 @@ vi.mock( '@wordpress/components', async () => {
 				children
 			);
 		},
-		Dropdown: ( { renderToggle, renderContent } ) => {
-			const [ isOpen, setOpen ] = state( false );
-
-			return el(
-				'div',
-				null,
-				renderToggle( {
-					isOpen,
-					onToggle: () => setOpen( ! isOpen ),
-				} ),
-				isOpen && renderContent( { onClose: () => setOpen( false ) } )
-			);
-		},
 		Icon: ( { icon } ) => el( 'i', { 'data-icon': icon } ),
 		Modal: ( { title, children, onRequestClose } ) =>
 			el(
@@ -104,16 +63,10 @@ vi.mock( '@wordpress/components', async () => {
 				children,
 				el( 'button', { id: 'close', onClick: onRequestClose } )
 			),
-		TextControl: ( { label, value, onChange } ) =>
-			el( 'input', {
-				'aria-label': label,
-				value,
-				onChange: ( event ) => onChange( event.target.value ),
-			} ),
 	};
 } );
 
-const { MediaGallery, coverOf, siteOf, typeOf, withMore } =
+const { MediaGallery, coverOf, typeOf, withMore } =
 	await import( '../../assets/js/block-editor/media-gallery.js' );
 
 /**
@@ -152,6 +105,25 @@ const FILES = {
 		icon: '/video.svg',
 		thumb: { src: '/video.svg' },
 	},
+	// Links, as sugarcommerce/media-links has the library hand them over.
+	4: {
+		id: 4,
+		title: 'Beats &amp; bass',
+		filename: 'Beats & bass',
+		url: 'https://www.youtube.com/watch?v=1',
+		icon: '/video.svg',
+		thumb: { src: '/still.jpg' },
+		mediaLink: { site: 'YouTube', player: '<p id="it"></p>' },
+	},
+	5: {
+		id: 5,
+		title: 'Demo track',
+		filename: 'Demo track',
+		url: 'https://soundcloud.com/a/b.mp3',
+		icon: '/audio.svg',
+		thumb: { src: '/audio.svg' },
+		mediaLink: { site: 'SoundCloud', player: '<p id="it"></p>' },
+	},
 };
 
 let root;
@@ -171,7 +143,6 @@ async function draw( value, props = {} ) {
 
 		return createElement( MediaGallery, {
 			kind: 'audio',
-			embed: '/embed',
 			...props,
 			value: items,
 			onChange: ( next ) => {
@@ -206,31 +177,11 @@ const named = ( label ) =>
  */
 const press = ( label ) => act( async () => named( label ).click() );
 
-/**
- * Type in a box.
- *
- * @param {string} label The box.
- * @param {string} text  What.
- */
-const type = ( label, text ) =>
-	act( async () => {
-		const box = named( label );
-
-		Object.getOwnPropertyDescriptor(
-			window.HTMLInputElement.prototype,
-			'value'
-		).set.call( box, text );
-		box.dispatchEvent( new Event( 'input', { bubbles: true } ) );
-	} );
-
 beforeEach( () => {
 	Object.assign( editor, {
 		frames: {},
 		opened: [],
 		asked: [],
-		paths: [],
-		answers: {},
-		sites: {},
 		said: [],
 		sounds: [],
 	} );
@@ -271,8 +222,8 @@ afterEach( () => root?.unmount() );
 
 test( 'a file is shown by its cover, or an icon and what it is', async () => {
 	await draw( [
-		{ id: 1, url: '', title: '' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: '', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 
 	const [ first, second ] = document.querySelectorAll(
@@ -288,8 +239,8 @@ test( 'a file is shown by its cover, or an icon and what it is', async () => {
 
 test( 'what plays it takes the icon’s place, where there is one', async () => {
 	await draw( [
-		{ id: 1, url: '', title: '' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: '', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 
 	const [ icon, cover ] = document.querySelectorAll(
@@ -307,13 +258,13 @@ test( 'what plays it takes the icon’s place, where there is one', async () => 
 } );
 
 test( 'a title of its own is shown before the file’s', async () => {
-	await draw( [ { id: 1, url: '', title: 'The kick' } ] );
+	await draw( [ { id: 1, title: 'The kick', link: false } ] );
 
 	expect( named( 'The kick, 1 of 1' ) ).toBeTruthy();
 } );
 
 test( 'a video without a picture shows a moment of itself', async () => {
-	await draw( [ { id: 3, url: '', title: '' } ], { kind: 'video' } );
+	await draw( [ { id: 3, title: '', link: false } ], { kind: 'video' } );
 
 	expect( document.querySelector( 'video' ).src ).toContain(
 		'/walk.mp4#t=0.5'
@@ -322,8 +273,8 @@ test( 'a video without a picture shows a moment of itself', async () => {
 
 test( 'audio plays one at a time, until stopped or over', async () => {
 	await draw( [
-		{ id: 1, url: '', title: '' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: '', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 
 	await press( 'Play Kick & snare' );
@@ -348,14 +299,14 @@ test( 'audio plays one at a time, until stopped or over', async () => {
 
 test( 'one taken out, or left, is not heard any more', async () => {
 	await draw( [
-		{ id: 1, url: '', title: '' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: '', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 
 	await press( 'Play Kick & snare' );
 	await press( 'Remove Kick & snare' );
 	expect( editor.sounds[ 0 ].on ).toBe( false );
-	expect( given.at( -1 ) ).toEqual( [ { id: 2, url: '', title: '' } ] );
+	expect( given.at( -1 ) ).toEqual( [ { id: 2, title: '', link: false } ] );
 	expect( editor.said.at( -1 ) ).toBe( 'Kick & snare removed' );
 
 	await press( 'Play Full demo' );
@@ -367,7 +318,7 @@ test( 'one taken out, or left, is not heard any more', async () => {
 test( 'files chosen go at the end, each once, and are told of', async () => {
 	const told = [];
 
-	await draw( [ { id: 1, url: '', title: 'The kick' } ], {
+	await draw( [ { id: 1, title: 'The kick', link: false } ], {
 		onFile: ( file ) => told.push( file.id ),
 	} );
 	await act( async () =>
@@ -376,14 +327,14 @@ test( 'files chosen go at the end, each once, and are told of', async () => {
 
 	expect( editor.frames.add.allowedTypes ).toEqual( [ 'audio' ] );
 	expect( given.at( -1 ) ).toEqual( [
-		{ id: 1, url: '', title: 'The kick' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: 'The kick', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 	expect( told ).toEqual( [ 1, 2 ] );
 } );
 
 test( 'a tile opens the library on its file: renamed there, or another chosen', async () => {
-	await draw( [ { id: 1, url: '', title: '' } ] );
+	await draw( [ { id: 1, title: '', link: false } ] );
 	await press( 'Kick & snare, 1 of 1' );
 	expect( editor.opened ).toEqual( [ 1 ] );
 
@@ -396,13 +347,13 @@ test( 'a tile opens the library on its file: renamed there, or another chosen', 
 	FILES[ 1 ] = kept;
 
 	await act( async () => editor.frames[ 1 ].onSelect( FILES[ 2 ] ) );
-	expect( given.at( -1 ) ).toEqual( [ { id: 2, url: '', title: '' } ] );
+	expect( given.at( -1 ) ).toEqual( [ { id: 2, title: '', link: false } ] );
 } );
 
 test( 'the arrow keys move one, and say where it is', async () => {
 	await draw( [
-		{ id: 1, url: '', title: '' },
-		{ id: 2, url: '', title: '' },
+		{ id: 1, title: '', link: false },
+		{ id: 2, title: '', link: false },
 	] );
 	await act( async () =>
 		named( 'Full demo, 2 of 2' ).dispatchEvent(
@@ -414,81 +365,46 @@ test( 'the arrow keys move one, and say where it is', async () => {
 	expect( editor.said.at( -1 ) ).toBe( 'Full demo moved to 1 of 2' );
 } );
 
-test( 'a link is checked, and named as its site names it', async () => {
-	const url = 'https://www.youtube.com/watch?v=1';
-
-	editor.answers[ 'https://youtu.be/1' ] = { url, html: '<p id="it"></p>' };
-	editor.answers[ url ] = editor.answers[ 'https://youtu.be/1' ];
-	editor.sites[ url ] = {
-		title: 'Beats &amp; bass',
-		thumbnail_url: '/still.jpg',
-	};
-
+test( 'a link is chosen, named and pictured as a file is, and played in a window', async () => {
 	await draw( [], { kind: 'video' } );
-	await press( 'Add from link' );
-	await type( 'Link', 'https://youtu.be/1' );
-	await press( 'Add' );
+	await act( async () => editor.frames.add.onSelect( [ FILES[ 4 ] ] ) );
 
-	expect( given ).toEqual( [ [ { id: 0, url, title: 'Beats & bass' } ] ] );
+	expect( given ).toEqual( [ [ { id: 4, title: '', link: true } ] ] );
 	expect( document.querySelector( 'img' ).src ).toContain( '/still.jpg' );
 
-	// Played in a window, as its site plays it.
 	await press( 'Play Beats & bass' );
 	expect( document.querySelector( '[role=dialog] #it' ) ).toBeTruthy();
+	expect( document.querySelector( '[role=dialog] video' ) ).toBeNull();
 	await act( async () => document.getElementById( 'close' ).click() );
 	expect( document.querySelector( '[role=dialog]' ) ).toBeNull();
 } );
 
-test( 'a link nothing plays is refused where it was typed', async () => {
-	await draw( [] );
-	await press( 'Add from link' );
-	await type( 'Link', 'https://example.com' );
-	await press( 'Add' );
-
-	expect( document.querySelector( '[role=alert]' ).textContent ).toBe(
-		'Paste a link to YouTube.'
-	);
-	expect( given ).toEqual( [] );
-} );
-
-test( 'the caller can make something of a link first', async () => {
-	await draw( [], {
-		onLink: async ( link ) =>
-			link.endsWith( '.mp3' ) ? { id: 2, url: '', title: '' } : null,
-	} );
-	await press( 'Add from link' );
-	await type( 'Link', 'https://example.com/demo.mp3' );
-	await press( 'Add' );
-
-	expect( given ).toEqual( [ [ { id: 2, url: '', title: '' } ] ] );
-	expect( editor.paths ).toEqual( [] );
-} );
-
-test( 'a link’s title is typed on its tile', async () => {
-	const url = 'https://soundcloud.com/a/b';
-
-	editor.answers[ url ] = { url, html: '' };
-	await draw( [ { id: 0, url, title: 'Old' } ] );
-	await press( 'Old, 1 of 1' );
-	await type( 'Title', 'New' );
-	await press( 'Save' );
-
-	expect( given ).toEqual( [ [ { id: 0, url, title: 'New' } ] ] );
-} );
-
-test( 'a link its site says nothing of is named by its site', async () => {
-	await draw( [ { id: 0, url: 'https://www.soundcloud.com/a', title: '' } ] );
+test( 'a link without a picture says its site, and is no file to play', async () => {
+	await draw( [ { id: 5, title: '', link: true } ] );
 
 	expect(
 		document.querySelector( '.sugarcommerce-gallery__type' ).textContent
-	).toBe( 'soundcloud.com' );
-	expect( named( 'Item 1, 1 of 1' ) ).toBeTruthy();
+	).toBe( 'SoundCloud' );
+
+	await press( 'Play Demo track' );
+	expect( editor.sounds ).toEqual( [] );
+	expect( document.querySelector( '[role=dialog] #it' ) ).toBeTruthy();
 } );
 
-test( 'links are not offered where none are taken', async () => {
-	await draw( [], { embed: '' } );
+test( 'a video file plays in a window', async () => {
+	await draw( [ { id: 3, title: '', link: false } ], { kind: 'video' } );
+	await press( 'Play Walkthrough' );
 
-	expect( named( 'Add from link' ) ).toBeNull();
+	expect( document.querySelector( '[role=dialog] video' ).src ).toContain(
+		'/walk.mp4'
+	);
+} );
+
+test( 'the media library is the one way in', async () => {
+	await draw( [] );
+
+	expect( document.querySelectorAll( 'button' ) ).toHaveLength( 1 );
+	expect( named( 'Add files' ) ).toBeTruthy();
 } );
 
 test( 'what is known of a file', () => {
@@ -497,11 +413,8 @@ test( 'what is known of a file', () => {
 	expect( coverOf( undefined ) ).toBe( '' );
 	expect( typeOf( { url: '/a/b.ogg?x=1.zip' } ) ).toBe( 'OGG' );
 	expect( typeOf( { filename: 'none' } ) ).toBe( '' );
-	expect( siteOf( 'https://open.spotify.com/track/1' ) ).toBe(
-		'spotify.com'
-	);
-	expect( siteOf( 'nothing' ) ).toBe( '' );
+	expect( typeOf( FILES[ 5 ] ) ).toBe( 'SoundCloud' );
 	expect(
-		withMore( [ { id: 1 } ], [ { id: 1 }, { url: 'a' }, { url: 'a' } ] )
-	).toEqual( [ { id: 1 }, { url: 'a' } ] );
+		withMore( [ { id: 1 } ], [ { id: 1 }, { id: 2 }, { id: '2' } ] )
+	).toEqual( [ { id: 1 }, { id: 2 } ] );
 } );

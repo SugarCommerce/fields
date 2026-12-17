@@ -477,8 +477,8 @@ above. `labels` (`GALLERY_LABELS`: `add`, `addTitle`, `editTitle`, `image`,
 A tile shows the file's picture from the media library (an audio file's cover
 art) or an icon and what it is (MP3, WAV), with its title under it. Under the
 pointer it has a play button: audio plays where it is until it is stopped, one
-at a time, and a video or a link opens in a window. Pressing a tile opens the
-media library on that file, where its title and caption are changed.
+at a time, and a video opens in a window. Pressing a tile opens the media
+library on that file, where its title and caption are changed.
 
 ```js
 import { MediaGallery } from '../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/media-gallery';
@@ -487,21 +487,20 @@ import { MediaGallery } from '../../../my-plugin/libraries/sugarcommerce/fields/
 	kind="audio"
 	value={ audio }
 	onChange={ setAudio }
-	embed="/sugarcommerce-fields/v1/embed"
-	platforms={ [ 'soundcloud', 'spotify' ] }
 	labels={ { add: __( 'Add audio', 'my-plugin' ) } }
 />;
 ```
 
-`kind` is `audio` or `video`. `value` is a list of `{ id, url, title }` in
-order: a file's `id`, or a link's `url` with no id, and `title` where it has
-one of its own. Links are offered when `embed` names the route that checks
-them (the `embed` field's, under `Runtime::rest_namespace()`), from the
-`platforms` given; a link takes its title and picture from its site, and its
-tile opens a small form. `onLink( link )` may answer with an item of its own
-before the route is asked, or nothing. `onFile( file )` is told of each file
-chosen. `labels` (`MEDIA_LABELS`) are its words, and its layout is
+`kind` is `audio` or `video`. `value` is a list of `{ id, title, link }` in
+order: the attachment, a `title` where it has one of its own, and whether it
+is a link. `onFile( file )` is told of each file chosen, as the media library
+gives it. `labels` (`MEDIA_LABELS`) are its words, and its layout is
 `gallery.css` too.
+
+For links to YouTube, SoundCloud and the rest, register
+[sugarcommerce/media-links](https://github.com/SugarCommerce/media-links). The
+media window then takes one under "Select Files", and a tile shows its picture
+or its site and plays it in a window.
 
 ## Adding an item from a search
 

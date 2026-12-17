@@ -131,10 +131,6 @@
 	aspect-ratio: 1;
 }
 
-.sugarcommerce-gallery__holder {
-	display: block;
-}
-
 .sugarcommerce-gallery__image video {
 	display: block;
 	width: 100%;
@@ -227,24 +223,6 @@
 	.sugarcommerce-gallery__type.has-play svg {
 		visibility: hidden;
 	}
-}
-
-/* A link being typed, in its popover. */
-.sugarcommerce-gallery__link {
-	display: grid;
-	gap: 16px;
-	justify-items: start;
-	width: 280px;
-	padding: 16px;
-}
-
-.sugarcommerce-gallery__link .components-base-control {
-	width: 100%;
-}
-
-.sugarcommerce-gallery__link p[role="alert"] {
-	margin: 0;
-	color: #cc1818;
 }
 
 .sugarcommerce-gallery__player video {
