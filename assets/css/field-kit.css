@@ -655,6 +655,11 @@ input[type="checkbox"].field-kit__toggle:focus-visible {
 	bottom: 1px;
 	display: flex;
 	align-items: stretch;
+
+	/* Inside the input's own corners, whatever they are where it is drawn. */
+	overflow: hidden;
+	border-start-end-radius: calc(var(--field-kit-media-radius, 4px) - 1px);
+	border-end-end-radius: calc(var(--field-kit-media-radius, 4px) - 1px);
 }
 
 /* Not a .button: core's button has its own border, background and height,
