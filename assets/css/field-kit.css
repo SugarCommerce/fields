@@ -4259,8 +4259,9 @@ body.term-php .field-kit__accordion {
 
 .field-kit__joined > .field-kit__joined-control {
 	display: flex;
-	flex: 1 1 0;
-	min-width: 0;
+	flex: 1 0 0;
+	/* Room for "1199.00" and its symbol, whatever is chosen beside it. */
+	min-width: 78px;
 }
 
 .field-kit__joined > .field-kit__joined-control > * {
@@ -4269,8 +4270,9 @@ body.term-php .field-kit__accordion {
 }
 
 .field-kit__repeater-fields .field-kit__joined > .field-kit__field.field-kit__field {
-	flex: none;
+	flex: 0 1 auto;
 	width: auto;
+	min-width: 0;
 	margin: 0;
 	padding: 0;
 	/* Where one ends and the other starts: without it the second reads as
@@ -4293,8 +4295,9 @@ body.term-php .field-kit__accordion {
 
 .wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined select {
 	width: auto;
-	max-width: none;
+	max-width: 100%;
 	padding-inline-start: 8px;
+	text-overflow: ellipsis;
 	/* As wide as what is chosen, not as the longest there is to choose. */
 	field-sizing: content;
 }
