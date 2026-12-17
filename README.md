@@ -157,14 +157,16 @@ limit" box means no limit. A number below `min` is still raised to it.
 `'empty_value' => 0` says what an empty box is stored as where a value must
 be.
 
-A `money` field keeps what was typed for its caller to parse, unless it is
-in one currency known when it is drawn: `'minor' => true, 'currency' =>
-'GBP'` stores minor units (4900), draws them in the currency's decimals
-("49.00") with its symbol, reads what is typed with sugarcommerce/money's
-`Money::parse()`, refuses an amount finer than the currency (49.999 dollars)
-or too large to hold, and takes `min` and `max` in minor units. An integer
-handed back is minor units already, so writing a stored value again changes
-nothing. It needs sugarcommerce/money; without it the field keeps the text.
+A `money` field keeps the digits, separators and sign of what was typed for
+its caller to parse -- the box shows what that leaves when it is left, so
+"twenty" is seen to be nothing -- unless it is in one currency known when it
+is drawn: `'minor' => true, 'currency' => 'GBP'` stores minor units (4900),
+draws them in the currency's decimals ("49.00") with its symbol, reads what is
+typed with sugarcommerce/money's `Money::parse()`, refuses an amount finer
+than the currency (49.999 dollars) or too large to hold, and takes `min` and
+`max` in minor units. An integer handed back is minor units already, so
+writing a stored value again changes nothing. It needs sugarcommerce/money;
+without it the field keeps the text.
 
 A field hidden by its `show_when` is not stored, so a stale value does not
 linger behind a switch that is off. `'keep_when_hidden' => true` keeps what it

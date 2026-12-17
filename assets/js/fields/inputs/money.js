@@ -1,40 +1,63 @@
 /**
- * Money: each amount's symbol kept in step with the currency of its row.
+ * Money: the amount in the box as it will be read, and its symbol kept in
+ * step with the currency of its row.
  */
 
 import { ours, sibling } from '../../lib/dom';
 
+// What MoneyType::sanitize() takes out: all but digits, separators and a sign.
+const NOT_AN_AMOUNT = /[^0-9.,-]/g;
+
 const Money = {
 	/**
-	 * Keep each amount's symbol in step with the currency of its row.
-	 *
-	 * Only where there is more than one currency to be in: a store with
-	 * one gets static text from PHP and never reaches this.
+	 * Tidy each amount, and keep its symbol in step with the currency of its
+	 * row.
 	 *
 	 * @param {Element} root Container.
 	 */
 	init( root ) {
-		ours( root, '.field-kit__money[data-currency-key]' ).forEach(
-			function ( wrap ) {
-				if ( wrap.dataset.fkBound ) {
-					return;
-				}
-
-				wrap.dataset.fkBound = '1';
-
-				const source = Money.source( wrap );
-
-				if ( ! source ) {
-					return;
-				}
-
-				Money.apply( wrap, source.value );
-
-				source.addEventListener( 'change', function () {
-					Money.apply( wrap, source.value );
-				} );
+		ours( root, '.field-kit__money' ).forEach( function ( wrap ) {
+			if ( wrap.dataset.fkBound ) {
+				return;
 			}
-		);
+
+			wrap.dataset.fkBound = '1';
+
+			Money.tidy( wrap.querySelector( 'input' ) );
+
+			// Only where there is more than one currency to be in: a store
+			// with one gets static text from PHP.
+			const source = wrap.dataset.currencyKey
+				? Money.source( wrap )
+				: null;
+
+			if ( ! source ) {
+				return;
+			}
+
+			Money.apply( wrap, source.value );
+
+			source.addEventListener( 'change', function () {
+				Money.apply( wrap, source.value );
+			} );
+		} );
+	},
+
+	/**
+	 * Show an amount, once it is typed, as it will be saved: "20 pounds" is
+	 * 20, and "twenty" is nothing. Left as typed, the box went on saying
+	 * twenty while what was saved was nought.
+	 *
+	 * @param {Element|null} input The box.
+	 */
+	tidy( input ) {
+		input?.addEventListener( 'change', function () {
+			const amount = input.value.replace( NOT_AN_AMOUNT, '' );
+
+			if ( amount !== input.value ) {
+				input.value = amount;
+			}
+		} );
 	},
 
 	/**

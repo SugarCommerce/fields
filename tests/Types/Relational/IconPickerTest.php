@@ -144,7 +144,7 @@ final class IconPickerTest extends TestCase {
 		$this->assertSame( '', $this->sanitize( [ 'heroicons-outline:star' ] ) );
 
 		$this->assertSame( '', $this->sanitize( 'heroicons-outline:star', [ 'sets' => [ 'wordpress' ] ] ) );
-		$this->assertSame( 'WordPress:star-filled', $this->sanitize( 'WordPress:star-filled', [ 'sets' => [ 'wordpress' ] ] ) );
+		$this->assertSame( 'wordpress:star-filled', $this->sanitize( 'wordpress:star-filled', [ 'sets' => [ 'wordpress' ] ] ) );
 	}
 
 	/**

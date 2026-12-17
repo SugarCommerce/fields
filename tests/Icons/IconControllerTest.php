@@ -177,7 +177,7 @@ final class IconControllerTest extends TestCase {
 		] ) )->get_data();
 
 		$this->assertGreaterThanOrEqual( 1, $data['total'] );
-		$this->assertSame( 'WordPress:cart', $data['icons'][0]['value'] );
+		$this->assertSame( 'wordpress:cart', $data['icons'][0]['value'] );
 
 		$none = ( new IconController() )->icons( $this->request( [
 			'set' => 'wordpress',

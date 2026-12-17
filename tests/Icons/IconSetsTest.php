@@ -584,12 +584,12 @@ final class IconSetsTest extends TestCase {
 	 * would be black whatever the text around it.
 	 */
 	public function test_the_wordpress_set_is_cores_icon_library(): void {
-		$svg = Icons::svg( 'WordPress:cart' );
+		$svg = Icons::svg( 'wordpress:cart' );
 
 		$this->assertStringContainsString( 'M8.5 17c-.8 0-1.5.7-1.5 1.5', $svg, 'Not core\'s cart.' );
 		$this->assertStringContainsString( 'fill="currentColor"', $svg );
-		$this->assertTrue( Icons::exists( 'WordPress:star-filled' ) );
-		$this->assertFalse( Icons::exists( 'WordPress:extra-icon' ), 'Another collection\'s icon.' );
+		$this->assertTrue( Icons::exists( 'wordpress:star-filled' ) );
+		$this->assertFalse( Icons::exists( 'wordpress:extra-icon' ), 'Another collection\'s icon.' );
 	}
 
 	/**
