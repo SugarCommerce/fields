@@ -407,9 +407,6 @@ export function MediaGallery( {
 				h( Button, {
 					key: 'play',
 					className: classes( `${ BASE }__play`, {
-						'has-type':
-							! shown.cover &&
-							! ( 'video' === shown.is && shown.file ),
 						'is-playing': sounding,
 					} ),
 					icon: sounding ? stopIcon : playIcon,

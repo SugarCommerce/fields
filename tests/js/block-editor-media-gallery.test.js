@@ -257,13 +257,13 @@ test( 'what plays it takes the icon’s place, where there is one', async () => 
 		{ id: 2, title: '', link: false },
 	] );
 
-	const [ icon, cover ] = document.querySelectorAll(
-		'.sugarcommerce-gallery__play'
-	);
-	const mark = document.querySelector( '.sugarcommerce-gallery__type' );
+	const marks = document.querySelectorAll( '.sugarcommerce-gallery__type' );
+	const mark = marks[ 0 ];
 
-	expect( icon.classList.contains( 'has-type' ) ).toBe( true );
-	expect( cover.classList.contains( 'has-type' ) ).toBe( false );
+	expect(
+		document.querySelectorAll( '.sugarcommerce-gallery__play' )
+	).toHaveLength( 2 );
+	expect( marks ).toHaveLength( 1 );
 	expect( mark.className ).toContain( 'has-play' );
 	expect( mark.className ).not.toContain( 'is-playing' );
 
