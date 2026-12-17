@@ -7,7 +7,7 @@
  * its groups does.
  */
 
-import { bound, ours } from '../../lib/dom';
+import { bound, ours, ownControl } from '../../lib/dom';
 
 const Conditions = {
 	/**
@@ -191,6 +191,8 @@ const Conditions = {
 	 * @return {*} Its value: a choice's value, a list of them, or the text.
 	 */
 	read( target ) {
+		target = ownControl( target );
+
 		const checked = target.querySelectorAll(
 			'input[type="checkbox"]:checked, input[type="radio"]:checked'
 		);

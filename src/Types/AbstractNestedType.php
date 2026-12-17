@@ -88,6 +88,11 @@ abstract class AbstractNestedType extends AbstractType {
 	/**
 	 * Render every child of a parent.
 	 *
+	 * A child may name another in `joined`: that one's control is then drawn
+	 * inside this one's box, at its end -- a price and how often it is paid,
+	 * a length and what it is counted in -- rather than as a field of its
+	 * own. Each is still a field: named, saved and watched as it was.
+	 *
 	 * @param Field                $owner       Parent field.
 	 * @param array<string, mixed> $values      Current values keyed by child key.
 	 * @param string               $prefix      Input-name prefix.
@@ -105,8 +110,22 @@ abstract class AbstractNestedType extends AbstractType {
 
 		// A caller may hand its own list in, where the owner's sub_fields()
 		// is not the answer.
-		foreach ( $fields ?? $owner->sub_fields() as $key => $config ) {
-			$child = $this->child( $owner, (string) $key, (array) $config, $values[ $key ] ?? null, $prefix, $scope );
+		$fields = $fields ?? $owner->sub_fields();
+		$joined = array_intersect( array_map( 'strval', array_column( $fields, 'joined' ) ), array_map( 'strval', array_keys( $fields ) ) );
+
+		foreach ( $fields as $key => $config ) {
+			if ( in_array( (string) $key, $joined, true ) ) {
+				continue;
+			}
+
+			$config = (array) $config;
+			$beside = (string) ( $config['joined'] ?? '' );
+
+			if ( in_array( $beside, $joined, true ) ) {
+				$config['joined_control'] = $this->render_children( $owner, $values, $prefix, $scope, [ $beside => $fields[ $beside ] ], false );
+			}
+
+			$child = $this->child( $owner, (string) $key, $config, $values[ $key ] ?? null, $prefix, $scope );
 
 			if ( null !== $child ) {
 				$markup .= $renderer->render( $child, '', $with_labels );

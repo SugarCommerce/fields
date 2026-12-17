@@ -113,6 +113,14 @@ final class Renderer {
 		$control    = $type->render( $field, $attributes );
 		$describers = $this->describer_markup( $field, $error );
 
+		// Another field's control in the same box (AbstractNestedType's
+		// `joined`), already rendered.
+		$joined = (string) $field->get( 'joined_control', '' );
+
+		if ( '' !== $joined ) {
+			$control = sprintf( '<div class="field-kit__joined"><div class="field-kit__joined-control">%s</div>%s</div>', $control, $joined );
+		}
+
 		if ( $type->is_grouped() ) {
 			return $this->wrap_fieldset( $field, $control, $describers, $error, $with_label );
 		}

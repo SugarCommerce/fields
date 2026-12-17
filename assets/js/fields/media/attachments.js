@@ -1,60 +1,32 @@
 /**
- * Attachments: a list of files drawn as tiles (AttachmentsType).
+ * Attachments: a list of files drawn as what they are (AttachmentsType).
  *
  * The list is a repeater -- one hidden input holding a path to a row, rows
- * reordered and removed by the repeater -- and the server draws each row as
- * a tile. This adds the buttons' work under the list, the input a link is
- * typed into and the menu on a tile, and all any of it ever does is write a
- * path into a row's input and draw the tile for it, by the rules the server
- * handed over on the bar (`data-attachments`).
+ * reordered and removed by the repeater -- and the server draws each row.
+ * This adds to it: a file chosen in the media library or a file source, and
+ * files dropped on the list, uploaded one after another as that window
+ * uploads them (upload.js). Each becomes a row drawn by the rules the server
+ * handed over on the bar (`data-attachments`). And, where files may be
+ * renamed, the box a name is written in.
  *
- * A plugin that keeps more about a file than its path -- a name for buyers,
- * a box under a PDF -- listens for `change` on a tile's path input
- * (`.field-kit__attachment-path`), which is sent whenever a tile is given
- * another file.
+ * A plugin that keeps more about a file than its path -- a box under a PDF
+ * -- listens for `change` on a row's path input
+ * (`.field-kit__attachment-path`), which is sent when a row is given its
+ * file, and for `input` on its name (`.field-kit__attachment-label`).
  */
 
-import { bound, mine, ours } from '../../lib/dom';
+import { announce, bound, mine, ours } from '../../lib/dom';
 import Repeater from '../structure/repeater';
+import { canUpload, tooLarge, upload } from './upload';
 
-// The tile a picker was opened to replace. Asked for just before the
-// picker's button is pressed and taken up as it is, so a press that came
-// from "Add file" itself always starts with nothing to replace.
-let pendingReplace = null;
-let replacing = null;
-
-// The menu that is open, if one is, and the tile it belongs to.
-let openMenu = null;
-
-/**
- * Make an element.
- *
- * @param {string} tag       The tag.
- * @param {string} className Its class.
- * @param {string} text      Its text, if it has any.
- * @return {Element} The element.
- */
-function make( tag, className, text ) {
-	const element = document.createElement( tag );
-
-	element.className = className;
-
-	if ( tag === 'button' ) {
-		element.type = 'button';
-	}
-
-	if ( text ) {
-		element.textContent = text;
-	}
-
-	return element;
-}
+// The names being written, and what each was before, for Escape.
+const renaming = new WeakMap();
 
 /**
  * A list's rules, from its bar.
  *
  * @param {Element} wrap The list.
- * @return {Object} kinds, icons, locations, media, paths, protocols, sources, strings.
+ * @return {Object} kinds, icons, locations, strings.
  */
 function settings( wrap ) {
 	if ( wrap.fkAttachments ) {
@@ -75,10 +47,6 @@ function settings( wrap ) {
 			kinds: {},
 			icons: {},
 			locations: {},
-			media: '',
-			paths: false,
-			protocols: [],
-			sources: {},
 			strings: {},
 		},
 		parsed
@@ -206,45 +174,15 @@ export function locationOf( path, locations ) {
 	);
 }
 
-/**
- * Whether something typed could be where a file is.
- *
- * @param {string} path  What was typed.
- * @param {Object} rules The list's rules.
- * @return {boolean} A link, an address in one of its schemes, or a plain
- *                   path where those are taken.
- */
-export function isPath( path, rules ) {
-	if ( ! path ) {
-		return false;
-	}
-
-	const scheme = schemeOf( path );
-
-	if ( ! scheme ) {
-		return !! rules.paths;
-	}
-
-	if ( scheme === 'http' || scheme === 'https' ) {
-		return /^https?:\/\/[^/\s]+/i.test( path );
-	}
-
-	// Somewhere and something there, or it is not a file.
-	return (
-		( rules.protocols || [] ).indexOf( scheme ) !== -1 &&
-		new RegExp( '^' + scheme + ':\\/\\/[^/]+\\/.+', 'i' ).test( path )
-	);
-}
-
 /* ----------------------------------------------------------------------
- * Tiles.
+ * Rows.
  * ------------------------------------------------------------------- */
 
 /**
- * A row's tile.
+ * The file a row draws.
  *
  * @param {Element} row The row.
- * @return {Element|null} The tile.
+ * @return {Element|null} It.
  */
 function tileOf( row ) {
 	return row.querySelector( '.field-kit__attachment' );
@@ -270,12 +208,19 @@ function label( wrap, row ) {
 	const name = tile.dataset.name || '';
 	const remove = row.querySelector( '.field-kit__repeater-remove' );
 	const handle = row.querySelector( '.field-kit__repeater-handle' );
-	const body = tile.querySelector( '.field-kit__attachment-body' );
+	const pencil = tile.querySelector( '.field-kit__attachment-rename' );
 
 	if ( remove ) {
 		remove.setAttribute(
 			'aria-label',
 			( strings.remove || 'Remove %s' ).replace( '%s', name )
+		);
+	}
+
+	if ( pencil ) {
+		pencil.setAttribute(
+			'aria-label',
+			( strings.rename || 'Rename %s' ).replace( '%s', name )
 		);
 	}
 
@@ -296,31 +241,43 @@ function label( wrap, row ) {
 				.replace( '{total}', String( rows.length ) )
 		);
 	}
-
-	if ( body ) {
-		// Said after the tile's own text rather than instead of it: the
-		// name and the size are what the button is, this is what pressing
-		// it does.
-		body.setAttribute(
-			'aria-description',
-			( strings.change || 'Change %s' ).replace( '%s', name )
-		);
-	}
 }
 
 /**
- * Draw a row's tile for a path, and put the path in its input.
+ * Say what a row's file is called: the name it was given with its own under
+ * it, or its own.
+ *
+ * @param {Element} tile The row's file.
+ */
+function title( tile ) {
+	const box = tile.querySelector( '.field-kit__attachment-label' );
+	const given = box ? box.value.trim() : '';
+	const parts = given ? [ given, '' ] : splitName( tile.dataset.name || '' );
+	const file = tile.querySelector( '.field-kit__attachment-file' );
+
+	tile.querySelector( '.field-kit__attachment-name-start' ).textContent =
+		parts[ 0 ];
+	tile.querySelector( '.field-kit__attachment-name-end' ).textContent =
+		parts[ 1 ];
+
+	file.textContent = tile.dataset.name || '';
+	file.hidden = ! given;
+}
+
+/**
+ * Draw a row for a path, and put the path in its input.
  *
  * @param {Element} wrap The list.
  * @param {Element} row  The row.
  * @param {string}  path The path.
+ * @param {string}  size How large the file is, where whoever chose it knew.
  */
-function fill( wrap, row, path ) {
+function fill( wrap, row, path, size ) {
 	const rules = settings( wrap );
 	const tile = tileOf( row );
 	const input = tile.querySelector( '.field-kit__attachment-path' );
+	const box = tile.querySelector( '.field-kit__attachment-label' );
 	const name = nameOf( path, rules.strings );
-	const parts = splitName( name );
 	const kind = kindOf( name, rules.kinds );
 	const source = locationOf( path, rules.locations );
 	const location = rules.locations[ source ] || {};
@@ -329,17 +286,21 @@ function fill( wrap, row, path ) {
 	tile.dataset.name = name;
 	tile.dataset.kind = kind;
 	tile.dataset.source = source;
+	tile.querySelector( '.field-kit__attachment-name' ).title = name;
 
-	tile.querySelector( '.field-kit__attachment-body' ).title = name;
-	tile.querySelector( '.field-kit__attachment-name-start' ).textContent =
-		parts[ 0 ];
-	tile.querySelector( '.field-kit__attachment-name-end' ).textContent =
-		parts[ 1 ];
+	if ( box ) {
+		box.value = '';
+		box.placeholder = name;
+	}
 
-	// The size is the server's to find out, when the form is saved. Until
-	// then the tile says where the file is kept.
-	tile.querySelector( '.field-kit__attachment-meta' ).textContent =
-		location.label || '';
+	title( tile );
+
+	tile.querySelector( '.field-kit__attachment-details' ).textContent = [
+		size,
+		location.label,
+	]
+		.filter( Boolean )
+		.join( ' · ' );
 
 	icon.textContent = '';
 
@@ -392,9 +353,10 @@ function rowFor( wrap, path ) {
  *
  * @param {Element} wrap The list.
  * @param {string}  path Where the file is.
+ * @param {string}  size How large it is, where that is known.
  * @return {Element|null} Its row, or the row that already had it.
  */
-function add( wrap, path ) {
+function add( wrap, path, size ) {
 	const list = Repeater.own( wrap, '.field-kit__repeater-rows' );
 
 	if ( ! list ) {
@@ -402,7 +364,7 @@ function add( wrap, path ) {
 	}
 
 	// The same file twice in one list is one file, and the save would make
-	// it one anyway. Better to point at the tile that is there.
+	// it one anyway.
 	const existing = rowFor( wrap, path );
 
 	if ( existing ) {
@@ -412,8 +374,9 @@ function add( wrap, path ) {
 	const before = list.children.length;
 
 	// The repeater's own way of adding a row, so the new one is numbered,
-	// bound and announced like any other.
-	Repeater.add( wrap );
+	// bound and announced like any other. Quietly: focus stays where files
+	// are added, for the next one.
+	Repeater.add( wrap, '', null, null, true );
 
 	if ( list.children.length === before ) {
 		return null;
@@ -421,428 +384,178 @@ function add( wrap, path ) {
 
 	const row = list.lastElementChild;
 
-	fill( wrap, row, path );
+	fill( wrap, row, path, size );
+	announce( Repeater.status( wrap ), tileOf( row ).dataset.name );
 
 	return row;
 }
 
-/**
- * Put focus on a row's tile.
- *
- * @param {Element|null} row The row.
- */
-function focusTile( row ) {
-	const body = row && row.querySelector( '.field-kit__attachment-body' );
-
-	if ( body ) {
-		body.focus();
-	}
-}
-
 /* ----------------------------------------------------------------------
- * The inline input: one for a new link, and the same one for changing
- * where a tile points.
+ * Names of their own.
  * ------------------------------------------------------------------- */
 
 /**
- * Build the input and its two buttons.
+ * Open the box a row's name is written in.
  *
- * @param {Element}                wrap             The list.
- * @param {Object}                 options          What it is for.
- * @param {string}                 options.value    What it starts with.
- * @param {string}                 options.submit   What the button that accepts it says.
- * @param {(path: string) => void} options.onSubmit Called with the path.
- * @param {() => void}             options.onCancel Called when it is abandoned.
- * @return {Element} The editor.
+ * @param {Element} row The row.
  */
-function editor( wrap, options ) {
-	const rules = settings( wrap );
-	const strings = rules.strings;
-	const form = make( 'div', 'field-kit__attachments-editor' );
-	const line = make( 'div', 'field-kit__attachments-editor-line' );
-	const input = make( 'input', 'field-kit__attachments-editor-input' );
-	const submit = make(
-		'button',
-		'button field-kit__attachments-editor-submit',
-		options.submit
-	);
-	const cancel = make(
-		'button',
-		'button-link field-kit__attachments-editor-cancel',
-		strings.cancel || 'Cancel'
-	);
-	const error = make( 'p', 'field-kit__attachments-editor-error' );
+function rename( row ) {
+	const tile = tileOf( row );
+	const box = tile.querySelector( '.field-kit__attachment-label' );
 
-	// Text, not url: an address in another scheme and a plain path are both
-	// things a url input calls invalid.
-	input.type = 'text';
-	input.value = options.value || '';
-	input.placeholder = strings.placeholder || '';
-	input.spellcheck = false;
-	input.autocomplete = 'off';
-	input.setAttribute( 'aria-label', strings.inputLabel || '' );
-
-	error.setAttribute( 'role', 'alert' );
-	error.hidden = true;
-
-	const accept = function () {
-		const path = input.value.trim();
-
-		if ( ! isPath( path, rules ) ) {
-			error.textContent = strings.invalid || '';
-			error.hidden = false;
-			input.setAttribute( 'aria-invalid', 'true' );
-			input.focus();
-
-			return;
-		}
-
-		options.onSubmit( path );
-	};
-
-	input.addEventListener( 'keydown', function ( event ) {
-		if ( event.key === 'Enter' ) {
-			// Or the form is submitted with the link still in the box.
-			event.preventDefault();
-			event.stopPropagation();
-			accept();
-		}
-
-		if ( event.key === 'Escape' ) {
-			// Stopped here: Escape further up closes a whole panel.
-			event.preventDefault();
-			event.stopPropagation();
-			options.onCancel();
-		}
-	} );
-
-	// Typing into this box is not a change to the form. Nothing has been
-	// added until it is accepted, and the row says so itself then.
-	[ 'input', 'change' ].forEach( function ( type ) {
-		input.addEventListener( type, function ( event ) {
-			event.stopPropagation();
-		} );
-	} );
-
-	submit.addEventListener( 'click', accept );
-	cancel.addEventListener( 'click', options.onCancel );
-
-	line.appendChild( input );
-	line.appendChild( submit );
-	line.appendChild( cancel );
-	form.appendChild( line );
-	form.appendChild( error );
-
-	return form;
-}
-
-/**
- * Show the input under the list, for a new link.
- *
- * @param {Element} wrap The list.
- */
-function openInsert( wrap ) {
-	const bar = Repeater.own( wrap, '.field-kit__attachments-bar' );
-
-	if ( ! bar || bar.querySelector( '.field-kit__attachments-editor' ) ) {
+	if ( ! box || renaming.has( box ) ) {
 		return;
 	}
 
-	const strings = settings( wrap ).strings;
-	const buttons = bar.querySelector( '.field-kit__attachments-buttons' );
-	const opener = bar.querySelector( '.field-kit__attachments-insert' );
-
-	const close = function () {
-		form.remove();
-		buttons.hidden = false;
-		opener.setAttribute( 'aria-expanded', 'false' );
-	};
-
-	const form = editor( wrap, {
-		value: '',
-		submit: strings.addPath || 'Add',
-		onSubmit( path ) {
-			close();
-			focusTile( add( wrap, path ) );
-		},
-		onCancel() {
-			close();
-			opener.focus();
-		},
-	} );
-
-	buttons.hidden = true;
-	opener.setAttribute( 'aria-expanded', 'true' );
-	bar.appendChild( form );
-	form.querySelector( 'input' ).focus();
-}
-
-/**
- * Turn a tile into the input, to change where it points.
- *
- * @param {Element} row The tile's row.
- */
-function openEdit( row ) {
-	if ( row.classList.contains( 'is-editing' ) ) {
-		return;
-	}
-
-	const wrap = listOf( row );
-	const input = row.querySelector( '.field-kit__attachment-path' );
-
-	const close = function () {
-		form.remove();
-		row.classList.remove( 'is-editing' );
-		focusTile( row );
-	};
-
-	const form = editor( wrap, {
-		value: input.value,
-		submit: settings( wrap ).strings.savePath || 'Save',
-		onSubmit( path ) {
-			if ( path !== input.value ) {
-				fill( wrap, row, path );
-			}
-
-			close();
-		},
-		onCancel: close,
-	} );
-
-	row.classList.add( 'is-editing' );
-	row.appendChild( form );
-
-	const box = form.querySelector( 'input' );
-
+	renaming.set( box, box.value );
+	tile.classList.add( 'is-renaming' );
+	box.hidden = false;
 	box.focus();
 	box.select();
 }
 
+/**
+ * Put the box away, with the name as written or as it was.
+ *
+ * @param {Element} box     The box.
+ * @param {boolean} keep    Whether what was written is kept.
+ * @param {boolean} refocus Whether focus goes back to the button that opened it.
+ */
+function renamed( box, keep, refocus ) {
+	if ( ! renaming.has( box ) ) {
+		return;
+	}
+
+	const tile = box.closest( '.field-kit__attachment' );
+	const was = renaming.get( box );
+
+	// First: hiding a box with focus in it sends it a blur.
+	renaming.delete( box );
+
+	if ( ! keep && box.value !== was ) {
+		box.value = was;
+		box.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+	}
+
+	box.hidden = true;
+	tile.classList.remove( 'is-renaming' );
+	title( tile );
+
+	if ( refocus ) {
+		tile.querySelector( '.field-kit__attachment-rename' ).focus();
+	}
+}
+
 /* ----------------------------------------------------------------------
- * The menu on a tile that came from a picker.
+ * Files dropped on the list.
  * ------------------------------------------------------------------- */
 
 /**
- * Close the open menu.
+ * Whether what is being dragged is files from the computer.
  *
- * @param {boolean} refocus Whether focus goes back to the tile.
+ * @param {DragEvent} event The drag.
+ * @return {boolean} Whether it is.
  */
-function closeMenu( refocus ) {
-	if ( ! openMenu ) {
-		return;
-	}
-
-	const row = openMenu.row;
-
-	openMenu.menu.remove();
-	openMenu.body.setAttribute( 'aria-expanded', 'false' );
-	row.classList.remove( 'has-menu' );
-	openMenu = null;
-
-	if ( refocus ) {
-		focusTile( row );
-	}
+function hasFiles( event ) {
+	return Array.from( event.dataTransfer?.types || [] ).includes( 'Files' );
 }
 
 /**
- * The button that could have picked a tile's file, if one could: the media
- * library's for a file kept where its files are, and a source's for an
- * address in one of the source's schemes. A path typed by hand has none.
+ * Upload files one after another, each a row once it is there.
  *
- * @param {Element} row The tile's row.
- * @return {Element|null} The button.
+ * @param {Element} wrap  The list.
+ * @param {File[]}  files The files.
  */
-function pickerFor( row ) {
-	const wrap = listOf( row );
-	const rules = settings( wrap );
-	const tile = tileOf( row );
+async function take( wrap, files ) {
+	const strings = settings( wrap ).strings;
+	const picker = Repeater.own( wrap, '.field-kit__attachments-picker' );
+	const progress = Repeater.own( wrap, '.field-kit__attachments-progress' );
+	const error = Repeater.own( wrap, '.field-kit__attachments-error' );
+	const failed = [];
+	let params = {};
 
-	if ( rules.media && tile.dataset.source === rules.media ) {
-		return Repeater.own(
-			wrap,
-			'.field-kit__attachments-picker .field-kit__media-choose'
-		);
+	try {
+		params = JSON.parse( picker.dataset.uploadParams || '{}' );
+	} catch {
+		params = {};
 	}
 
-	const scheme = schemeOf(
-		tile.querySelector( '.field-kit__attachment-path' ).value
-	);
+	error.hidden = true;
+	progress.hidden = false;
 
-	const registry = window.sugarcommerceFileSources || {};
-	const id = Object.keys( rules.sources ).filter( function ( key ) {
-		return (
-			scheme &&
-			rules.sources[ key ].indexOf( scheme ) !== -1 &&
-			registry[ key ] &&
-			typeof registry[ key ].pick === 'function'
-		);
-	} )[ 0 ];
-
-	return id
-		? Repeater.own(
-				wrap,
-				'.field-kit__attachments-picker .field-kit__media-source[data-source="' +
-					window.CSS.escape( id ) +
-					'"]'
+	for ( const file of files ) {
+		const says = ( percent ) => {
+			progress.textContent = (
+				strings.uploading || 'Uploading {name}… {percent}%'
 			)
-		: null;
-}
+				.replace( '{name}', file.name )
+				.replace( '{percent}', String( percent ) );
+		};
 
-/**
- * Open the picker to replace a tile's file, where it stands.
- *
- * @param {Element} row The tile's row.
- */
-function replace( row ) {
-	const picker = pickerFor( row );
+		says( 0 );
 
-	if ( picker ) {
-		pendingReplace = row;
-		picker.click();
-	}
-}
-
-/**
- * Open the menu on a tile.
- *
- * @param {Element} row The tile's row.
- */
-function showMenu( row ) {
-	closeMenu( false );
-
-	const strings = settings( listOf( row ) ).strings;
-	const body = row.querySelector( '.field-kit__attachment-body' );
-	const menu = make( 'div', 'field-kit__attachments-menu' );
-	const items = [
-		[ strings.replace || 'Replace…', replace ],
-		[ strings.editPath || 'Edit link', openEdit ],
-	].map( function ( entry ) {
-		const item = make(
-			'button',
-			'field-kit__attachments-menu-item',
-			entry[ 0 ]
-		);
-
-		item.setAttribute( 'role', 'menuitem' );
-		item.addEventListener( 'click', function () {
-			closeMenu( false );
-			entry[ 1 ]( row );
-		} );
-		menu.appendChild( item );
-
-		return item;
-	} );
-
-	menu.setAttribute( 'role', 'menu' );
-	menu.setAttribute( 'aria-label', body.title );
-
-	menu.addEventListener( 'keydown', function ( event ) {
-		const at = items.indexOf( menu.ownerDocument.activeElement );
-
-		if ( event.key === 'ArrowDown' || event.key === 'ArrowUp' ) {
-			event.preventDefault();
-
-			const step = event.key === 'ArrowDown' ? 1 : -1;
-
-			items[ ( at + step + items.length ) % items.length ].focus();
+		if ( tooLarge( file ) ) {
+			failed.push(
+				( strings.tooLarge || '%s' ).replace( '%s', file.name )
+			);
+			continue;
 		}
 
-		if ( event.key === 'Escape' ) {
-			// Stopped here: Escape further up closes a whole panel.
-			event.preventDefault();
-			event.stopPropagation();
-			closeMenu( true );
-		}
+		try {
+			const there = await upload( file, params, says );
 
-		if ( event.key === 'Tab' ) {
-			closeMenu( false );
+			add( wrap, there.url, there.filesizeHumanReadable || '' );
+		} catch ( reason ) {
+			failed.push(
+				[
+					( strings.failed || '%s' ).replace( '%s', file.name ),
+					reason.message,
+				]
+					.filter( Boolean )
+					.join( ' ' )
+			);
 		}
-	} );
+	}
 
-	row.classList.add( 'has-menu' );
-	row.appendChild( menu );
-	body.setAttribute( 'aria-expanded', 'true' );
-	openMenu = { menu, row, body };
-	items[ 0 ].focus();
+	progress.hidden = true;
+	progress.textContent = '';
+	error.textContent = failed.join( ' ' );
+	error.hidden = ! failed.length;
 }
 
 /**
- * What pressing a tile does.
+ * The list files are being dragged over, which takes them if it can.
  *
- * A file that was typed in is changed by typing. One that was picked can be
- * picked again, so it is asked which -- but only where there is a picker
- * that could have chosen it.
- *
- * @param {Element} row The tile's row.
+ * @param {DragEvent} event The drag.
+ * @return {Element|null} The list.
  */
-function activate( row ) {
-	if ( openMenu && openMenu.row === row ) {
-		closeMenu( true );
+function over( event ) {
+	const wrap =
+		event.target.closest && hasFiles( event ) && canUpload()
+			? listOf( event.target )
+			: null;
 
-		return;
+	if ( wrap ) {
+		event.preventDefault();
+		event.stopPropagation();
 	}
 
-	if ( pickerFor( row ) ) {
-		showMenu( row );
-	} else {
-		closeMenu( false );
-		openEdit( row );
-	}
-}
-
-/**
- * The row a pressed part of a tile belongs to.
- *
- * @param {Element} element Something that was pressed.
- * @param {string}  part    The part being asked about.
- * @return {Element|null} The row.
- */
-function rowOf( element, part ) {
-	const hit = element.closest && element.closest( part );
-
-	return hit && listOf( hit )
-		? hit.closest( '.field-kit__repeater-row' )
-		: null;
+	return wrap;
 }
 
 /**
  * Listen on the document, once.
  */
 function listen() {
-	document.addEventListener(
-		'click',
-		function ( event ) {
-			if (
-				event.target.closest &&
-				event.target.closest(
-					'.field-kit__attachments-picker .field-kit__media-choose, .field-kit__attachments-picker .field-kit__media-source'
-				)
-			) {
-				replacing = pendingReplace;
-				pendingReplace = null;
-			}
-		},
-		// Capture, so this runs before the picker opens its window.
-		true
-	);
-
 	document.addEventListener( 'click', function ( event ) {
 		if ( ! event.target.closest ) {
 			return;
 		}
 
-		const insert = event.target.closest( '.field-kit__attachments-insert' );
+		const pencil = event.target.closest( '.field-kit__attachment-rename' );
 
-		if ( insert && listOf( insert ) ) {
-			openInsert( listOf( insert ) );
-
-			return;
-		}
-
-		const pressed = rowOf( event.target, '.field-kit__attachment-body' );
-
-		if ( pressed ) {
-			activate( pressed );
+		if ( pencil && listOf( pencil ) ) {
+			rename( pencil.closest( '.field-kit__repeater-row' ) );
 
 			return;
 		}
@@ -871,25 +584,44 @@ function listen() {
 		}
 	} );
 
-	// A press anywhere else puts the menu away.
-	document.addEventListener( 'pointerdown', function ( event ) {
-		if ( openMenu && ! openMenu.row.contains( event.target ) ) {
-			closeMenu( false );
-		}
+	document.addEventListener(
+		'keydown',
+		function ( event ) {
+			if (
+				! renaming.has( event.target ) ||
+				! [ 'Enter', 'Escape' ].includes( event.key )
+			) {
+				return;
+			}
 
-		// The repeater will not start a drag from a button, so that pressing
-		// one still presses it -- and a tile is a button from edge to edge. A
-		// press that turns into a drag never becomes a click, so the tile can
-		// be both.
-		const row = rowOf( event.target, '.field-kit__attachment-body' );
+			// Enter would submit the form with the box still open, and Escape
+			// further up closes a whole panel. Heard on its way down, so
+			// before either.
+			event.preventDefault();
+			event.stopPropagation();
+			renamed( event.target, 'Enter' === event.key, true );
+		},
+		true
+	);
 
-		if ( row && ! row.classList.contains( 'is-editing' ) ) {
-			row.draggable = true;
+	document.addEventListener( 'focusout', function ( event ) {
+		renamed( event.target, true, false );
+	} );
+
+	// A name written anywhere else -- the same file in another list, kept in
+	// step by whoever owns them -- is said at once.
+	document.addEventListener( 'input', function ( event ) {
+		if (
+			event.target.matches?.( '.field-kit__attachment-label' ) &&
+			! renaming.has( event.target ) &&
+			listOf( event.target )
+		) {
+			title( event.target.closest( '.field-kit__attachment' ) );
 		}
 	} );
 
 	// What a picker chose. It arrives as the value of the bar's own input,
-	// from the media library and from a source alike.
+	// from the media library and from a source alike, one at a time.
 	document.addEventListener( 'change', function ( event ) {
 		const input = event.target;
 
@@ -903,39 +635,49 @@ function listen() {
 		}
 
 		const path = input.value;
+		const size = input.dataset.size || '';
 		const wrap = listOf( input );
 
 		input.value = '';
+		delete input.dataset.size;
 
-		if ( ! path || ! wrap ) {
-			return;
+		if ( path && wrap ) {
+			add( wrap, path, size );
 		}
+	} );
 
-		if ( replacing && wrap.contains( replacing ) ) {
-			const row = replacing;
+	[ 'dragenter', 'dragover' ].forEach( function ( type ) {
+		document.addEventListener( type, function ( event ) {
+			const wrap = over( event );
 
-			// Only the first of several replaces the tile; the rest are
-			// simply more files.
-			replacing = null;
-
-			const same = rowFor( wrap, path );
-
-			if ( ! same || same === row ) {
-				fill( wrap, row, path );
+			if ( wrap ) {
+				wrap.classList.add( 'is-dropping' );
 			}
+		} );
+	} );
 
-			focusTile( same || row );
+	document.addEventListener( 'dragleave', function ( event ) {
+		const wrap = event.target.closest ? listOf( event.target ) : null;
 
-			return;
+		if ( wrap && ! wrap.contains( event.relatedTarget ) ) {
+			wrap.classList.remove( 'is-dropping' );
 		}
+	} );
 
-		focusTile( add( wrap, path ) );
+	document.addEventListener( 'drop', function ( event ) {
+		const wrap = over( event );
+
+		if ( wrap ) {
+			wrap.classList.remove( 'is-dropping' );
+			take( wrap, Array.from( event.dataTransfer.files ) );
+		}
 	} );
 }
 
 const Attachments = {
 	/**
-	 * Name every list's rows after their files.
+	 * Name every list's rows after their files, and offer to take files
+	 * dropped on it where somebody may upload.
 	 *
 	 * @param {Element|Document} root Where to look.
 	 */
@@ -952,10 +694,15 @@ const Attachments = {
 			wrap.dataset.fkAttachments = '1';
 
 			const list = Repeater.own( wrap, '.field-kit__repeater-rows' );
+			const note = Repeater.own( wrap, '.field-kit__attachments-drop' );
 
 			Array.from( list ? list.children : [] ).forEach( function ( row ) {
 				label( wrap, row );
 			} );
+
+			if ( note ) {
+				note.hidden = ! canUpload();
+			}
 		} );
 	},
 

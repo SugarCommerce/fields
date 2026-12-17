@@ -1,6 +1,6 @@
 /**
- * Attachments: a list of files drawn as tiles -- the rules a new tile is
- * drawn by, and what the buttons, the inline input and the menu do.
+ * Attachments: a list of files -- the rules a new one is drawn by, the name
+ * one is given, and files dropped on the list.
  */
 
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -33,24 +33,18 @@ const RULES = {
 		},
 		link: { label: 'Link' },
 	},
-	media: 'media',
-	paths: true,
-	protocols: [ 's3' ],
-	sources: { bucket: [ 's3' ] },
 	strings: {
 		remove: 'Remove %s',
-		change: 'Change %s',
+		rename: 'Rename %s',
 		reorder: 'Reorder %s, {position} of {total}',
-		invalid: 'Not a file.',
-		replace: 'Replace…',
-		editPath: 'Edit path',
-		addPath: 'Add',
-		savePath: 'Save',
+		uploading: 'Uploading {name} {percent}%',
+		failed: '%s could not be uploaded.',
+		tooLarge: '%s is too large.',
 	},
 };
 
 /**
- * A tile, as AttachmentsType draws one.
+ * A file's row, as AttachmentsType draws one.
  *
  * @param {number} index Its row.
  * @param {string} path  Its path.
@@ -65,11 +59,14 @@ function row( index, path, name, kind, where ) {
 		'<div class="field-kit__repeater-fields"><div class="field-kit__field">' +
 		`<div class="field-kit__attachment" data-kind="${ kind }" data-source="${ where }" data-name="${ name }">` +
 		`<input type="hidden" class="field-kit__attachment-path" name="files[${ index }][path]" value="${ path }" />` +
-		`<button type="button" class="field-kit__attachment-body" title="${ name }">` +
-		'<span class="field-kit__attachment-icon"></span>' +
-		'<span class="field-kit__attachment-text"><span class="field-kit__attachment-name">' +
+		'<div class="field-kit__attachment-body"><span class="field-kit__attachment-icon"></span>' +
+		'<div class="field-kit__attachment-text">' +
+		`<span class="field-kit__attachment-name" title="${ name }">` +
 		'<span class="field-kit__attachment-name-start"></span><span class="field-kit__attachment-name-end"></span></span>' +
-		'<span class="field-kit__attachment-meta"></span></span></button>' +
+		`<input type="text" class="field-kit__attachment-label" name="files[${ index }][label]" value="" placeholder="${ name }" hidden />` +
+		`<span class="field-kit__attachment-meta"><span class="field-kit__attachment-file" hidden>${ name }</span>` +
+		'<span class="field-kit__attachment-details"></span></span></div>' +
+		'<button type="button" class="button-link field-kit__attachment-rename"></button></div>' +
 		'</div></div></div>' +
 		'<div class="field-kit__repeater-actions">' +
 		'<button type="button" class="field-kit__drag-handle field-kit__repeater-handle" data-label-template="Reorder row, {position} of {total}"></button>' +
@@ -94,14 +91,14 @@ function draw( rows ) {
 		'<span class="field-kit__repeater-status screen-reader-text"></span>' +
 		`<template class="field-kit__repeater-template">${ row( -1, '', '', 'file', '' ) }</template>` +
 		`<div class="field-kit__attachments-bar" data-attachments='${ JSON.stringify( RULES ) }'>` +
-		'<div class="field-kit__attachments-buttons">' +
-		'<span class="field-kit__media field-kit__media--file_url field-kit__attachments-picker" data-returns="url">' +
+		'<span class="field-kit__media field-kit__media--file_url field-kit__attachments-picker" data-returns="url" data-multiple="1" data-upload-params=\'{"private":"1"}\'>' +
 		'<input type="hidden" class="field-kit__media-value" />' +
-		'<button type="button" class="button field-kit__media-choose">Add file</button>' +
-		'<button type="button" class="button field-kit__media-source" data-source="bucket"><span>Choose from the bucket</span></button>' +
+		'<button type="button" class="button-link field-kit__media-choose">Add files</button>' +
+		'<span class="field-kit__attachments-drop" hidden>or drop them here</span>' +
 		'</span>' +
-		'<button type="button" class="button field-kit__attachments-insert" aria-expanded="false">Insert from URL</button>' +
-		'</div></div></div>';
+		'<p class="field-kit__attachments-progress" hidden></p>' +
+		'<p class="field-kit__attachments-error" hidden></p>' +
+		'</div></div>';
 
 	const wrap = document.querySelector( '.field-kit__attachments' );
 
@@ -111,9 +108,9 @@ function draw( rows ) {
 }
 
 /**
- * The attachment tiles on the page, in order.
+ * The files on the page, in order.
  *
- * @return {Element[]} The tiles.
+ * @return {Element[]} The files.
  */
 const tiles = () =>
 	Array.from(
@@ -167,10 +164,11 @@ beforeAll( async () => {
 afterEach( () => {
 	modules.Snackbar.dismiss();
 	document.body.innerHTML = '';
-	delete window.sugarcommerceFileSources;
+	delete window._wpPluploadSettings;
+	vi.unstubAllGlobals();
 } );
 
-describe( 'the rules a new tile is drawn by', () => {
+describe( 'the rules a new file is drawn by', () => {
 	test( 'a name, its kind and where it is kept', () => {
 		expect(
 			helpers.nameOf( 'https://cdn.test/a/kit%20pack.zip?x=1', {} )
@@ -197,20 +195,6 @@ describe( 'the rules a new tile is drawn by', () => {
 		);
 		expect( where( 'https://cdn.test/kit.zip' ) ).toBe( 'link' );
 	} );
-
-	test( 'what may be typed', () => {
-		expect( helpers.isPath( 'https://cdn.test/kit.zip', RULES ) ).toBe(
-			true
-		);
-		expect( helpers.isPath( 'https://', RULES ) ).toBe( false );
-		expect( helpers.isPath( 's3://bucket/kit.zip', RULES ) ).toBe( true );
-		expect( helpers.isPath( 's3://bucket', RULES ) ).toBe( false );
-		expect( helpers.isPath( 'ftp://host/kit.zip', RULES ) ).toBe( false );
-		expect( helpers.isPath( 'packs/kit.zip', RULES ) ).toBe( true );
-		expect(
-			helpers.isPath( 'packs/kit.zip', { ...RULES, paths: false } )
-		).toBe( false );
-	} );
 } );
 
 describe( 'a list of attachments', () => {
@@ -229,12 +213,12 @@ describe( 'a list of attachments', () => {
 		).toBe( 'Reorder kit.zip, 1 of 1' );
 		expect(
 			document
-				.querySelector( '.field-kit__attachment-body' )
-				.getAttribute( 'aria-description' )
-		).toBe( 'Change kit.zip' );
+				.querySelector( '.field-kit__attachment-rename' )
+				.getAttribute( 'aria-label' )
+		).toBe( 'Rename kit.zip' );
 	} );
 
-	test( 'a file chosen becomes a tile, and the same file twice is one', () => {
+	test( 'a file chosen becomes a row, and the same file twice is one', () => {
 		const wrap = draw( [] );
 		const heard = [];
 
@@ -265,7 +249,7 @@ describe( 'a list of attachments', () => {
 			pdf.querySelector( '.field-kit__attachment-icon' ).innerHTML
 		).toBe( RULES.icons.pdf );
 		expect(
-			pdf.querySelector( '.field-kit__attachment-meta' ).textContent
+			pdf.querySelector( '.field-kit__attachment-details' ).textContent
 		).toBe( 'This server' );
 		expect(
 			pdf.querySelector( '.field-kit__attachment-name-end' ).textContent
@@ -288,163 +272,117 @@ describe( 'a list of attachments', () => {
 		).toBe( '' );
 	} );
 
-	test( '"Insert from URL" checks what is typed before adding it', () => {
+	test( 'several chosen at once are each added, with their size', () => {
 		draw( [] );
 
-		document.querySelector( '.field-kit__attachments-insert' ).click();
+		const chosen = [
+			{
+				id: 1,
+				url: 'https://shop.test/uploads/2026/a.zip',
+				filesizeHumanReadable: '12 MB',
+			},
+			{ id: 2, url: 'https://shop.test/uploads/2026/b.zip' },
+		];
+		let picked;
+		const frame = {
+			on: ( type, heard ) => {
+				picked = 'select' === type ? heard : picked;
+			},
+			open: () => {},
+			state: () => ( { get: () => ( { toJSON: () => chosen } ) } ),
+		};
+		const media = vi.fn( () => frame );
 
-		const input = document.querySelector(
-			'.field-kit__attachments-editor-input'
-		);
+		vi.stubGlobal( 'wp', { media } );
 
-		expect( document.activeElement ).toBe( input );
+		document.querySelector( '.field-kit__media-choose' ).click();
+		picked();
+
+		expect( media.mock.calls[ 0 ][ 0 ].multiple ).toBe( 'add' );
 		expect(
-			document.querySelector( '.field-kit__attachments-buttons' ).hidden
-		).toBe( true );
-
-		input.value = 'ftp://host/kit.zip';
-		input.dispatchEvent(
-			new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } )
-		);
-
-		expect( tiles() ).toHaveLength( 0 );
-		expect(
-			document.querySelector( '.field-kit__attachments-editor-error' )
-				.textContent
-		).toBe( 'Not a file.' );
-		expect( input.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
-
-		input.value = 's3://bucket/packs/kit.zip';
-		document
-			.querySelector( '.field-kit__attachments-editor-submit' )
-			.click();
-
-		expect( tiles().map( ( tile ) => tile.dataset.source ) ).toEqual( [
-			'storage',
-		] );
-		expect(
-			document.querySelector( '.field-kit__attachments-editor' )
-		).toBe( null );
-		expect( document.activeElement ).toBe(
-			document.querySelector( '.field-kit__attachment-body' )
-		);
+			tiles().map(
+				( tile ) =>
+					tile.querySelector( '.field-kit__attachment-details' )
+						.textContent
+			)
+		).toEqual( [ '12 MB · Media library', 'Media library' ] );
 	} );
 
-	test( 'a typed file is changed by typing; Escape puts the input away and stops there', () => {
-		draw( [
-			[ 'https://cdn.test/kit.zip', 'kit.zip', 'archive', 'link' ],
-		] );
+	test( 'a name is written in place: kept by Enter, put back by Escape', () => {
+		draw( [ [ 's3://b/kit.zip', 'kit.zip', 'archive', 'storage' ] ] );
 
 		const outside = vi.fn();
+		const [ file ] = tiles();
+		const box = file.querySelector( '.field-kit__attachment-label' );
+		const pencil = file.querySelector( '.field-kit__attachment-rename' );
+		const name = () =>
+			file.querySelector( '.field-kit__attachment-name' ).textContent;
+		const own = file.querySelector( '.field-kit__attachment-file' );
+		const press = ( key ) => {
+			const event = new KeyboardEvent( 'keydown', {
+				key,
+				bubbles: true,
+				cancelable: true,
+			} );
+
+			box.dispatchEvent( event );
+
+			return event;
+		};
 
 		document.addEventListener( 'keydown', outside );
-		document.querySelector( '.field-kit__attachment-body' ).click();
 
-		const rowEl = document.querySelector( '.field-kit__repeater-row' );
-		const input = rowEl.querySelector(
-			'.field-kit__attachments-editor-input'
-		);
+		pencil.click();
 
-		expect( rowEl.classList.contains( 'is-editing' ) ).toBe( true );
-		expect( input.value ).toBe( 'https://cdn.test/kit.zip' );
+		expect( box.hidden ).toBe( false );
+		expect( document.activeElement ).toBe( box );
 
-		input.value = 'https://cdn.test/other.pdf';
-		rowEl.querySelector( '.field-kit__attachments-editor-submit' ).click();
+		box.value = 'The whole kit';
 
-		expect( tiles()[ 0 ].dataset.name ).toBe( 'other.pdf' );
-		expect( rowEl.classList.contains( 'is-editing' ) ).toBe( false );
+		// Not the form's Enter, nor the panel's Escape.
+		expect( press( 'Enter' ).defaultPrevented ).toBe( true );
+		expect( box.hidden ).toBe( true );
+		expect( document.activeElement ).toBe( pencil );
+		expect( name() ).toBe( 'The whole kit' );
+		expect( own.hidden ).toBe( false );
 
-		document.querySelector( '.field-kit__attachment-body' ).click();
-		rowEl
-			.querySelector( '.field-kit__attachments-editor-input' )
-			.dispatchEvent(
-				new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true } )
-			);
+		pencil.click();
+		box.value = 'Something else';
+		press( 'Escape' );
 
-		expect( rowEl.classList.contains( 'is-editing' ) ).toBe( false );
+		expect( box.value ).toBe( 'The whole kit' );
+		expect( name() ).toBe( 'The whole kit' );
 		expect( outside ).not.toHaveBeenCalled();
+
+		// Emptied, it is called what it is again.
+		pencil.click();
+		box.value = '';
+		box.blur();
+
+		expect( box.hidden ).toBe( true );
+		expect( name() ).toBe( 'kit.zip' );
+		expect( own.hidden ).toBe( true );
 
 		document.removeEventListener( 'keydown', outside );
 	} );
 
-	test( 'a picked file asks: Replace… opens its picker for that tile', () => {
-		window.sugarcommerceFileSources = {
-			bucket: { label: 'Bucket', pick: () => Promise.resolve( null ) },
-		};
+	test( 'a name written from somewhere else is said at once', () => {
+		draw( [ [ 's3://b/kit.zip', 'kit.zip', 'archive', 'storage' ] ] );
 
-		draw( [
-			[
-				'https://shop.test/uploads/2026/a.zip',
-				'a.zip',
-				'archive',
-				'media',
-			],
-			[ 's3://b/b.zip', 'b.zip', 'archive', 'storage' ],
-		] );
-
-		const chose = vi.fn();
-		const sourced = vi.fn();
-
-		document
-			.querySelector( '.field-kit__media-choose' )
-			.addEventListener( 'click', chose );
-		document
-			.querySelector( '.field-kit__media-source' )
-			.addEventListener( 'click', sourced );
-
-		// From the library: a menu, its first item focused.
-		const [ first, second ] = document.querySelectorAll(
-			'.field-kit__attachment-body'
+		const box = document.querySelector(
+			'.field-kit__repeater-rows .field-kit__attachment-label'
 		);
 
-		first.click();
-
-		const items = document.querySelectorAll(
-			'.field-kit__attachments-menu-item'
-		);
+		box.value = 'The whole kit';
+		box.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 
 		expect(
-			Array.from( items ).map( ( item ) => item.textContent )
-		).toEqual( [ 'Replace…', 'Edit path' ] );
-		expect( document.activeElement ).toBe( items[ 0 ] );
-		expect( first.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
-
-		items[ 0 ].click();
-
-		expect( chose ).toHaveBeenCalledTimes( 1 );
-		expect( document.querySelector( '.field-kit__attachments-menu' ) ).toBe(
-			null
-		);
-
-		// What the window chose replaces that tile, in its place.
-		choose( 'https://shop.test/uploads/2026/new.zip' );
-
-		expect( tiles().map( ( tile ) => tile.dataset.name ) ).toEqual( [
-			'new.zip',
-			'b.zip',
-		] );
-
-		// From the bucket: through the bucket's button.
-		second.click();
-		document.querySelector( '.field-kit__attachments-menu-item' ).click();
-
-		expect( sourced ).toHaveBeenCalledTimes( 1 );
+			tiles()[ 0 ].querySelector( '.field-kit__attachment-name' )
+				.textContent
+		).toBe( 'The whole kit' );
 	} );
 
-	test( 'a storage address with no source to have picked it is typed', () => {
-		draw( [ [ 's3://b/b.zip', 'b.zip', 'archive', 'storage' ] ] );
-
-		document.querySelector( '.field-kit__attachment-body' ).click();
-
-		expect( document.querySelector( '.field-kit__attachments-menu' ) ).toBe(
-			null
-		);
-		expect(
-			document.querySelector( '.field-kit__attachments-editor-input' )
-		).not.toBe( null );
-	} );
-
-	test( 'the last tile removed sends focus to "Add file"', () => {
+	test( 'the last file removed sends focus to "Add files"', () => {
 		draw( [
 			[ 'https://cdn.test/kit.zip', 'kit.zip', 'archive', 'link' ],
 		] );
@@ -455,5 +393,131 @@ describe( 'a list of attachments', () => {
 		expect( document.activeElement ).toBe(
 			document.querySelector( '.field-kit__media-choose' )
 		);
+	} );
+} );
+
+describe( 'files dropped on the list', () => {
+	/**
+	 * Drop files on the list.
+	 *
+	 * @param {File[]} files The files.
+	 * @return {Event} The drop.
+	 */
+	function drop( files ) {
+		const event = new Event( 'drop', { bubbles: true, cancelable: true } );
+
+		event.dataTransfer = { types: [ 'Files' ], files };
+		document
+			.querySelector( '.field-kit__attachments-bar' )
+			.dispatchEvent( event );
+
+		return event;
+	}
+
+	/**
+	 * WordPress's uploader as the page is told of it, and a server that
+	 * answers each file in turn.
+	 *
+	 * @param {Object[]} answers What it says to each.
+	 * @return {FormData[]} What it was sent.
+	 */
+	function server( answers ) {
+		const sent = [];
+
+		window._wpPluploadSettings = {
+			defaults: {
+				url: 'https://shop.test/wp-admin/async-upload.php',
+				filters: { max_file_size: '10b' },
+				multipart_params: {
+					action: 'upload-attachment',
+					_wpnonce: 'n',
+				},
+			},
+		};
+
+		vi.stubGlobal(
+			'XMLHttpRequest',
+			class {
+				upload = { addEventListener: () => {} };
+				heard = {};
+
+				addEventListener( type, heard ) {
+					this.heard[ type ] = heard;
+				}
+
+				open( method, url ) {
+					this.url = url;
+				}
+
+				send( body ) {
+					sent.push( body );
+					this.responseText = JSON.stringify( answers.shift() );
+					this.heard.load();
+				}
+			}
+		);
+
+		return sent;
+	}
+
+	test( 'each is uploaded as the media window would, and added', async () => {
+		const sent = server( [
+			{
+				success: true,
+				data: {
+					url: 'https://shop.test/uploads/private/a.zip',
+					filesizeHumanReadable: '5 B',
+				},
+			},
+			{ success: false, data: { message: 'Not that kind.' } },
+		] );
+
+		draw( [] );
+
+		const error = document.querySelector( '.field-kit__attachments-error' );
+
+		expect(
+			document.querySelector( '.field-kit__attachments-drop' ).hidden
+		).toBe( false );
+		expect(
+			drop( [
+				new File( [ 'hello' ], 'a.zip' ),
+				new File( [ 'hello' ], 'b.exe' ),
+				new File( [ 'hello hello hello' ], 'c.zip' ),
+			] ).defaultPrevented
+		).toBe( true );
+
+		await vi.waitFor( () => expect( error.hidden ).toBe( false ) );
+
+		expect( tiles().map( ( tile ) => tile.dataset.name ) ).toEqual( [
+			'a.zip',
+		] );
+		expect(
+			tiles()[ 0 ].querySelector( '.field-kit__attachment-details' )
+				.textContent
+		).toBe( '5 B · This server' );
+
+		// The third never left the browser.
+		expect( sent ).toHaveLength( 2 );
+		expect( sent[ 0 ].get( 'action' ) ).toBe( 'upload-attachment' );
+		expect( sent[ 0 ].get( 'private' ) ).toBe( '1' );
+		expect( sent[ 0 ].get( 'async-upload' ).name ).toBe( 'a.zip' );
+		expect( error.textContent ).toBe(
+			'b.exe could not be uploaded. Not that kind. c.zip is too large.'
+		);
+		expect(
+			document.querySelector( '.field-kit__attachments-progress' ).hidden
+		).toBe( true );
+	} );
+
+	test( 'somebody who may not upload is not offered it', () => {
+		draw( [] );
+
+		expect(
+			document.querySelector( '.field-kit__attachments-drop' ).hidden
+		).toBe( true );
+		expect(
+			drop( [ new File( [ 'hello' ], 'a.zip' ) ] ).defaultPrevented
+		).toBe( false );
 	} );
 } );

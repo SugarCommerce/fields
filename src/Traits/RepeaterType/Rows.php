@@ -167,6 +167,15 @@ trait Rows {
 	 * Its marker's key is on it as a field's is (`data-field-key`), so
 	 * whatever shows and hides a row's fields can do the same to a fold.
 	 *
+	 * Two more things a marker may say:
+	 *
+	 * - `summary` -- what is in the fold, written after its heading as the
+	 *   fields in it change: templates, as a closed row's are (summary()),
+	 *   with `none` the words for nothing. A fold that says what it holds
+	 *   hides nothing by being closed, so it starts closed.
+	 * - `switch` -- the key of a toggle in the fold, drawn as its heading:
+	 *   the rest of the fold is there while the toggle is on.
+	 *
 	 * @param Field                               $field    The repeater.
 	 * @param int                                 $index    Row index.
 	 * @param array<string, mixed>                $row      Row values.
@@ -192,14 +201,29 @@ trait Rows {
 
 			[ $key, $marker ] = $group['marker'];
 
-			$open  = ! empty( $marker['open'] ) || $this->holds_any( $row, $group['fields'] );
-			$panel = sanitize_key( $field->input_id() . '_' . $scope . '_' . $key );
+			$panel  = sanitize_key( $field->input_id() . '_' . $scope . '_' . $key );
+			$switch = (string) ( $marker['switch'] ?? '' );
+
+			if ( isset( $group['fields'][ $switch ] ) ) {
+				$markup .= $this->render_switched_fold(
+					(string) $key,
+					$panel,
+					$this->render_children( $field, $row, $prefix, $scope, [ $switch => $group['fields'][ $switch ] ] ),
+					$this->render_children( $field, $row, $prefix, $scope, array_diff_key( $group['fields'], [ $switch => true ] ) ),
+					$this->holds_any( $row, [ $switch => $group['fields'][ $switch ] ] )
+				);
+
+				continue;
+			}
+
+			$says = $this->summary_parts( $marker['summary'] ?? [] );
+			$open = ! empty( $marker['open'] ) || ( [] === $says && $this->holds_any( $row, $group['fields'] ) );
 
 			$markup .= sprintf(
 				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold" data-field-key="%7$s"%1$s>' .
 				'<h4 class="privacy-settings-accordion-heading">' .
 				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button">' .
-				'<span class="title">%4$s</span><span class="icon"></span></button></h4>' .
+				'<span class="title">%4$s</span>%8$s<span class="icon"></span></button></h4>' .
 				'<div id="%3$s" class="field-kit__accordion-panel field-kit__repeater-fold-panel"%5$s>%6$s</div></div>',
 				Runtime::stamp(),
 				$open ? 'true' : 'false',
@@ -207,11 +231,42 @@ trait Rows {
 				esc_html( (string) ( $marker['label'] ?? '' ) ),
 				$open ? '' : ' hidden',
 				$inside,
-				esc_attr( (string) $key )
+				esc_attr( (string) $key ),
+				[] === $says ? '' : sprintf(
+					'<span class="field-kit__repeater-fold-summary" data-summary="%s" data-none="%s"></span>',
+					esc_attr( (string) wp_json_encode( $says ) ),
+					esc_attr( (string) ( $marker['none'] ?? '' ) )
+				)
 			);
 		}
 
 		return $markup;
+	}
+
+	/**
+	 * A fold opened and closed by a toggle in it, which is its heading.
+	 *
+	 * @param string $key    Its marker's key.
+	 * @param string $panel  The id of what is folded.
+	 * @param string $toggle The toggle, as a field.
+	 * @param string $inside The rest of the fold's fields.
+	 * @param bool   $on     Whether the toggle is on.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function render_switched_fold( string $key, string $panel, string $toggle, string $inside, bool $on ): string {
+		return sprintf(
+			'<div class="field-kit__accordion field-kit__repeater-fold field-kit__repeater-fold--switch" data-field-key="%1$s"%2$s>' .
+			'<div class="field-kit__repeater-fold-switch">%3$s</div>' .
+			'<div id="%4$s" class="field-kit__repeater-fold-panel"%5$s>%6$s</div></div>',
+			esc_attr( $key ),
+			Runtime::stamp(),
+			$toggle,
+			esc_attr( $panel ),
+			$on ? '' : ' hidden',
+			$inside
+		);
 	}
 
 	/**
@@ -449,7 +504,7 @@ trait Rows {
 	 * @since 1.0.0
 	 */
 	protected function is_collapsible( Field $field ): bool {
-		return (bool) $field->get( 'collapsible', false ) && ! $this->is_table( $field );
+		return (bool) $field->get( 'collapsible', false ) && ! $this->is_table( $field ) && ! $this->is_cards( $field );
 	}
 
 	/**
@@ -461,7 +516,7 @@ trait Rows {
 	 * has a value for, and `when` a condition in show_when's shape. A key is
 	 * a sub-field, read as it is shown: a choice by its label, an amount
 	 * with its symbol; `|lower` lower-cases it and `|count` says how many are
-	 * chosen in a list. Empty and zero are nothing,
+	 * chosen in a list, or how many rows a list of rows has. Empty and zero are nothing,
 	 * so a part about a trial of zero days is left out rather than said.
 	 *
 	 * Templates, not a callback: the header follows the row's controls as
@@ -478,8 +533,19 @@ trait Rows {
 	 * @since 1.0.0
 	 */
 	protected function summary( Field $field, string $key = 'summary' ): array {
-		$parts = 'preview' === $key ? $field->get( 'preview', [] ) : $field->get( 'summary', [] );
+		return $this->summary_parts( 'preview' === $key ? $field->get( 'preview', [] ) : $field->get( 'summary', [] ) );
+	}
 
+	/**
+	 * A summary's parts as the script reads them: a closed row's, or a
+	 * fold's.
+	 *
+	 * @param mixed $parts The parts, as configured: see summary().
+	 *
+	 * @return list<array{text: list<string>, when: array<int, array<string, mixed>>}>
+	 * @since 1.0.0
+	 */
+	private function summary_parts( $parts ): array {
 		if ( ! is_array( $parts ) ) {
 			return [];
 		}

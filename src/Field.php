@@ -63,6 +63,12 @@ final class Field {
 		'input_id',
 		'input_name',
 
+		// Two controls in one box: the field whose control is drawn at the
+		// end of this one's, and that control once a row has drawn it
+		// (Types\AbstractNestedType).
+		'joined',
+		'joined_control',
+
 		// Set by a field set on each of its own fields: the name a control
 		// that never shows its value uses to ask for that value's removal.
 		'clear_name',

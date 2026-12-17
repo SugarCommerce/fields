@@ -4157,6 +4157,247 @@ body.term-php .field-kit__accordion {
 	}
 }
 
+/* What a fold holds, at the end of its heading: how many files, the start
+   of a message, or that there is none. */
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:has(> .field-kit__repeater-fold-summary) {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.field-kit__repeater-fold .privacy-settings-accordion-trigger:has(> .field-kit__repeater-fold-summary) > .title {
+	flex: none;
+	width: auto;
+}
+
+.field-kit__repeater-fold-summary {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--fk-card-muted, #646970);
+	font-weight: 400;
+	text-align: end;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* One a toggle opens: the toggle is the heading, its words at one end of
+   the line and its switch at the other. */
+.field-kit__repeater-fold-switch .field-kit__field .field-kit__checkbox-label {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	color: var(--fk-card-text, #1d2327);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* A control with another's at the end of it (AbstractNestedType's `joined`):
+   one box, one edge and one ring, whichever of the two is being used. */
+.field-kit__joined {
+	display: flex;
+	align-items: stretch;
+	box-sizing: border-box;
+	width: 100%;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.field-kit__joined:focus-within {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1);
+}
+
+.field-kit__joined > .field-kit__joined-control {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.field-kit__joined > .field-kit__joined-control > * {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.field-kit__repeater-fields .field-kit__joined > .field-kit__field.field-kit__field {
+	flex: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+}
+
+.wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined :is(.field-kit__money, input, select),
+.wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined :is(.field-kit__money, input, select):is(:hover, :focus, :focus-within) {
+	border: 0;
+	background-color: transparent;
+	box-shadow: none;
+	outline: 0;
+}
+
+.wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined input {
+	width: 100%;
+	min-width: 0;
+}
+
+.wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined select {
+	width: auto;
+	max-width: none;
+	padding-inline-start: 8px;
+}
+
+/* Cards side by side (`layout` cards): as many on a line as there is room
+   for, up to `columns` of them, and the space the next one goes in. */
+.field-kit__repeater.field-kit__repeater--cards {
+	--fk-gap: 20px;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(340px, calc((100% - (var(--fk-columns) - 1) * var(--fk-gap)) / var(--fk-columns)))), 1fr));
+	align-items: start;
+	gap: var(--fk-gap);
+	max-width: 100%;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+}
+
+.field-kit__repeater.field-kit__repeater--cards > .field-kit__repeater-rows.field-kit__repeater-rows {
+	display: contents;
+}
+
+.field-kit__repeater--cards > .field-kit__repeater-empty {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row.field-kit__repeater-row {
+	container: fk-card / inline-size;
+	position: relative;
+	display: block;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid #ddd;
+	border-radius: 10px;
+	background: #fff;
+}
+
+/* Its Remove in the corner, level with the first label. A card is dragged
+   by any part of it that is not a control, so the handle is the keyboard's:
+   out of sight until it is tabbed to. */
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-actions {
+	position: absolute;
+	top: 12px;
+	inset-inline-end: 12px;
+	z-index: 1;
+}
+
+.wp-core-ui .field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-actions > .field-kit__repeater-remove {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+}
+
+.wp-core-ui .field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-actions > .field-kit__repeater-handle:not(:focus-visible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields {
+	gap: 14px 12px;
+	padding: 18px 18px 0;
+}
+
+/* Two to a line are exactly that, whatever is in them. */
+.field-kit__repeater--cards .field-kit__repeater-fields .field-kit__field.field-kit__field--half {
+	flex: 0 0 calc(50% - 6px);
+	width: calc(50% - 6px);
+	min-width: 0;
+}
+
+@container fk-card (max-width: 360px) {
+
+	.field-kit__repeater--cards .field-kit__repeater-fields .field-kit__field.field-kit__field--half {
+		flex-basis: 100%;
+		width: 100%;
+	}
+}
+
+/* Its folds are lines across the whole of it. */
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > .field-kit__repeater-fold {
+	flex: 1 0 calc(100% + 36px);
+	width: auto;
+	margin: 0 -18px -14px;
+	border-top-color: #ddd;
+}
+
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > :not(.field-kit__repeater-fold):has(+ .field-kit__repeater-fold) {
+	margin-bottom: 4px;
+}
+
+.field-kit__repeater--cards > .field-kit__repeater-rows > li.field-kit__repeater-row > .field-kit__repeater-fields > .field-kit__repeater-fold:last-child {
+	margin-bottom: 0;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold .privacy-settings-accordion-trigger,
+.field-kit__repeater--cards .field-kit__repeater-fold-switch {
+	min-height: 46px;
+	padding: 0 18px;
+	box-sizing: border-box;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold .privacy-settings-accordion-trigger {
+	padding-inline-end: 44px;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold .privacy-settings-accordion-trigger .icon {
+	top: 50%;
+	right: 22px;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold-switch {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding-block: 12px;
+}
+
+.field-kit__repeater--cards .field-kit__repeater-fold > .field-kit__repeater-fold-panel {
+	gap: 14px 12px;
+	padding: 4px 18px 18px;
+}
+
+/* The space the next one goes in. */
+.field-kit__repeater--cards > p:has(> .field-kit__repeater-add) {
+	display: flex;
+	margin: 0;
+}
+
+.wp-core-ui .field-kit__repeater--cards > p > .field-kit__repeater-add.field-kit__repeater-add {
+	flex: 1 1 100%;
+	min-height: 178px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 10px;
+	background: none;
+	box-shadow: none;
+	color: #646970;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.wp-core-ui .field-kit__repeater--cards > p > .field-kit__repeater-add.field-kit__repeater-add:is(:hover, :focus) {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
 /* Tabs in a row: one set of its fields shown at a time, the segments the
    width of the card so they read as its parts rather than a control in it.
    Each set lays its fields out as the row does, halves and all. */
@@ -6764,12 +7005,12 @@ body:has(.field-kit__settings-savebar) .field-kit__snackbars {
 /* -----------------------------------------------------------------------
  * Attachments (AttachmentsType)
  *
- * A repeater of one path to a row, each row a tile -- what the file is,
- * what it is called and how large -- in a grid two across, the way files
- * sit above a message that is about to be sent. Not a one-field list
- * (`--single`), so none of the ruled-list rules a panel has for those
- * reach it; every rule starts from the list's two classes, which outrank
- * the rules a panel has for a row inside a row.
+ * A repeater of one path to a row, each row a file -- what it is, what it
+ * is called, how large it is and where it is kept -- in one ruled list that
+ * ends in the place more are added, by pressing it or by dropping files on
+ * it. Not a one-field list (`--single`), so none of the rules a panel has
+ * for those reach it; every rule starts from the list's two classes, which
+ * outrank the rules a panel has for a row inside a row.
  *
  * The neutrals are a panel's own where one is on the page, with the same
  * values behind them where not. A kind's tint is two properties, so a
@@ -6779,55 +7020,55 @@ body:has(.field-kit__settings-savebar) .field-kit__snackbars {
 .field-kit__attachments.field-kit__repeater {
 	--fk-attachment-border: var(--wp-flyout-card-border, #e3e3e6);
 	--fk-attachment-border-strong: var(--wp-flyout-control-border, #c4c7cc);
-	--fk-attachment-border-hover: #a3a7ad;
-	--fk-attachment-hairline: #f0f0f1;
 	--fk-attachment-surface: var(--wp-flyout-surface, #f6f6f7);
 	--fk-attachment-text: var(--wp-flyout-text, #1f2124);
 	--fk-attachment-muted: var(--wp-flyout-text-muted, #5c5f66);
 	--fk-attachment-focus: var(--wp-admin-theme-color, #2271b1);
 	--fk-attachment-danger: #b32d2e;
-	--fk-attachment-shadow: rgba(17, 18, 20, 0.12);
+	display: block;
+	min-height: 0;
+	padding: 0;
+	border: 1px solid var(--fk-attachment-border);
+	border-radius: 8px;
+	box-sizing: border-box;
+	background: #fff;
 }
 
-/* The list ------------------------------------------------------------- */
+/* Nothing in it yet: only the place to add to. */
+.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) {
+	border-style: dashed;
+	border-color: var(--fk-attachment-border-strong);
+}
+
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-empty,
+.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty="true"] {
+	display: none;
+}
 
 .field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty] {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 8px;
 	max-width: none;
 	margin: 0;
 	padding: 0;
 	border: 0;
 	border-radius: 0;
 	background: none;
-
-	/* The remove button sits on a tile's corner, half outside it. */
-	overflow: visible;
 }
 
-.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty="true"] {
-	display: none;
-}
-
-/* A tile ---------------------------------------------------------------- */
+/* A file ---------------------------------------------------------------- */
 
 .field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row {
 	position: relative;
-	display: block;
+	display: flex;
+	align-items: flex-start;
+	gap: 0;
 	min-width: 0;
-	min-height: 56px;
 	margin: 0;
 	padding: 0;
-	border: 1px solid var(--fk-attachment-border);
-	border-radius: 10px;
-	box-sizing: border-box;
-	background: #fff;
-}
-
-.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row:hover {
-	border-color: var(--fk-attachment-border-strong);
-	background: #fff;
+	padding-inline-end: 12px;
+	border: 0;
+	border-bottom: 1px solid var(--fk-attachment-border);
+	border-radius: 0;
+	background: none;
 }
 
 .field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.is-dragging {
@@ -6837,40 +7078,23 @@ body:has(.field-kit__settings-savebar) .field-kit__snackbars {
 .field-kit__attachments.field-kit__repeater .field-kit__repeater-fields,
 .field-kit__attachments.field-kit__repeater .field-kit__repeater-fields > .field-kit__field {
 	display: block;
+	flex: 1 1 0;
 	width: auto;
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 }
 
-/* The whole tile is the button that changes the file, so it gives up
-   everything a button is drawn with and keeps only being one. */
 .field-kit__attachment-body {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	width: 100%;
+	gap: 12px;
 	min-width: 0;
-	height: 54px;
-	margin: 0;
-	padding: 0 12px 0 8px;
-	border: 0;
-	border-radius: 9px;
+	min-height: 60px;
+	padding: 10px 0;
+	padding-inline-start: 12px;
 	box-sizing: border-box;
-	background: none;
-	box-shadow: none;
 	color: var(--fk-attachment-text, #1f2124);
-	font: inherit;
-	text-align: start;
-}
-
-.field-kit__attachments .field-kit__repeater-row button.field-kit__attachment-body {
-	cursor: pointer;
-}
-
-button.field-kit__attachment-body:focus-visible {
-	outline: 2px solid var(--fk-attachment-focus, #2271b1);
-	outline-offset: 1px;
 }
 
 .field-kit__attachment-icon {
@@ -6945,9 +7169,9 @@ button.field-kit__attachment-body:focus-visible {
 }
 
 .field-kit__attachment-text {
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
+	display: grid;
+	flex: 1 1 0;
+	gap: 1px;
 	min-width: 0;
 }
 
@@ -6959,10 +7183,11 @@ button.field-kit__attachment-body:focus-visible {
 	min-width: 0;
 	font-size: 13px;
 	font-weight: 500;
-	line-height: 18px;
+	line-height: 20px;
 }
 
-.field-kit__attachment-name-start {
+.field-kit__attachment-name-start,
+.field-kit__attachment-file {
 	flex: 0 1 auto;
 	min-width: 0;
 	overflow: hidden;
@@ -6977,106 +7202,163 @@ button.field-kit__attachment-body:focus-visible {
 	white-space: pre;
 }
 
+/* What the file is itself called, where it was given another name, then
+   its size and where it is kept: the last two are never cut. */
 .field-kit__attachment-meta {
-	min-height: 16px;
-	overflow: hidden;
+	display: flex;
+	min-width: 0;
 	color: var(--fk-attachment-muted, #5c5f66);
 	font-size: 12px;
-	line-height: 16px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	line-height: 18px;
 }
 
-/* Remove and reorder ---------------------------------------------------- */
-
-/* On the corner, and only when the tile is pointed at or tabbed into. Not
-   display: none -- a control that is not rendered cannot be tabbed to, and
-   then nothing would ever bring it back for a keyboard. */
-.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {
-	position: absolute;
-	top: -8px;
-	right: -8px;
-	display: flex;
-	gap: 4px;
-	margin: 0;
-	padding: 0;
-	opacity: 0;
-	transition: opacity 0.12s ease;
-}
-
-.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row:hover > .field-kit__repeater-actions,
-.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row:focus-within > .field-kit__repeater-actions {
-	opacity: 1;
-}
-
-/* Nothing to hover with: always there. */
-@media (hover: none) {
-
-	.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {
-		opacity: 1;
-	}
-}
-
-.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 20px;
-	min-width: 0;
-	height: 20px;
-	min-height: 0;
-	margin: 0;
-	padding: 0;
-	border: 1px solid var(--fk-attachment-border-strong);
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 1px 2px var(--fk-attachment-shadow);
-	color: var(--fk-attachment-muted);
-	line-height: 1;
-	text-decoration: none;
-}
-
-.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:hover {
-	border-color: var(--fk-attachment-border-hover);
-	color: var(--fk-attachment-text);
-}
-
-.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-remove:hover,
-.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-remove:focus {
-	border-color: var(--fk-attachment-danger);
-	color: var(--fk-attachment-danger);
-}
-
-.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:focus-visible {
-	outline: 2px solid var(--fk-attachment-focus);
-	outline-offset: 1px;
-	box-shadow: none;
-}
-
-.field-kit__attachments.field-kit__repeater .field-kit__repeater-handle {
-	cursor: grab;
-}
-
-/* The buttons under the list ------------------------------------------- */
-
-.field-kit__attachments-bar {
-	margin-top: 10px;
-}
-
-.field-kit__attachments-buttons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.field-kit__attachments-buttons[hidden] {
+.field-kit__attachment-file[hidden] {
 	display: none;
 }
 
-/* "Add file" and a source's button, in a line with "Insert from URL":
-   the picker is only a way in, and draws nothing of its own. */
+.field-kit__attachment-details {
+	flex: none;
+	white-space: nowrap;
+}
+
+.field-kit__attachment-file:not([hidden]) + .field-kit__attachment-details:not(:empty)::before {
+	content: "\00a0· ";
+}
+
+/* Writing a name -------------------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-fields input[type="text"].field-kit__attachment-label {
+	width: 100%;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 8px;
+	font-size: 13px;
+	line-height: 30px;
+}
+
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-fields input[type="text"].field-kit__attachment-label[hidden],
+.field-kit__attachment.is-renaming .field-kit__attachment-name,
+.field-kit__attachment.is-renaming .field-kit__attachment-rename {
+	display: none;
+}
+
+/* Rename, remove and reorder -------------------------------------------- */
+
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0;
+	height: 60px;
+	margin: 0;
+	padding: 0;
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__attachment-rename,
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	min-width: 0;
+	height: 32px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	box-shadow: none;
+	color: var(--fk-attachment-muted);
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.field-kit__attachments.field-kit__repeater .field-kit__attachment-rename .sugarcommerce-icon,
+.field-kit__attachments.field-kit__repeater .field-kit__repeater-actions .sugarcommerce-icon {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__attachment-rename:hover,
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:hover {
+	background: var(--fk-attachment-surface);
+	color: var(--fk-attachment-text);
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-remove:hover {
+	color: var(--fk-attachment-danger);
+}
+
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__attachment-rename:focus-visible,
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > button:focus-visible {
+	outline: 2px solid var(--fk-attachment-focus);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+/* A row is dragged by any part of it, so the handle is for the keyboard:
+   out of sight until it is tabbed to. */
+.wp-core-ui .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions > .field-kit__repeater-handle:not(:focus-visible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+/* The place files are added --------------------------------------------- */
+
+.field-kit__attachments-bar {
+	padding: 8px 12px;
+}
+
+.field-kit__attachments-add,
 .field-kit__attachments-picker {
-	display: contents;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+}
+
+.field-kit__attachments-add {
+	min-height: 32px;
+	color: var(--fk-attachment-muted, #5c5f66);
+	font-size: 13px;
+}
+
+.field-kit__attachments-add > .sugarcommerce-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin-inline-end: 4px;
+	font-size: 18px;
+}
+
+.wp-core-ui .field-kit__attachments-picker .field-kit__media-choose {
+	color: var(--fk-attachment-focus, #2271b1);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.wp-core-ui .field-kit__attachments-picker .field-kit__media-choose:hover {
+	text-decoration: underline;
+}
+
+.wp-core-ui .field-kit__attachments-picker .field-kit__media-choose:focus-visible {
+	border-radius: 2px;
+	outline: 2px solid var(--fk-attachment-focus, #2271b1);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.field-kit__attachments-drop[hidden] {
+	display: none;
 }
 
 .wp-core-ui .field-kit__attachments-picker .field-kit__media-source {
@@ -7084,151 +7366,36 @@ button.field-kit__attachment-body:focus-visible {
 	align-items: center;
 	gap: 4px;
 	margin: 0;
+	margin-inline-start: 8px;
 }
 
 .wp-core-ui .field-kit__attachments-picker .field-kit__media-source[hidden] {
 	display: none;
 }
 
-/* With nothing in the list a panel draws it as one dashed slot, the
-   message on one side and the way to add on the other. The buttons are
-   that other side. */
-.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) {
-	flex-wrap: wrap;
-}
-
-.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) > .field-kit__attachments-bar {
-	margin-top: 0;
-}
-
-/* And the input, once asked for, takes the slot's whole width. */
-.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]) > .field-kit__attachments-bar:has(.field-kit__attachments-editor) {
-	flex: 1 1 100%;
-}
-
-.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]):has(.field-kit__attachments-editor) {
-	padding: 6px;
-}
-
-.field-kit__attachments.field-kit__repeater:has(> .field-kit__repeater-rows[data-empty="true"]):has(.field-kit__attachments-editor) > .field-kit__repeater-empty {
-	display: none;
-}
-
-/* The inline input ------------------------------------------------------ */
-
-.field-kit__attachments-editor-line {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.field-kit__attachments-editor .field-kit__attachments-editor-input {
-	flex: 1 1 auto;
-	width: auto;
-	min-width: 0;
-	min-height: 38px;
-	margin: 0;
-	padding: 0 10px;
-	border: 1px solid var(--fk-attachment-border-strong, #c4c7cc);
-	border-radius: 8px;
-	background: #fff;
-	box-shadow: none;
-	color: var(--fk-attachment-text, #1f2124);
-	font-size: 13px;
-}
-
-.field-kit__attachments-editor .field-kit__attachments-editor-input[aria-invalid="true"] {
-	border-color: var(--fk-attachment-danger, #b32d2e);
-}
-
-.field-kit__attachments-editor .field-kit__attachments-editor-submit {
-	flex: none;
-}
-
-.wp-core-ui .field-kit__attachments-editor .field-kit__attachments-editor-cancel {
-	flex: none;
-	padding: 0 4px;
+.field-kit__attachments-progress,
+.field-kit__attachments-error {
+	margin: 4px 0;
 	color: var(--fk-attachment-muted, #5c5f66);
-	font-size: 13px;
-	text-decoration: none;
-}
-
-.wp-core-ui .field-kit__attachments-editor .field-kit__attachments-editor-cancel:hover {
-	color: var(--fk-attachment-text, #1f2124);
-}
-
-.field-kit__attachments-editor .field-kit__attachments-editor-error {
-	margin: 6px 2px 0;
-	color: var(--fk-attachment-danger, #b32d2e);
 	font-size: 12px;
+	text-align: center;
+	overflow-wrap: anywhere;
 }
 
-.field-kit__attachments-editor-error[hidden] {
+.field-kit__attachments-error {
+	color: var(--fk-attachment-danger, #b32d2e);
+}
+
+.field-kit__attachments-progress[hidden],
+.field-kit__attachments-error[hidden] {
 	display: none;
 }
 
-/* A tile being changed is the input, the full width of the list: half a
-   screen is not room for a path and two buttons. */
-.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.is-editing {
-	grid-column: 1 / -1;
-	padding: 8px;
-	border-color: var(--fk-attachment-border-strong);
-}
-
-.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row.is-editing > .field-kit__repeater-fields,
-.field-kit__attachments.field-kit__repeater li.field-kit__repeater-row.is-editing > .field-kit__repeater-actions {
-	display: none;
-}
-
-/* The menu on a tile ---------------------------------------------------- */
-
-.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows > li.field-kit__repeater-row.has-menu {
-	z-index: 20;
-	border-color: var(--fk-attachment-border-strong);
-}
-
-.field-kit__attachments-menu {
-	position: absolute;
-	top: calc(100% + 4px);
-	left: 0;
-	z-index: 20;
-	min-width: 160px;
-	padding: 4px;
-	border: 1px solid var(--fk-attachment-border, #e3e3e6);
-	border-radius: 8px;
-	box-sizing: border-box;
-	background: #fff;
-	box-shadow: 0 6px 20px var(--fk-attachment-shadow, rgba(17, 18, 20, 0.12));
-}
-
-.field-kit__attachments-menu .field-kit__attachments-menu-item {
-	display: block;
-	width: 100%;
-	margin: 0;
-	padding: 7px 10px;
-	border: 0;
-	border-radius: 6px;
-	background: none;
-	box-shadow: none;
-	color: var(--fk-attachment-text, #1f2124);
-	font-size: 13px;
-	line-height: 18px;
-	text-align: start;
-	cursor: pointer;
-}
-
-.field-kit__attachments-menu .field-kit__attachments-menu-item:hover,
-.field-kit__attachments-menu .field-kit__attachments-menu-item:focus {
-	outline: 0;
-	background: var(--fk-attachment-surface, #f6f6f7);
-}
-
-/* One to a row where two would each be too narrow to read. */
-@media (max-width: 600px) {
-
-	.field-kit__attachments.field-kit__repeater > .field-kit__repeater-rows[data-empty] {
-		grid-template-columns: minmax(0, 1fr);
-	}
+/* Files held over it: the whole list is where they land. */
+.field-kit__attachments.field-kit__repeater.is-dropping {
+	border-color: var(--fk-attachment-focus);
+	outline: 1px solid var(--fk-attachment-focus);
+	background: color-mix(in srgb, var(--fk-attachment-focus) 5%, #fff);
 }
 
 /* -----------------------------------------------------------------------

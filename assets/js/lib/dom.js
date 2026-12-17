@@ -84,6 +84,19 @@ export function ours( root, selector ) {
 }
 
 /**
+ * Where a field's own control is: the field, or in one with another's
+ * control joined to the end of it, the part that is its own.
+ *
+ * @param {Element} field The field's wrapper.
+ * @return {Element} Where to look for its control.
+ */
+export function ownControl( field ) {
+	const own = field.querySelector( '.field-kit__joined-control' );
+
+	return own && own.closest( '.field-kit__field' ) === field ? own : field;
+}
+
+/**
  * Put one of the kit's icons in place of another element.
  *
  * For a control whose icon says its state -- shown or hidden, active or

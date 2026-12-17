@@ -44,6 +44,7 @@ final class Glyphs {
 		'up'        => 'heroicons-outline:chevron-up',
 		'down'      => 'heroicons-outline:chevron-down',
 		'trash'     => 'heroicons-outline:trash',
+		'edit'      => 'heroicons-outline:pencil',
 		'duplicate' => 'heroicons-outline:document-duplicate',
 		'upload'    => 'heroicons-outline:arrow-up-tray',
 		'show'      => 'heroicons-outline:eye',

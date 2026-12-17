@@ -39,6 +39,7 @@ export const ORDER = [
 	'Counter',
 	'Region',
 	'Accordion',
+	'Folds',
 	'SettingsBar',
 	'Slug',
 	'Preview',

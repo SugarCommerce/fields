@@ -1113,6 +1113,33 @@ may hold folds of its own. `selected` and `description` work as above.
 'address' => [ 'type' => 'textarea', 'label' => 'Bank address' ],
 ```
 
+A fold in a row may say what it holds, after its heading: `summary`, a
+template like a closed row's (`{key}`, `{key|count}`), and `none`, the words
+for nothing. It follows the fields as they change, and the fold starts closed
+whatever is in it. Or one of its fields, a toggle, may be its heading:
+`switch` names it, and the rest of the fold is there while it is on.
+
+```php
+'says'     => [ 'type' => 'accordion', 'label' => 'Message', 'summary' => [ '{message}' ], 'none' => 'None' ],
+'message'  => [ 'type' => 'textarea', 'label' => 'Message to the buyer' ],
+'key'      => [ 'type' => 'accordion', 'label' => 'Licence key', 'switch' => 'licensed' ],
+'licensed' => [ 'type' => 'toggle', 'label' => 'Licence key' ],
+'sites'    => [ 'type' => 'number', 'label' => 'Sites' ],
+```
+
+`'layout' => 'cards'` on the repeater draws its rows side by side, up to
+`columns` on a line (4) and fewer where there is no room, with the add button
+as the space the next one goes in.
+
+Any two fields of a row or a group may share one box: `joined` names the
+field whose control goes at the end of this one's. Each is still a field of
+its own, saved, watched and named to a screen reader as it was.
+
+```php
+'amount'   => [ 'type' => 'text', 'label' => 'Price', 'joined' => 'interval' ],
+'interval' => [ 'type' => 'select', 'label' => 'How often it is paid', 'options' => [ '' => 'One-time', 'month' => 'Monthly' ] ],
+```
+
 ## Facts
 
 **`facts`** -- how something works, as short facts to scan instead of
@@ -1628,48 +1655,46 @@ server's upload handler -- `[ 'my_plugin_private' => 1 ]` lets an
 
 ## Attachments
 
-`attachments` is a list of files drawn as tiles, two across: each row one
-path -- a link, an address in a bucket, a path on the server -- shown as
-what the file is (an icon tinted by its kind, or the picture itself), its
-name cut short in the middle so the end that tells two apart is kept, and
-its size or where it is kept. The remove button sits on a tile's corner,
-shown when the tile is pointed at or tabbed into. Under the list are "Add
-file" (the media library), a button for each file source a `file_url` would
-offer, and "Insert from URL", which opens an input in place. Pressing a tile
-changes its file: one a picker could have chosen asks Replace… or Edit,
-one that was typed is typed again. Rows are a repeater's -- reordered by
-dragging or the arrow keys, removed with undo -- and are stored as
-`[ [ 'path' => … ], … ]`.
+`attachments` is a list of files: each row one path -- an address in a
+bucket, a path on the server, a file in the media library -- shown as what
+the file is (an icon tinted by its kind, or the picture itself), its name cut
+short in the middle so the end that tells two apart is kept, and its size and
+where it is kept. The list ends in one place to add to it: "Add files" (the
+media library, several at once), files dropped on the list, uploaded one
+after another as that window uploads them, and a button for each file source a
+`file_url` would offer. With `rename`, a pencil on each file gives it a name
+of its own, written in place and stored as the row's `label`. Rows are a
+repeater's -- reordered by dragging or the arrow keys, removed with undo --
+and are stored as `[ [ 'path' => …, 'label' => … ], … ]`.
 
 ```php
 'files' => [
 	'type'          => 'attachments',
 	'label'         => __( 'Files', 'my-plugin' ),
+	'rename'        => true,
 	'locations'     => [ // first match wins; `link` for any other link
 		'bucket' => [ 'label' => 'Bucket', 'prefixes' => [ 's3://' ] ],
 		'server' => [ 'label' => 'This server', 'plain' => true ], // a path with no scheme
 		'media'  => [ 'label' => 'Media library', 'prefixes' => [ $uploads . '/' ], 'pictures' => true ],
 		'link'   => [ 'label' => 'Link' ],
 	],
-	'media'         => 'media',            // Replace… through the media library
-	'paths'         => true,               // a plain path may be typed
+	'paths'         => true,               // a plain path is kept
 	'protocols'     => [ 's3' ],           // and an s3://bucket/key
 	'upload_params' => [ 'my_private' => 1 ],
 	'describe'      => fn( string $path ): array => [ 'meta' => my_size( $path ) ], // name, kind, source, meta, picture
-	'below'         => fn( string $path, $field, array $about ): string => my_note( $path ), // inside the tile; $about is describe's answer
+	'below'         => fn( string $path, $field, array $about ): string => my_note( $path ), // under the file; $about is describe's answer
 	'sanitize_path' => 'my_sanitize_path',
-	'strings'       => [ 'placeholder' => 'https://… or s3://bucket/key' ],
+	'strings'       => [ 'drop' => __( 'or drop your files here', 'my-plugin' ) ],
 ],
 ```
 
 `kinds` (extensions by kind) and `icons` (an icon by kind, `file` for the
 rest) have defaults for archives, audio, video, images, PDFs, documents,
-code and text. A tile carries `data-kind`, `data-source` and `data-name`,
-so a stylesheet can show a plugin's own markup under some tiles only; a
+code and text. A file carries `data-kind`, `data-source` and `data-name`,
+so a stylesheet can show a plugin's own markup under some of them only; a
 kind's tint is `--fk-attachment-tint` and `--fk-attachment-ink` on its
-`.field-kit__attachment-icon`. Whatever is chosen or typed is drawn in the
-browser by the same rules, and the tile's hidden
-`.field-kit__attachment-path` sends `change` when it is given another file.
+`.field-kit__attachment-icon`. A file just added is drawn in the browser by
+the same rules, and its hidden `.field-kit__attachment-path` sends `change`.
 A value is kept when it is a link on the web, an address in one of
 `protocols` or a source's, or -- with `paths` -- a plain path; the same one
 twice is kept once.

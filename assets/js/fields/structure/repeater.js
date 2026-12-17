@@ -11,7 +11,7 @@
  */
 
 import { t } from '../../lib/config';
-import { announce, ours } from '../../lib/dom';
+import { announce, ours, ownControl } from '../../lib/dom';
 import { destroy, init } from '../../lib/lifecycle';
 import Snackbar from '../../lib/snackbar';
 import Conditions from './conditions';
@@ -428,7 +428,18 @@ const Repeater = {
 			parts = [];
 		}
 
-		target.textContent = Repeater.summary( parts, function ( key ) {
+		target.textContent = Repeater.summaryOf( row, parts );
+	},
+
+	/**
+	 * A summary's text, read from one row's own fields.
+	 *
+	 * @param {Element} row   The row.
+	 * @param {Array}   parts The `summary` config, as PHP normalised it.
+	 * @return {string} The text; '' when nothing applies.
+	 */
+	summaryOf( row, parts ) {
+		return Repeater.summary( parts, function ( key ) {
 			const found = row.querySelectorAll(
 				'[data-field-key="' + window.CSS.escape( key ) + '"]'
 			);
@@ -534,12 +545,29 @@ const Repeater = {
 	},
 
 	/**
-	 * How many are chosen in a field: of a list, or boxes ticked.
+	 * How many are chosen in a field: of a list, or boxes ticked. Of a list
+	 * of rows, how many have something in them.
 	 *
 	 * @param {Element} field The field's wrapper.
 	 * @return {string} The number; '' for none.
 	 */
 	count( field ) {
+		const rows = field.querySelector( '.field-kit__repeater-rows' );
+
+		if ( rows ) {
+			const filled = Array.from( rows.children ).filter( ( row ) =>
+				Array.from(
+					row.querySelectorAll( 'input, select, textarea' )
+				).some( ( each ) =>
+					[ 'checkbox', 'radio' ].includes( each.type )
+						? each.checked
+						: each.value.trim()
+				)
+			);
+
+			return filled.length ? String( filled.length ) : '';
+		}
+
 		const chosen = Array.from(
 			field.querySelectorAll( 'option:checked, input:checked' )
 		).filter( ( each ) => each.value );
@@ -559,6 +587,8 @@ const Repeater = {
 	 * @return {string} The text; '' for nothing.
 	 */
 	shown( field ) {
+		field = ownControl( field );
+
 		function nothing( value ) {
 			return /^[-+]?0*(?:[.,]0*)?$/.test( value );
 		}

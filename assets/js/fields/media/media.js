@@ -187,17 +187,20 @@ const Media = {
 		const frame = window.wp.media( {
 			title: wrap.dataset.frameTitle,
 			library: { type: wrap.dataset.mimeType || undefined },
-			multiple: false,
+			multiple: wrap.dataset.multiple ? 'add' : false,
 			button: { text: wrap.dataset.chooseLabel },
 		} );
 
 		Media.uploadParams( wrap, frame );
 
 		frame.on( 'select', function () {
-			Media.apply(
-				wrap,
-				frame.state().get( 'selection' ).first().toJSON()
-			);
+			// One after another, where a field takes several: each is said
+			// with a `change` of its own.
+			frame
+				.state()
+				.get( 'selection' )
+				.toJSON()
+				.forEach( ( chosen ) => Media.apply( wrap, chosen ) );
 		} );
 
 		frame.open();
@@ -237,6 +240,7 @@ const Media = {
 		// file_url stores the URL; every other media field stores the id.
 		input.value =
 			wrap.dataset.returns === 'url' ? attachment.url : attachment.id;
+		input.dataset.size = attachment.filesizeHumanReadable || '';
 		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 
 		// `file` holds an attachment id, which is nothing to show anyone,

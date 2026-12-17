@@ -37,6 +37,7 @@ import Conditions from './fields/structure/conditions';
 import Counter from './fields/inputs/counter';
 import EmailPanel from './fields/structure/email-panel';
 import Embed from './fields/media/embed';
+import Folds from './fields/structure/folds';
 import Gallery from './fields/media/gallery';
 import IconPicker from './fields/media/icon-picker';
 import Location from './fields/choices/location';
@@ -112,6 +113,7 @@ Object.assign( kit, {
 	WordsBy,
 	Counter,
 	Accordion,
+	Folds,
 	SettingsBar,
 	Slug,
 	Preview,

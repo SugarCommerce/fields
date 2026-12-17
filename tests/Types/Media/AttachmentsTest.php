@@ -1,6 +1,6 @@
 <?php
 /**
- * Attachments: a list of files drawn as tiles.
+ * Attachments: a list of files, each drawn as what it is.
  *
  * @package SugarCommerce\Fields
  */
@@ -19,9 +19,9 @@ use SugarCommerce\Fields\Utils\Runtime;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The tiles are a repeater's rows, so what is submitted, reordered and
- * removed is the repeater's; these hold what the type adds -- the tile, the
- * rules it draws one by, the buttons under the list and what is kept.
+ * The files are a repeater's rows, so what is submitted, reordered and
+ * removed is the repeater's; these hold what the type adds -- how a file is
+ * drawn, the name it may be given, the place more are added and what is kept.
  */
 final class AttachmentsTest extends TestCase {
 
@@ -94,7 +94,7 @@ final class AttachmentsTest extends TestCase {
 		], $config ), null );
 	}
 
-	public function test_a_row_is_a_tile_carrying_its_path_in_a_hidden_input(): void {
+	public function test_a_row_is_its_file_carrying_the_path_in_a_hidden_input(): void {
 		$html = $this->render( [ [ 'path' => 's3://packs/deep-house-kit-v2-stems-and-loops-extended.zip' ] ] );
 
 		$this->assertStringContainsString( 'class="field-kit__repeater field-kit__attachments"', $html );
@@ -103,17 +103,18 @@ final class AttachmentsTest extends TestCase {
 		$this->assertStringContainsString( '<span class="field-kit__attachment-name-start">deep-house-kit-v2-stems-and-loops-extended</span><span class="field-kit__attachment-name-end">.zip</span>', $html );
 		$this->assertStringContainsString( Icons::render( 'heroicons-outline:archive-box' ), $html );
 
-		// No size known: where it is kept is said instead.
-		$this->assertStringContainsString( '<span class="field-kit__attachment-meta">Storage</span>', $html );
+		// No size known: where it is kept, on its own.
+		$this->assertStringContainsString( '<span class="field-kit__attachment-details">Storage</span>', $html );
 
-		// A button, so it can be pressed from the keyboard.
-		$this->assertStringContainsString( '<button type="button" class="field-kit__attachment-body" title="deep-house-kit-v2-stems-and-loops-extended.zip">', $html );
+		// Nobody may rename it until the field says so.
+		$this->assertStringNotContainsString( 'field-kit__attachment-label', $html );
+		$this->assertStringNotContainsString( 'field-kit__attachment-rename', $html );
 	}
 
 	public function test_it_is_not_drawn_as_a_one_field_list(): void {
 		$html = $this->render( [] );
 
-		// A panel rules a one-field list into lines; a tile is a box.
+		// A panel has rules for a one-field list, and a file is not a line of one.
 		$this->assertStringNotContainsString( 'field-kit__repeater--single', $html );
 		$this->assertStringNotContainsString( 'field-kit__repeater-add', $html );
 
@@ -123,7 +124,7 @@ final class AttachmentsTest extends TestCase {
 		$this->assertStringContainsString( 'No files yet.', $html );
 	}
 
-	public function test_the_bar_offers_the_library_a_link_and_each_source(): void {
+	public function test_the_bar_offers_the_library_dropping_and_each_source(): void {
 		add_filter(
 			Runtime::hook( 'file_sources' ),
 			static fn( array $sources ): array => $sources + [
@@ -136,19 +137,22 @@ final class AttachmentsTest extends TestCase {
 
 		$html = $this->render( [], [ 'upload_params' => [ 'private' => 1 ] ] );
 
-		$this->assertMatchesRegularExpression( '/<span class="field-kit__media field-kit__media--file_url field-kit__attachments-picker"[^>]*data-upload-params="\{&quot;private&quot;:&quot;1&quot;\}"/', $html );
-		$this->assertStringContainsString( 'class="button field-kit__media-choose">Add file</button>', $html );
+		$this->assertMatchesRegularExpression( '/<span class="field-kit__media field-kit__media--file_url field-kit__attachments-picker"[^>]*data-multiple="1"[^>]*data-upload-params="\{&quot;private&quot;:&quot;1&quot;\}"/', $html );
+		$this->assertStringContainsString( 'class="button-link field-kit__media-choose">Add files</button>', $html );
+
+		// Said once the script knows somebody may upload.
+		$this->assertStringContainsString( '<span class="field-kit__attachments-drop" hidden>or drop them here</span>', $html );
 		$this->assertStringContainsString( 'data-source="bucket"', $html );
 		$this->assertStringContainsString( '<span>Choose from the bucket</span>', $html );
-		$this->assertStringContainsString( 'class="button field-kit__attachments-insert" aria-expanded="false">Insert from URL</button>', $html );
 
-		// The rules the script draws a new tile by, a source's schemes among them.
+		// An address is not typed.
+		$this->assertStringNotContainsString( 'URL', $html );
+
+		// The rules the script draws a new file by.
 		preg_match( '/data-attachments="([^"]*)"/', $html, $match );
 
 		$config = json_decode( html_entity_decode( $match[1] ), true );
 
-		$this->assertSame( [ 's3' ], $config['protocols'] );
-		$this->assertSame( [ 'bucket' => [ 's3' ] ], $config['sources'] );
 		$this->assertSame( [ 'pdf' ], $config['kinds']['pdf'] );
 		$this->assertStringContainsString( '<svg', $config['icons']['pdf'] );
 		$this->assertTrue( $config['locations']['local']['plain'] );
@@ -157,7 +161,7 @@ final class AttachmentsTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-source="bucket"', $this->render( [], [ 'sources' => false ] ) );
 	}
 
-	public function test_a_plugin_describes_a_file_and_adds_under_its_tile(): void {
+	public function test_a_plugin_describes_a_file_and_adds_under_it(): void {
 		$html = $this->render(
 			[ [ 'path' => 'packs/kit.zip' ] ],
 			[
@@ -170,12 +174,61 @@ final class AttachmentsTest extends TestCase {
 			]
 		);
 
-		$this->assertStringContainsString( '<span class="field-kit__attachment-meta">245 MB</span>', $html );
+		$this->assertStringContainsString( '<span class="field-kit__attachment-details">245 MB · This server</span>', $html );
 		$this->assertStringContainsString( '<span class="field-kit__attachment-icon"><img src="https://shop.test/cover.jpg" alt="" loading="lazy" /></span>', $html );
 		$this->assertStringContainsString( '<p class="mine">packs/kit.zip #7</p></div>', $html );
 
 		// The template has it too, so a new row does.
 		$this->assertStringContainsString( '<p class="mine">blank</p>', $html );
+	}
+
+	public function test_a_file_may_be_given_a_name_of_its_own(): void {
+		$rows = [
+			[
+				'path'  => 's3://packs/kit-v2-final.zip',
+				'label' => 'The whole "kit"',
+			],
+			[ 'path' => 's3://packs/manual.pdf' ],
+		];
+		$html = $this->render( $rows, [ 'rename' => true ] );
+
+		// Its name, with what the file is called under it.
+		$this->assertStringContainsString( '<span class="field-kit__attachment-name-start">The whole &quot;kit&quot;</span><span class="field-kit__attachment-name-end"></span>', $html );
+		$this->assertStringContainsString( '<span class="field-kit__attachment-file">kit-v2-final.zip</span>', $html );
+		$this->assertStringContainsString( 'class="field-kit__attachment-label" name="files[0][label]" value="The whole &quot;kit&quot;" placeholder="kit-v2-final.zip"', $html );
+
+		// One with none is called what it is, said once.
+		$this->assertStringContainsString( 'name="files[1][label]" value="" placeholder="manual.pdf"', $html );
+		$this->assertStringContainsString( '<span class="field-kit__attachment-file" hidden>manual.pdf</span>', $html );
+		$this->assertStringContainsString( 'name="files[-1][label]"', $html );
+	}
+
+	public function test_a_name_is_kept_beside_its_path(): void {
+		$type = ( new Registry() )->get( 'attachments' );
+		$sent = [
+			[
+				'path'  => 'https://cdn.example.test/kit.zip',
+				'label' => ' <b>The kit</b> ' . str_repeat( 'x', 300 ),
+			],
+			[
+				'path'  => 'https://cdn.example.test/manual.pdf',
+				'label' => '',
+			],
+			[ 'path' => 'https://cdn.example.test/notes.txt' ],
+		];
+		$kept = $type->sanitize( $sent, $this->field( [ 'rename' => true ] ) );
+
+		$this->assertStringStartsWith( 'The kit xxx', $kept[0]['label'] );
+		$this->assertSame( 200, mb_strlen( $kept[0]['label'] ) );
+
+		// Emptied is a name taken away; not sent at all says nothing about it.
+		$this->assertSame( '', $kept[1]['label'] );
+		$this->assertArrayNotHasKey( 'label', $kept[2] );
+
+		// And none where files are not renamed.
+		$this->assertArrayNotHasKey( 'label', $type->sanitize( $sent, $this->field() )[0] );
+		$this->assertArrayNotHasKey( 'label', $type->schema( $this->field() )['items']['properties'] );
+		$this->assertArrayHasKey( 'label', $type->schema( $this->field( [ 'rename' => true ] ) )['items']['properties'] );
 	}
 
 	public function test_where_a_path_says_its_file_is_kept(): void {

@@ -41,6 +41,11 @@ use SugarCommerce\Fields\Types\AbstractNestedType;
  *
  * `direction` does nothing to a table, where the columns are the direction.
  *
+ * `'layout' => 'cards'` draws the rows side by side, each a card with its
+ * fields, its folds and its Remove, and the add button as the space the next
+ * one goes in: for a few things people compare, such as the prices of a
+ * product. `columns` is the most on a line (4), fewer where there is no room.
+ *
  * A collapsible list can also say more in each row's heading: `preview`,
  * a template like `summary`'s, drawn as a small pill after the title (a
  * badge as it will look); `row_switch`, a toggle among the row's fields
@@ -149,8 +154,15 @@ class RepeaterType extends AbstractNestedType {
 
 		// Which way a row's own fields run. Only meaningful for the card
 		// layout — a table's columns are the direction.
-		if ( 'column' === (string) $field->get( 'direction', 'row' ) && ! $this->is_table( $field ) ) {
+		if ( 'column' === (string) $field->get( 'direction', 'row' ) && ! $this->is_table( $field ) && ! $this->is_cards( $field ) ) {
 			$wrapper->add_class( 'field-kit__repeater--column' );
+		}
+
+		// Rows side by side, as many on a line as there is room for up to
+		// the most asked for.
+		if ( $this->is_cards( $field ) ) {
+			$wrapper->add_class( 'field-kit__repeater--cards', 'field-kit__repeater--column' );
+			$wrapper->set( 'style', '--fk-columns: ' . max( 1, (int) $field->get( 'columns', 4 ) ) );
 		}
 
 		// A one-column row is a single line rather than a card of fields, and
@@ -218,6 +230,18 @@ class RepeaterType extends AbstractNestedType {
 	#[\Override]
 	protected function child_config_extras(): array {
 		return [ 'inline' => true ];
+	}
+
+	/**
+	 * Whether the rows are cards side by side.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	protected function is_cards( Field $field ): bool {
+		return 'cards' === (string) $field->get( 'layout', '' );
 	}
 
 	/**
@@ -418,7 +442,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'connect', 'direction', 'drag_icon', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'columns', 'connect', 'direction', 'drag_icon', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }
