@@ -4188,7 +4188,8 @@ body.term-php .field-kit__accordion {
 
 /* One with a toggle on its heading: the toggle lies over the button that
    opens the fold, before its arrow, and stays there on or off. While it is
-   off there is nothing to open, so the arrow and what it holds go. */
+   off there is nothing to open, so the arrow is faint, in line with the
+   other folds', and what it holds goes. */
 .field-kit__repeater-fold--switch {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
@@ -4221,7 +4222,11 @@ body.term-php .field-kit__accordion {
 	cursor: default;
 }
 
-.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger:disabled > :is(.icon, .field-kit__repeater-fold-summary) {
+.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger:disabled > .icon {
+	opacity: 0.35;
+}
+
+.field-kit__repeater-fold--switch .privacy-settings-accordion-trigger:disabled > .field-kit__repeater-fold-summary {
 	visibility: hidden;
 }
 
