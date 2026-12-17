@@ -546,7 +546,8 @@ const Repeater = {
 
 	/**
 	 * How many are chosen in a field: of a list, or boxes ticked. Of a list
-	 * of rows, how many have something in them.
+	 * of rows, how many have something in them; of a textarea, how many
+	 * lines do.
 	 *
 	 * @param {Element} field The field's wrapper.
 	 * @return {string} The number; '' for none.
@@ -566,6 +567,16 @@ const Repeater = {
 			);
 
 			return filled.length ? String( filled.length ) : '';
+		}
+
+		const lines = field.querySelector( 'textarea' );
+
+		if ( lines ) {
+			const written = lines.value
+				.split( '\n' )
+				.filter( ( line ) => line.trim() );
+
+			return written.length ? String( written.length ) : '';
 		}
 
 		const chosen = Array.from(

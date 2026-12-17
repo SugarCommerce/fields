@@ -516,8 +516,9 @@ trait Rows {
 	 * has a value for, and `when` a condition in show_when's shape. A key is
 	 * a sub-field, read as it is shown: a choice by its label, an amount
 	 * with its symbol; `|lower` lower-cases it and `|count` says how many are
-	 * chosen in a list, or how many rows a list of rows has. Empty and zero are nothing,
-	 * so a part about a trial of zero days is left out rather than said.
+	 * chosen in a list, how many rows a list of rows has, or how many lines
+	 * a textarea does. Empty and zero are nothing, so a part about a trial of
+	 * zero days is left out rather than said.
 	 *
 	 * Templates, not a callback: the header follows the row's controls as
 	 * they are changed, which a PHP callback could only do by asking the

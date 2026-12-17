@@ -107,6 +107,24 @@ describe( 'what a fold holds', () => {
 
 		await vi.waitFor( () => expect( said.textContent ).toBe( 'None' ) );
 	} );
+
+	test( 'counts the lines written in it, not the empty ones', () => {
+		document.body.innerHTML =
+			'<ol class="field-kit__repeater-rows"><li class="field-kit__repeater-row"><div class="field-kit__repeater-fold">' +
+			says( '{features|count}' ) +
+			'<div data-field-key="features" class="field-kit__field"><textarea></textarea></div></div></li></ol>';
+
+		modules.init( document );
+
+		const said = document.querySelector(
+			'.field-kit__repeater-fold-summary'
+		);
+
+		expect( said.textContent ).toBe( 'None' );
+
+		type( 'textarea', '40 one-shots\n\n  \nRoyalty free\n' );
+		expect( said.textContent ).toBe( '2' );
+	} );
 } );
 
 test( 'a toggle opens its fold', () => {

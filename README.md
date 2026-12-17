@@ -917,8 +917,9 @@ It is a list of parts joined with a middle dot. A part is a template, or
 `text` (one template, or several: the first the row can fill) and `when` (a
 condition in `show_when`'s shape). `{key}` is a sub-field as the row shows
 it -- a choice by its label, an amount with its symbol --, `{key|lower}`
-lower-cases it and `{key|count}` says how many are chosen in a list. A key that is empty or zero leaves its part out, so a trial
-of 0 days is not mentioned. The script writes it when the panel opens and
+lower-cases it and `{key|count}` says how many are chosen in a list, or how
+many lines a textarea has. A key that is empty or zero leaves its part out, so
+a trial of 0 days is not mentioned. The script writes it when the panel opens and
 again as the fields change; it is hidden while the row is open.
 
 ```php
