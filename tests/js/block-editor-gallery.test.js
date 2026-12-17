@@ -4,6 +4,7 @@
  * buttons and its store of pictures.
  */
 import { createElement, createRoot, useState } from '@wordpress/element';
+import { act } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const editor = vi.hoisted( () => ( {
@@ -64,15 +65,9 @@ vi.mock( '@wordpress/components', () => ( {
 const { ImageGallery, joined, thumbnail, titleOf, worded } =
 	await import( '../../assets/js/block-editor/gallery.js' );
 
-/**
- * Do something, and wait until what it changed is drawn.
- *
- * @param {Function} what What to do.
- */
-async function act( what ) {
-	await what();
-	await new Promise( ( done ) => setTimeout( done, 20 ) );
-}
+// React's act() waits until what something changed is drawn, however slow
+// the machine.
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 /**
  * A picture, as the REST API gives it.

@@ -4,6 +4,7 @@
  * media library, its buttons and windows.
  */
 import { createElement, createRoot, useState } from '@wordpress/element';
+import { act } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const editor = vi.hoisted( () => ( {
@@ -69,15 +70,9 @@ vi.mock( '@wordpress/components', async () => {
 const { MediaGallery, coverOf, typeOf, withMore } =
 	await import( '../../assets/js/block-editor/media-gallery.js' );
 
-/**
- * Do something, and wait until what it changed is drawn.
- *
- * @param {Function} what What to do.
- */
-async function act( what ) {
-	await what();
-	await new Promise( ( done ) => setTimeout( done, 25 ) );
-}
+// React's act() waits until what something changed is drawn, however slow
+// the machine.
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 /** What the media library has, as it hands a file over. */
 const FILES = {
@@ -218,7 +213,7 @@ beforeEach( () => {
 	};
 } );
 
-afterEach( () => root?.unmount() );
+afterEach( () => act( async () => root?.unmount() ) );
 
 test( 'a file is shown by its cover, or an icon and what it is', async () => {
 	await draw( [
