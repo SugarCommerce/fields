@@ -446,6 +446,31 @@ its `__chosen`, `__found`, `__none`, `__missing` and `__actions`, with
 `className` beside them. `useFetched( path, none )` is the request on its own, and
 `recordsIn()`, `byId()`, `moved()` and `tokenIds()` the arithmetic.
 
+### A gallery in the sidebar
+
+`assets/js/block-editor/gallery.js` is source to import in the same way: the
+pictures chosen, as a grid of squares, for a panel of the document sidebar.
+They are dragged into order, a cross takes one out, and pressing one opens
+WordPress's own gallery window. From the keyboard the arrow keys move the
+picture with the focus and Delete takes it out.
+
+```js
+import { ImageGallery } from '../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/gallery';
+
+const [ gallery, setGallery ] = useEntityProp( 'postType', 'my_product', 'my_gallery', postId );
+
+<PluginDocumentSettingPanel name="my-gallery" title={ __( 'Product gallery', 'my-plugin' ) }>
+	<ImageGallery value={ gallery } onChange={ setGallery } labels={ { add: __( 'Add images', 'my-plugin' ) } } />
+</PluginDocumentSettingPanel>;
+```
+
+`value` is a list of attachment ids in order, and `onChange` is given the new
+one; keeping it is the caller's, as a field of the post's in the REST API
+above. `labels` (`GALLERY_LABELS`: `add`, `addTitle`, `editTitle`, `image`,
+`remove`, `moved`, `removed`, `help`) are its words. Its layout is
+`gallery.css`, which the importing build puts in its editor stylesheet, under
+`sugarcommerce-gallery` with `className` beside it.
+
 ## Adding an item from a search
 
 A `post`, `page`, `taxonomy` or `user` picker with `'create' => true` offers

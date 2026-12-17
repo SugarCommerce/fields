@@ -35,7 +35,10 @@ import {
 import { chevronDown, chevronUp, closeSmall, plus } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
 
+import { moved } from './order';
 import './pickers.css';
+
+export { moved };
 
 /**
  * Ask a route, and keep its answer while the question stands.
@@ -117,29 +120,6 @@ export function byId( lists, toId = ( record ) => Number( record.id ) ) {
 	} );
 
 	return map;
-}
-
-/**
- * A list with one entry moved.
- *
- * @param {Array}  list  The list.
- * @param {number} index Which entry.
- * @param {number} by    How far: -1 up, 1 down.
- * @return {Array} A new list; the same entries when it cannot move.
- */
-export function moved( list, index, by ) {
-	const to = index + by;
-
-	if ( to < 0 || to >= list.length ) {
-		return [ ...list ];
-	}
-
-	const next = [ ...list ];
-	const [ entry ] = next.splice( index, 1 );
-
-	next.splice( to, 0, entry );
-
-	return next;
 }
 
 /**

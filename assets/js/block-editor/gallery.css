@@ -1,0 +1,102 @@
+/*
+ * The gallery's layout (block-editor/gallery.js), brought into the importing
+ * plugin's editor stylesheet by its build. Its colours and edges are those of
+ * the editor's own Featured Image panel, which it stands under.
+ */
+
+.sugarcommerce-gallery {
+	display: grid;
+	gap: 12px;
+	justify-items: start;
+}
+
+.sugarcommerce-gallery__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sugarcommerce-gallery__item {
+	position: relative;
+	aspect-ratio: 1;
+	margin: 0;
+	cursor: grab;
+}
+
+.sugarcommerce-gallery__item.is-dragged {
+	opacity: 0.35;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__image.components-button {
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	overflow: hidden;
+	border-radius: 2px;
+	background: #f0f0f0;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	cursor: inherit;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__image.components-button:focus-visible {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #3858e9);
+}
+
+.sugarcommerce-gallery__image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__remove.components-button {
+	position: absolute;
+	inset-block-start: 4px;
+	inset-inline-end: 4px;
+	width: 22px;
+	min-width: 22px;
+	height: 22px;
+	padding: 0;
+	border-radius: 50%;
+	background: #1e1e1e;
+	color: #fff;
+	opacity: 0;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__remove.components-button:hover {
+	background: #cc1818;
+	color: #fff;
+}
+
+.sugarcommerce-gallery__item:hover .sugarcommerce-gallery__remove.components-button,
+.sugarcommerce-gallery__item:focus-within .sugarcommerce-gallery__remove.components-button {
+	opacity: 1;
+}
+
+.sugarcommerce-gallery__item.is-dragged .sugarcommerce-gallery__remove.components-button {
+	opacity: 0;
+}
+
+/* Nothing hovers on a touch screen. */
+@media (hover: none) {
+	.sugarcommerce-gallery .sugarcommerce-gallery__remove.components-button {
+		opacity: 1;
+	}
+}
+
+/* With none yet: the size and the grey of "Set featured image". */
+.sugarcommerce-gallery .sugarcommerce-gallery__add.components-button:not(.is-link) {
+	justify-content: center;
+	width: 100%;
+	background: #f0f0f0;
+	color: #1e1e1e;
+}
+
+.sugarcommerce-gallery .sugarcommerce-gallery__add.components-button:not(.is-link):hover {
+	background: #ddd;
+}
