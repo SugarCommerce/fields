@@ -4206,6 +4206,8 @@ body.term-php .field-kit__accordion {
 	display: flex;
 	grid-area: 1 / 2 / 2 / 3;
 	align-self: center;
+	/* Taller than a line of text, and its row is to be no taller. */
+	margin-block: -4px;
 	margin-inline-end: 28px;
 	padding-top: 12px;
 }
