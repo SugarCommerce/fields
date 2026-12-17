@@ -4247,6 +4247,9 @@ body.term-php .field-kit__accordion {
 	width: auto;
 	margin: 0;
 	padding: 0;
+	/* Where one ends and the other starts: without it the second reads as
+	   part of what is typed in the first, not as something to choose. */
+	border-inline-start: 1px solid #c3c4c7;
 }
 
 .wp-core-ui .field-kit__field .field-kit__joined.field-kit__joined :is(.field-kit__money, input, select),
