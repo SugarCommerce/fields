@@ -41,17 +41,27 @@ vi.mock( '@wordpress/block-editor', () => ( {
 } ) );
 vi.mock( '@wordpress/components', () => ( {
 	Button: ( { label, icon, size, showTooltip, variant, ...props } ) => {
-		const { __next40pxDefaultSize: tall, children, ...rest } = props;
+		const {
+			__next40pxDefaultSize: tall,
+			tooltipPosition,
+			children,
+			...rest
+		} = props;
 
 		return createElement(
 			'button',
-			{ type: 'button', 'aria-label': label, ...rest },
+			{
+				type: 'button',
+				'aria-label': label,
+				'data-tooltip': showTooltip ? label : undefined,
+				...rest,
+			},
 			children
 		);
 	},
 } ) );
 
-const { ImageGallery, joined, thumbnail, worded } =
+const { ImageGallery, joined, thumbnail, titleOf, worded } =
 	await import( '../../assets/js/block-editor/gallery.js' );
 
 /**
@@ -72,6 +82,7 @@ async function act( what ) {
  */
 const picture = ( id ) => ( {
 	id,
+	title: { rendered: `Kit &amp; loops ${ id }` },
 	source_url: `full-${ id }.jpg`,
 	media_details: { sizes: { medium: { source_url: `${ id }.jpg` } } },
 } );
@@ -165,6 +176,7 @@ test( 'the pictures are drawn small, in their order, whatever order they are rea
 
 	expect( shown() ).toEqual( [ '8.jpg', '3.jpg', '5.jpg' ] );
 	expect( images()[ 1 ].getAttribute( 'aria-label' ) ).toBe( 'Image 2 of 3' );
+	expect( images()[ 1 ].dataset.tooltip ).toBe( 'Edit Kit & loops 3' );
 } );
 
 test( 'those chosen are added at the end, each once', async () => {
@@ -280,4 +292,8 @@ test( 'what it works out', () => {
 		thumbnail( { url: 'full.jpg', sizes: { thumbnail: { url: 's.jpg' } } } )
 	).toBe( 's.jpg' );
 	expect( thumbnail( undefined ) ).toBe( '' );
+	expect( titleOf( { title: 'From the library' } ) ).toBe(
+		'From the library'
+	);
+	expect( titleOf( undefined ) ).toBe( '' );
 } );

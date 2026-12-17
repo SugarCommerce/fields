@@ -27,6 +27,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import { decodeEntities } from '@wordpress/html-entities';
 import { closeSmall } from '@wordpress/icons';
 
 import { moved } from './order';
@@ -39,6 +40,8 @@ export const GALLERY_LABELS = {
 	editTitle: 'Edit gallery',
 	// `{number}` and `{total}`: which picture, of how many.
 	image: 'Image {number} of {total}',
+	// `{title}`: the picture's, shown over it under the pointer.
+	edit: 'Edit {title}',
 	remove: 'Remove image {number}',
 	moved: 'Image moved to {number} of {total}',
 	removed: 'Image removed',
@@ -98,6 +101,16 @@ export function thumbnail( picture ) {
 		picture?.url ||
 		''
 	);
+}
+
+/**
+ * What a picture is called.
+ *
+ * @param {Object} picture The picture, from either.
+ * @return {string} Its title, empty when there is none.
+ */
+export function titleOf( picture ) {
+	return decodeEntities( picture?.title?.rendered ?? picture?.title ?? '' );
 }
 
 /**
@@ -219,6 +232,7 @@ export function ImageGallery( {
 	const image = ( id, at, open ) => {
 		const numbers = { number: at + 1, total: shown.length };
 		const src = thumbnail( known.get( id ) );
+		const title = titleOf( known.get( id ) );
 
 		return h(
 			'li',
@@ -259,6 +273,9 @@ export function ImageGallery( {
 					className: `${ base }__image`,
 					'aria-label': worded( words.image, numbers ),
 					'aria-describedby': helpId,
+					label: title && worded( words.edit, { title } ),
+					showTooltip: !! title,
+					tooltipPosition: 'top',
 					onClick: open,
 					onKeyDown: ( event ) => pressed( event, at ),
 				},
@@ -269,7 +286,7 @@ export function ImageGallery( {
 				icon: closeSmall,
 				size: 'small',
 				label: worded( words.remove, numbers ),
-				showTooltip: false,
+				tooltipPosition: 'top',
 				onClick: () => remove( at ),
 			} )
 		);

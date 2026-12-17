@@ -31,46 +31,45 @@
 	opacity: 0.35;
 }
 
+/* Each as WordPress draws the featured image: a dashed frame with the
+   picture inside it, and under the pointer a cross on a white square in
+   its corner. */
 .sugarcommerce-gallery .sugarcommerce-gallery__image.components-button {
 	display: block;
 	width: 100%;
 	height: 100%;
-	padding: 0;
-	overflow: hidden;
-	border-radius: 2px;
-	background: #f0f0f0;
-	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	padding: 4px;
+	border: 1px dashed #949494;
+	border-radius: 4px;
+	background: none;
+	box-shadow: none;
 	cursor: inherit;
 }
 
 .sugarcommerce-gallery .sugarcommerce-gallery__image.components-button:focus-visible {
-	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wp-admin-theme-color, #3858e9);
+	outline: var(--wp-admin-border-width-focus, 2px) solid var(--wp-admin-theme-color, #3858e9);
+	outline-offset: var(--wp-admin-border-width-focus, 2px);
 }
 
 .sugarcommerce-gallery__image img {
 	display: block;
 	width: 100%;
 	height: 100%;
+	border-radius: 2px;
 	object-fit: cover;
 }
 
 .sugarcommerce-gallery .sugarcommerce-gallery__remove.components-button {
 	position: absolute;
-	inset-block-start: 4px;
-	inset-inline-end: 4px;
-	width: 22px;
-	min-width: 22px;
-	height: 22px;
+	inset-block-start: 5px;
+	inset-inline-end: 5px;
+	width: 24px;
+	min-width: 24px;
+	height: 24px;
 	padding: 0;
-	border-radius: 50%;
-	background: #1e1e1e;
-	color: #fff;
+	border-radius: 2px;
+	background: #fff;
 	opacity: 0;
-}
-
-.sugarcommerce-gallery .sugarcommerce-gallery__remove.components-button:hover {
-	background: #cc1818;
-	color: #fff;
 }
 
 .sugarcommerce-gallery__item:hover .sugarcommerce-gallery__remove.components-button,

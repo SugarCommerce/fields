@@ -467,7 +467,7 @@ const [ gallery, setGallery ] = useEntityProp( 'postType', 'my_product', 'my_gal
 `value` is a list of attachment ids in order, and `onChange` is given the new
 one; keeping it is the caller's, as a field of the post's in the REST API
 above. `labels` (`GALLERY_LABELS`: `add`, `addTitle`, `editTitle`, `image`,
-`remove`, `moved`, `removed`, `help`) are its words. Its layout is
+`edit`, `remove`, `moved`, `removed`, `help`) are its words. Its layout is
 `gallery.css`, which the importing build puts in its editor stylesheet, under
 `sugarcommerce-gallery` with `className` beside it.
 
