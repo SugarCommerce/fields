@@ -10,7 +10,7 @@
  *
  * A picture is pressed to open WordPress's own gallery window, where they
  * can be put in order too and each one's alt text and caption written; the
- * link under them adds more. From the keyboard, the arrow keys move the
+ * button under them adds more. From the keyboard, the arrow keys move the
  * picture with the focus and Delete takes it out.
  *
  * What is kept is the list of ids; nothing is stored here. The words are the
@@ -326,8 +326,7 @@ export function ImageGallery( {
 						Button,
 						{
 							className: `${ base }__add`,
-							variant: ids.length ? 'link' : undefined,
-							__next40pxDefaultSize: ! ids.length,
+							__next40pxDefaultSize: true,
 							onClick: open,
 						},
 						words.add
