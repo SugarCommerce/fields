@@ -119,6 +119,25 @@ const FILES = {
 		thumb: { src: '/audio.svg' },
 		mediaLink: { site: 'SoundCloud', player: '<p id="it"></p>' },
 	},
+	// With what it is, as the library says of every file.
+	6: {
+		id: 6,
+		type: 'image',
+		title: 'Cover',
+		filename: 'cover.jpg',
+		url: '/cover-full.jpg',
+		icon: '/image.svg',
+		sizes: { medium: { url: '/cover-small.jpg' } },
+	},
+	7: {
+		id: 7,
+		type: 'video',
+		title: 'Teaser',
+		filename: 'teaser.mp4',
+		url: '/teaser.mp4',
+		icon: '/video.svg',
+		thumb: { src: '/video.svg' },
+	},
 };
 
 let root;
@@ -393,6 +412,43 @@ test( 'a video file plays in a window', async () => {
 	expect( document.querySelector( '[role=dialog] video' ).src ).toContain(
 		'/walk.mp4'
 	);
+} );
+
+test( 'pictures and videos share a grid, where only a video plays', async () => {
+	await draw(
+		[
+			{ id: 6, title: '', link: false },
+			{ id: 7, title: '', link: false },
+		],
+		{ kind: [ 'image', 'video' ] }
+	);
+
+	const [ image, video ] = document.querySelectorAll(
+		'.sugarcommerce-gallery__item'
+	);
+
+	expect( image.querySelector( 'img' ).src ).toContain( '/cover-small.jpg' );
+	expect( video.querySelector( 'video' ).src ).toContain( '/teaser.mp4' );
+	expect( named( 'Play Cover' ) ).toBeNull();
+	expect(
+		document.querySelector( '.sugarcommerce-gallery__title' )
+	).toBeNull();
+
+	await press( 'Play Teaser' );
+	expect( document.querySelector( '[role=dialog] video' ) ).toBeTruthy();
+
+	expect( editor.frames.add.allowedTypes ).toEqual( [ 'image', 'video' ] );
+	expect( editor.frames.add.modalClass ).toBe( 'takes-media-links' );
+	expect( editor.frames[ 6 ].modalClass ).toBe( 'takes-media-links' );
+} );
+
+test( 'one in a shared grid is blank until it is known what it is', async () => {
+	window.wp.media.query = () => ( { more: () => ( { done: () => {} } ) } );
+	await draw( [ { id: 6, title: '', link: false } ], {
+		kind: [ 'image', 'video' ],
+	} );
+
+	expect( named( 'Item 1, 1 of 1' ).innerHTML ).toBe( '' );
 } );
 
 test( 'the media library is the one way in', async () => {

@@ -1,25 +1,30 @@
 /**
- * Audio or video for the block editor's sidebar, as tiles like the image
- * gallery's (gallery.js), from the media library.
+ * Audio or video, or pictures and videos together, for the block editor's
+ * sidebar, as tiles like the image gallery's (gallery.js), from the media
+ * library.
  *
  * Source for a plugin's own build to import, as pickers.js is:
  *
  *     import { MediaGallery } from '…/sugarcommerce/fields/assets/js/block-editor/media-gallery';
  *
  *     <MediaGallery kind="audio" value={ items } onChange={ setItems } />
+ *     <MediaGallery kind={ [ 'image', 'video' ] } value={ items } onChange={ setItems } />
  *
  * A tile shows the file's picture from the media library -- an audio file's
  * cover art, a video's first frame -- or an icon and what it is (MP3, WAV),
  * with its title under it. Under the pointer it has a play button: audio
  * plays where it is until stopped, one at a time, and a video opens in a
  * window. Pressing the tile opens the media library on the file, where its
- * title, caption and picture are changed.
+ * title, caption and picture are changed. A grid with pictures in it has no
+ * titles under its tiles, as the image gallery has none, and its videos'
+ * play buttons are always there, to tell them from the pictures.
  *
  * With sugarcommerce/media-links the library holds links too, to YouTube,
  * SoundCloud and the rest, and hands one over with what it knows of it
  * (`mediaLink`). One is added, named and pictured there as a file is; here it
  * says its site where a file says what it is, and its player opens in the
- * window.
+ * window. A window for pictures and videos asks it for its box to paste a link
+ * in, with the class `takes-media-links`.
  *
  * Each item is `{ id, title, link }`: the attachment, a title of its own when
  * it has one, and whether it is a link. Nothing is stored here. The words are
@@ -37,6 +42,7 @@ import {
 import { decodeEntities } from '@wordpress/html-entities';
 import { audio, play as playIcon, video } from '@wordpress/icons';
 
+import { thumbnail } from './gallery';
 import { BASE, Tiles, worded } from './tiles';
 
 /** Its words, unless the caller gives its own. */
@@ -56,6 +62,9 @@ export const MEDIA_LABELS = {
 	removed: '{title} removed',
 	help: 'Press the arrow keys to move this, or Delete to remove it.',
 };
+
+/** Has sugarcommerce/media-links offer its box in a window for pictures too. */
+const TAKES_LINKS = 'takes-media-links';
 
 /** The icon of one without a picture. */
 const ICONS = { audio, video };
@@ -110,12 +119,17 @@ export function withMore( items, more ) {
 
 /**
  * The picture a file has in the media library: an audio file's cover art, or
- * the one chosen for a video. WordPress gives its own icon for one without.
+ * the one chosen for a video; a picture's own, small. WordPress gives its own
+ * icon for one without.
  *
  * @param {Object} file The file, as the media library gives it.
  * @return {string} Its address, empty for none.
  */
 export function coverOf( file ) {
+	if ( 'image' === file?.type ) {
+		return thumbnail( file );
+	}
+
 	const src = file?.thumb?.src || file?.image?.src || '';
 
 	return src && src !== file.icon ? src : '';
@@ -257,7 +271,7 @@ function Player( { title, file, player, onClose } ) {
  * The gallery.
  *
  * @param {Object}                    props             The props.
- * @param {string}                    props.kind        `audio` or `video`.
+ * @param {string|string[]}           props.kind        `audio`, `video` or `image`, or several.
  * @param {Object[]}                  props.value       The items, in order: `{ id, title, link }`.
  * @param {(items: Object[]) => void} props.onChange    Given the new list.
  * @param {(file: Object) => void}    [props.onFile]    Told of each file chosen, as the media library gives it.
@@ -274,6 +288,8 @@ export function MediaGallery( {
 	className = '',
 } ) {
 	const words = { ...MEDIA_LABELS, ...labels };
+	const kinds = [].concat( kind );
+	const pictures = kinds.includes( 'image' );
 	const items = withMore( [], value || [] );
 	const { known, learn } = useFiles(
 		items.map( ( { id } ) => Number( id ) )
@@ -281,13 +297,15 @@ export function MediaGallery( {
 	const { playing, play, stop } = usePlayer();
 	const [ open, setOpen ] = useState( null );
 
-	// What is shown of one: its title, its picture, what it is and what
-	// there is to play.
+	// What is shown of one: its kind, empty until it is known which; its
+	// title, its picture, what it is and what there is to play.
 	const about = ( item ) => {
 		const file = known.get( Number( item.id ) );
 		const link = file?.mediaLink;
+		const is = 1 === kinds.length ? kinds[ 0 ] : file?.type || '';
 
 		return {
+			is,
 			title:
 				item.title ||
 				decodeEntities( file?.title || '' ) ||
@@ -295,7 +313,7 @@ export function MediaGallery( {
 				'',
 			cover: coverOf( file ),
 			type: typeOf( file ),
-			file: link ? '' : file?.url || '',
+			file: link || 'image' === is ? '' : file?.url || '',
 			player: link?.player || '',
 		};
 	};
@@ -333,13 +351,17 @@ export function MediaGallery( {
 
 	// What a tile shows; `over` is whether a play button can be over it, and
 	// whether it is playing now.
-	const picture = ( { cover, type, file }, over ) => {
+	const picture = ( { is, cover, type, file }, over ) => {
 		if ( cover ) {
 			return h( 'img', { src: cover, alt: '', draggable: false } );
 		}
 
+		if ( ! ICONS[ is ] ) {
+			return null;
+		}
+
 		// A moment in, where most have something to see.
-		return 'video' === kind && file
+		return 'video' === is && file
 			? h( 'video', {
 					src: `${ file }#t=0.5`,
 					preload: 'metadata',
@@ -350,7 +372,7 @@ export function MediaGallery( {
 			: h(
 					'span',
 					{ className: classes( `${ BASE }__type`, over ) },
-					h( Icon, { icon: ICONS[ kind ] } ),
+					h( Icon, { icon: ICONS[ is ] } ),
 					type
 				);
 	};
@@ -387,7 +409,7 @@ export function MediaGallery( {
 					className: classes( `${ BASE }__play`, {
 						'has-type':
 							! shown.cover &&
-							! ( 'video' === kind && shown.file ),
+							! ( 'video' === shown.is && shown.file ),
 						'is-playing': sounding,
 					} ),
 					icon: sounding ? stopIcon : playIcon,
@@ -397,7 +419,7 @@ export function MediaGallery( {
 					onClick: () => {
 						if ( sounding ) {
 							stop();
-						} else if ( 'audio' === kind && shown.file ) {
+						} else if ( 'audio' === shown.is && shown.file ) {
 							play( key, shown.file );
 						} else {
 							stop();
@@ -409,16 +431,18 @@ export function MediaGallery( {
 						}
 					},
 				} ),
-			h(
-				'span',
-				{ key: 'title', className: `${ BASE }__title` },
-				shown.title
-			),
+			! pictures &&
+				h(
+					'span',
+					{ key: 'title', className: `${ BASE }__title` },
+					shown.title
+				),
 		];
 
 		return h( MediaUpload, {
 			title: words.editTitle,
-			allowedTypes: [ kind ],
+			allowedTypes: kinds,
+			modalClass: TAKES_LINKS,
 			value: Number( item.id ),
 			onSelect: ( file ) => {
 				if ( Number( file.id ) === Number( item.id ) ) {
@@ -445,7 +469,11 @@ export function MediaGallery( {
 	return h(
 		'div',
 		{
-			className: [ BASE, `${ BASE }--${ kind }`, className ]
+			className: [
+				BASE,
+				`${ BASE }--${ pictures ? 'pictures' : kinds[ 0 ] }`,
+				className,
+			]
 				.filter( Boolean )
 				.join( ' ' ),
 		},
@@ -475,7 +503,8 @@ export function MediaGallery( {
 			null,
 			h( MediaUpload, {
 				title: words.addTitle,
-				allowedTypes: [ kind ],
+				allowedTypes: kinds,
+				modalClass: TAKES_LINKS,
 				multiple: 'add',
 				value: [],
 				onSelect: ( files ) =>

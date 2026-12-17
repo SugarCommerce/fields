@@ -473,7 +473,8 @@ above. `labels` (`GALLERY_LABELS`: `add`, `addTitle`, `editTitle`, `image`,
 
 ### Audio and video in the sidebar
 
-`assets/js/block-editor/media-gallery.js` is the same grid for audio or video.
+`assets/js/block-editor/media-gallery.js` is the same grid for audio or video, or
+for pictures and videos together.
 A tile shows the file's picture from the media library (an audio file's cover
 art) or an icon and what it is (MP3, WAV), with its title under it. Under the
 pointer it has a play button: audio plays where it is until it is stopped, one
@@ -491,9 +492,10 @@ import { MediaGallery } from '../../../my-plugin/libraries/sugarcommerce/fields/
 />;
 ```
 
-`kind` is `audio` or `video`. `value` is a list of `{ id, title, link }` in
-order: the attachment, a `title` where it has one of its own, and whether it
-is a link. `onFile( file )` is told of each file chosen, as the media library
+`kind` is `audio` or `video`, or `[ 'image', 'video' ]` for a gallery of both,
+whose tiles have no titles under them and whose videos always show a play
+button. `value` is a list of `{ id, title, link }` in order: the attachment, a
+`title` where it has one of its own, and whether it is a link. `onFile( file )` is told of each file chosen, as the media library
 gives it. `labels` (`MEDIA_LABELS`) are its words, and its layout is
 `gallery.css` too.
 

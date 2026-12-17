@@ -190,6 +190,21 @@
 	inset-block-start: calc(50% - 18px);
 }
 
+/* Among pictures: always there, as it is what says a tile is a video, and
+   in the middle of a tile with no title under it. */
+.sugarcommerce-gallery--pictures .sugarcommerce-gallery__play.components-button {
+	inset-block-start: 50%;
+	opacity: 1;
+}
+
+.sugarcommerce-gallery--pictures .sugarcommerce-gallery__type.has-play svg {
+	visibility: hidden;
+}
+
+.sugarcommerce-gallery--pictures .sugarcommerce-gallery__play.has-type.components-button {
+	inset-block-start: calc(50% - 10px);
+}
+
 .sugarcommerce-gallery__item:hover .sugarcommerce-gallery__type.has-play svg,
 .sugarcommerce-gallery__item:focus-within .sugarcommerce-gallery__type.has-play svg,
 .sugarcommerce-gallery__type.is-playing svg {
