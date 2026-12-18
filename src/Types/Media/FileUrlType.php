@@ -53,8 +53,14 @@ final class FileUrlType extends FileType {
 
 		$wrapper = new Attributes();
 		$wrapper->add_class( 'field-kit__media', 'field-kit__media--file_url' );
-		$wrapper->set( 'data-frame-title', $this->frame_title() );
+		$wrapper->set( 'data-frame-title', $this->frame_title( $field ) );
+		$wrapper->set_if( '' !== (string) $field->get( 'frame_button', '' ), 'data-choose-label', (string) $field->get( 'frame_button', '' ) );
+		$wrapper->set_if( '' !== $this->picker_mime( $field ), 'data-mime-type', $this->picker_mime( $field ) );
 		$wrapper->set( 'data-returns', 'url' );
+
+		// Several chosen at once in a repeater's row: the first is the
+		// row's, each of the others gets a row of its own.
+		$wrapper->set_if( 'rows' === $field->get( 'multiple' ) && $field->get( 'inline', false ), 'data-multiple', 'rows' );
 		$wrapper->set_if( '' !== self::upload_params( $field ), 'data-upload-params', self::upload_params( $field ) );
 		$wrapper->set_if( $field->has( 'accept' ), 'data-accept', implode( ',', array_map( 'strval', (array) $field->get( 'accept', [] ) ) ) );
 
@@ -268,6 +274,22 @@ final class FileUrlType extends FileType {
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'accept', 'protocols', 'sources' ] );
+		return array_merge( parent::config_keys(), [ 'accept', 'protocols', 'sources', 'frame_title', 'frame_button', 'multiple' ] );
+	}
+
+	/**
+	 * The media library's title: the field's `frame_title`, where it has
+	 * one.
+	 *
+	 * @param Field|null $field The field.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	#[\Override]
+	protected function frame_title( ?Field $field = null ): string {
+		$title = null === $field ? '' : (string) $field->get( 'frame_title', '' );
+
+		return '' !== $title ? $title : parent::frame_title( $field );
 	}
 }

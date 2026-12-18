@@ -1780,6 +1780,27 @@ echo GalleryType::images( $ids, 'large', [ 'class' => 'product-gallery' ] ); // 
 GalleryType::alt( 128 ); // the alt text the library holds
 ```
 
+## A file address's media library
+
+A `file_url` field's library takes the field's `frame_title` and
+`frame_button` (its title and its button's words) and `library` (the kind
+of file it shows, `audio` say). In a repeater's row, `'multiple' => 'rows'`
+lets several files be chosen at once: the first is that row's, each of the
+others gets a row of its own after it (until the repeater's `max_rows`).
+
+Whatever a media field is given -- from the library or another source --
+it says with `field-kit:media-chosen` on the field, bubbling, after its
+value's `change`, `detail.attachment` being the file as the media library
+gives it: for a script that keeps more of the file than the address, its
+title or its id.
+
+```js
+document.addEventListener( 'field-kit:media-chosen', ( event ) => {
+	const row = event.target.closest( '.field-kit__repeater-row' );
+	const { id, title } = event.detail.attachment;
+} );
+```
+
 ## More places a file can come from
 
 A `file_url` can be filled from somewhere besides the media library -- a

@@ -1,9 +1,15 @@
 /**
  * Media: one image or file, chosen from the media library or a file source
  * another plugin offers.
+ *
+ * Whatever is chosen is said on the field with `field-kit:media-chosen`
+ * (bubbling; `detail.attachment`, as the media library gives it), after
+ * its value's `change`, for a script that wants more of the file than the
+ * value keeps -- its title, its id beside an address.
  */
 
 import { ours } from '../../lib/dom';
+import Repeater from '../structure/repeater';
 
 const Media = {
 	/**
@@ -194,16 +200,76 @@ const Media = {
 		Media.uploadParams( wrap, frame );
 
 		frame.on( 'select', function () {
+			const chosen = frame.state().get( 'selection' ).toJSON();
+
+			if ( wrap.dataset.multiple === 'rows' ) {
+				Media.intoRows( wrap, chosen );
+
+				return;
+			}
+
 			// One after another, where a field takes several: each is said
 			// with a `change` of its own.
-			frame
-				.state()
-				.get( 'selection' )
-				.toJSON()
-				.forEach( ( chosen ) => Media.apply( wrap, chosen ) );
+			chosen.forEach( ( one ) => Media.apply( wrap, one ) );
 		} );
 
 		frame.open();
+	},
+
+	/**
+	 * Several files for a field in a repeater's row (`multiple` `rows`):
+	 * the first is this row's, and each of the others gets a row of its
+	 * own after it, the same field filled, until the repeater takes no
+	 * more.
+	 *
+	 * @param {Element}  wrap   The field.
+	 * @param {Object[]} chosen The files, as the media library gives them.
+	 */
+	intoRows( wrap, chosen ) {
+		const row = wrap.closest( '.field-kit__repeater-row' );
+		const list = row && row.parentElement.closest( '.field-kit__repeater' );
+		const name =
+			wrap.querySelector( '.field-kit__media-value' )?.name || '';
+		const key = ( name.match( /(\[[^\]]+\])$/ ) || [] )[ 1 ];
+		let after = row;
+
+		chosen.forEach( ( attachment, at ) => {
+			if ( 0 === at ) {
+				Media.apply( wrap, attachment );
+
+				return;
+			}
+
+			const added =
+				list && key && after
+					? Repeater.add(
+							list,
+							row.dataset.layout || '',
+							after,
+							null,
+							true
+						)
+					: null;
+			const into = added
+				? Array.from(
+						added.querySelectorAll( '.field-kit__media' )
+					).find(
+						( field ) =>
+							field.closest( '.field-kit__repeater-row' ) ===
+								added &&
+							(
+								field.querySelector( '.field-kit__media-value' )
+									?.name || ''
+							).endsWith( key )
+					)
+				: null;
+
+			after = into ? added : null;
+
+			if ( into ) {
+				Media.apply( into, attachment );
+			}
+		} );
 	},
 
 	/**
@@ -290,6 +356,13 @@ const Media = {
 		if ( clear ) {
 			clear.hidden = false;
 		}
+
+		wrap.dispatchEvent(
+			new window.CustomEvent( 'field-kit:media-chosen', {
+				bubbles: true,
+				detail: { attachment },
+			} )
+		);
 	},
 
 	/**
