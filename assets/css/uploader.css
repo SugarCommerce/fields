@@ -1,0 +1,234 @@
+/**
+ * The file uploader (SugarCommerce\Fields\Uploader). Neutral: the text
+ * colour mixed for lines and tints, and a block theme's radius and
+ * surface tokens where it has them, so it suits light and dark alike.
+ *
+ * Enqueued with its markup, by Uploader::markup().
+ */
+
+.sugarcommerce-uploader {
+	--sugarcommerce-uploader-line: var(
+		--wp--custom--line-strong,
+		color-mix(in srgb, currentColor 26%, transparent)
+	);
+	--sugarcommerce-uploader-tint: var(
+		--wp--preset--color--surface,
+		color-mix(in srgb, currentColor 6%, transparent)
+	);
+	--sugarcommerce-uploader-radius: var(--wp--custom--radius, 6px);
+
+	display: grid;
+	gap: 0.75rem;
+}
+
+.sugarcommerce-uploader__zone {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.85rem;
+	align-items: center;
+	padding: 1rem 1.1rem;
+	border: 1px dashed var(--sugarcommerce-uploader-line);
+	border-radius: var(--sugarcommerce-uploader-radius);
+	cursor: pointer;
+	transition:
+		background-color 0.15s,
+		border-color 0.15s;
+}
+
+.sugarcommerce-uploader:not(.is-ready) .sugarcommerce-uploader__browse {
+	display: none;
+}
+
+.sugarcommerce-uploader__zone:hover,
+.sugarcommerce-uploader.is-dragging .sugarcommerce-uploader__zone {
+	border-color: currentcolor;
+	background: var(--sugarcommerce-uploader-tint);
+}
+
+.sugarcommerce-uploader.is-full .sugarcommerce-uploader__zone {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.sugarcommerce-uploader__icon {
+	flex: none;
+	opacity: 0.7;
+}
+
+.sugarcommerce-uploader__text {
+	display: grid;
+	flex: 1 1 12rem;
+	gap: 0.1rem;
+	margin: 0;
+	line-height: 1.35;
+}
+
+.sugarcommerce-uploader__label {
+	font-weight: 600;
+}
+
+.sugarcommerce-uploader__hint,
+.sugarcommerce-uploader__count {
+	font-size: var(--wp--preset--font-size--small, 0.875rem);
+	color: var(
+		--wp--preset--color--muted,
+		color-mix(in srgb, currentColor 65%, transparent)
+	);
+}
+
+.sugarcommerce-uploader__count {
+	margin: 0;
+}
+
+.sugarcommerce-uploader__count:empty {
+	display: none;
+}
+
+.sugarcommerce-uploader__browse {
+	padding: 0.4rem 1rem;
+	border: 1px solid var(--sugarcommerce-uploader-line);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small, 0.875rem);
+	cursor: pointer;
+}
+
+.sugarcommerce-uploader__browse:hover:not(:disabled) {
+	border-color: currentcolor;
+}
+
+.sugarcommerce-uploader__browse:focus-visible,
+.sugarcommerce-uploader__remove:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.sugarcommerce-uploader__browse:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+/* The form the file is dragged over says it will take it. */
+.sugarcommerce-uploader-dragging {
+	outline: 2px dashed currentcolor;
+	outline-offset: 6px;
+	border-radius: var(--wp--custom--radius, 6px);
+}
+
+.sugarcommerce-uploader__tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sugarcommerce-uploader__tiles:empty {
+	display: none;
+}
+
+.sugarcommerce-uploader__tile {
+	position: relative;
+	width: 4.75rem;
+}
+
+.sugarcommerce-uploader__picture {
+	display: grid;
+	place-items: center;
+	width: 4.75rem;
+	height: 4.75rem;
+	overflow: hidden;
+	border-radius: var(--wp--custom--radius-small, 4px);
+	background: var(--sugarcommerce-uploader-tint);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.sugarcommerce-uploader__picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* While it goes: dimmed, with a ring filling round it. */
+.sugarcommerce-uploader__progress {
+	display: none;
+}
+
+.sugarcommerce-uploader__tile.is-uploading
+	.sugarcommerce-uploader__picture
+	img {
+	opacity: 0.45;
+}
+
+.sugarcommerce-uploader__tile.is-uploading .sugarcommerce-uploader__progress {
+	position: absolute;
+	inset-block-start: calc(2.375rem - 14px);
+	inset-inline-start: calc(2.375rem - 14px);
+	display: block;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: conic-gradient(
+		currentcolor calc(var(--progress, 0) * 1%),
+		color-mix(in srgb, currentcolor 22%, transparent) 0
+	);
+	mask: radial-gradient(
+		farthest-side,
+		transparent calc(100% - 4px),
+		#000 calc(100% - 3px)
+	);
+}
+
+.sugarcommerce-uploader__tile.is-error .sugarcommerce-uploader__picture {
+	outline: 2px solid #d63638;
+	outline-offset: -2px;
+}
+
+.sugarcommerce-uploader__tile.is-error .sugarcommerce-uploader__picture img {
+	opacity: 0.35;
+}
+
+.sugarcommerce-uploader__error {
+	display: block;
+	margin-block-start: 0.3rem;
+	font-size: 0.75rem;
+	line-height: 1.3;
+	color: #d63638;
+}
+
+.sugarcommerce-uploader__error:empty {
+	display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	.sugarcommerce-uploader__error {
+		color: #f86368;
+	}
+}
+
+.sugarcommerce-uploader__remove {
+	position: absolute;
+	inset-block-start: -0.45rem;
+	inset-inline-end: -0.45rem;
+	display: grid;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--wp--preset--color--contrast, CanvasText);
+	color: var(--wp--preset--color--base, Canvas);
+	cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sugarcommerce-uploader__zone {
+		transition: none;
+	}
+}

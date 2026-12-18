@@ -1513,6 +1513,41 @@ the stylesheet registered as a classic style. Its action buttons ask their
 `confirm` this way, with yes in the button's words, and
 `modules.Guard.confirm( element )` is a promise.
 
+## A file uploader
+
+`Uploader::markup()` draws a box to drop files on -- or anywhere on its
+form, which lights up while something is dragged over it -- paste them
+into, or browse from: a tile for each file with its picture, its progress
+and its error, a way to take it off, a count against the limit, and each of
+those said to a screen reader. For a buyer's photos with a review, say, in
+the admin or on a storefront; it enqueues its own script and stylesheet
+(one handle, `Uploader::id()`).
+
+```php
+use SugarCommerce\Fields\Uploader;
+
+echo Uploader::markup( [
+	'name'      => 'photos[]',
+	'label'     => __( 'Add photos', 'my-plugin' ),
+	'accept'    => [ 'image/jpeg', 'image/png', 'image/webp' ],
+	'max_files' => 4,
+	'max_size'  => 8 * MB_IN_BYTES,
+] );
+```
+
+What the browser checks -- the type, the size, how many -- is a courtesy:
+the route that takes the files checks them again. With `endpoint`, each file
+is sent there as soon as it is added; without, the form sends them. In the
+browser, `window.sugarcommerceUploader.get( element )` is the uploader:
+`files()` the files waiting, `upload( { url, field, data, headers, identify
+} )` to send them one by one, `addExisting( [ { id, url, name } ] )` for files
+already there, `reset()`; it fires `sugarcommerce-uploader:change`, and
+`sugarcommerce-uploader:remove` with the `id` of a file already there that
+was taken off. An uploader added to the page later is set up with
+`window.sugarcommerceUploader.init( root )`. The stylesheet is neutral -- the
+text colour mixed for lines and tints -- and every class is
+`sugarcommerce-uploader*`, for a theme to style.
+
 ## Preview
 
 **`preview`** -- what the server makes of what is being typed, drawn as it
