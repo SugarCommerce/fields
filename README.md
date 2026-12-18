@@ -1718,6 +1718,10 @@ and are stored as `[ [ 'path' => …, 'label' => … ], … ]`.
 	'upload_params' => [ 'my_private' => 1 ],
 	'describe'      => fn( string $path ): array => [ 'meta' => my_size( $path ) ], // name, kind, source, meta, picture
 	'below'         => fn( string $path, $field, array $about ): string => my_note( $path ), // under the file; $about is describe's answer
+	'checkboxes'    => [ // a box under each file, kept in its row
+		'my_stamp' => [ 'label' => __( 'Stamp each page', 'my-plugin' ), 'tooltip' => '…', 'kinds' => [ 'pdf' ] ],
+	],
+	'shared'        => true,               // the same file on two lists of the form says the same
 	'sanitize_path' => 'my_sanitize_path',
 	'strings'       => [ 'drop' => __( 'or drop your files here', 'my-plugin' ) ],
 ],
@@ -1733,6 +1737,17 @@ the same rules, and its hidden `.field-kit__attachment-path` sends `change`.
 A value is kept when it is a link on the web, an address in one of
 `protocols` or a source's, or -- with `paths` -- a plain path; the same one
 twice is kept once.
+
+`checkboxes` puts a box under each file, a yes or no kept in the row beside
+its path (`[ 'path' => …, 'my_stamp' => true ]`). A box is offered only
+under a file of a kind it names, or every file where it names none: under
+any other it is hidden and sends nothing, and it appears as soon as a file
+of its kind is put in a row. A box drawn sends its answer either way; a row
+sent without the key -- from the REST API, say -- leaves it as it was, so
+what a box means stays the plugin's to decide. With `shared`, a file is one
+thing on every list of the form, as a file on two prices is: its name and
+its boxes say the same in each, as either is changed, and a file just put in
+a row says what another list already says of it.
 
 ## Unsaved changes
 

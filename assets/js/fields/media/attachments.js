@@ -6,13 +6,16 @@
  * This adds to it: a file chosen in the media library or a file source, and
  * files dropped on the list, uploaded one after another as that window
  * uploads them (upload.js). Each becomes a row drawn by the rules the server
- * handed over on the bar (`data-attachments`). And, where files may be
- * renamed, the box a name is written in.
+ * handed over on the bar (`data-attachments`). Where files may be renamed,
+ * the box a name is written in. The checkboxes under a file
+ * (`checkboxes`), each shown only under a file of a kind it is offered for.
+ * And, where a file is one thing on every list of the form (`shared`), its
+ * name and boxes kept the same in each.
  *
- * A plugin that keeps more about a file than its path -- a box under a PDF
- * -- listens for `change` on a row's path input
- * (`.field-kit__attachment-path`), which is sent when a row is given its
- * file, and for `input` on its name (`.field-kit__attachment-label`).
+ * A plugin that keeps more about a file than its path listens for `change`
+ * on a row's path input (`.field-kit__attachment-path`), which is sent when
+ * a row is given its file, and for `input` on its name
+ * (`.field-kit__attachment-label`).
  */
 
 import { announce, bound, mine, ours } from '../../lib/dom';
@@ -213,14 +216,14 @@ function label( wrap, row ) {
 	if ( remove ) {
 		remove.setAttribute(
 			'aria-label',
-			( strings.remove || 'Remove %s' ).replace( '%s', name )
+			( strings.remove || 'Remove %s' ).replace( '%s', () => name )
 		);
 	}
 
 	if ( pencil ) {
 		pencil.setAttribute(
 			'aria-label',
-			( strings.rename || 'Rename %s' ).replace( '%s', name )
+			( strings.rename || 'Rename %s' ).replace( '%s', () => name )
 		);
 	}
 
@@ -230,7 +233,7 @@ function label( wrap, row ) {
 		// and survives a move.
 		const template = (
 			strings.reorder || 'Reorder %s, {position} of {total}'
-		).replace( '%s', name );
+		).replace( '%s', () => name );
 		const rows = Array.from( row.parentNode.children );
 
 		handle.dataset.labelTemplate = template;
@@ -323,10 +326,167 @@ function fill( wrap, row, path, size ) {
 
 	input.value = path;
 
+	// A new file has said nothing yet: its boxes start clear, those for its
+	// kind shown. Where it is on another list of the form already, it
+	// says here what it says there.
+	boxesOf( tile ).forEach( function ( checkbox ) {
+		checkbox.querySelector(
+			'.field-kit__attachment-checkbox-input'
+		).checked = false;
+	} );
+	offer( tile );
+	takeFromTwin( wrap, row );
+
 	// Both: a panel listens for one to mark itself changed, and anything
 	// watching the field listens for the other.
 	input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
 	input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+}
+
+/* ----------------------------------------------------------------------
+ * Checkboxes under a file, and a file that is one thing on every list.
+ * ------------------------------------------------------------------- */
+
+/**
+ * A file's checkboxes.
+ *
+ * @param {Element} tile The file.
+ * @return {Element[]} Each box's label.
+ */
+function boxesOf( tile ) {
+	return Array.from(
+		tile.querySelectorAll( ':scope > .field-kit__attachment-checkbox' )
+	);
+}
+
+/**
+ * Show each box only where the file is of a kind it is offered for; one
+ * hidden sends nothing, so the file keeps whatever it had.
+ *
+ * @param {Element} tile The file.
+ */
+function offer( tile ) {
+	const kind = tile.dataset.kind || '';
+
+	boxesOf( tile ).forEach( function ( box ) {
+		const kinds = ( box.dataset.kinds || '' )
+			.split( ' ' )
+			.filter( Boolean );
+		const offered =
+			'' !== kind && ( ! kinds.length || kinds.includes( kind ) );
+
+		box.hidden = ! offered;
+		box.querySelectorAll( 'input' ).forEach( function ( input ) {
+			input.disabled = ! offered;
+		} );
+	} );
+}
+
+/**
+ * The rows of the form's other shared lists holding the same file.
+ *
+ * @param {Element} wrap The list the row is in.
+ * @param {Element} row  The row.
+ * @return {Element[]} The rows.
+ */
+function twinsOf( wrap, row ) {
+	const input = tileOf( row )?.querySelector( '.field-kit__attachment-path' );
+
+	if ( ! input || ! input.value || ! settings( wrap ).shared ) {
+		return [];
+	}
+
+	const scope = wrap.closest( 'form' ) || document;
+
+	return Array.from(
+		scope.querySelectorAll( '.field-kit__attachments' )
+	).flatMap( function ( other ) {
+		if ( ! mine( other ) || ! settings( other ).shared ) {
+			return [];
+		}
+
+		const twin = rowFor( other, input.value );
+
+		return twin && twin !== row ? [ twin ] : [];
+	} );
+}
+
+/**
+ * A file just put in a row says what another list says of it.
+ *
+ * @param {Element} wrap The list.
+ * @param {Element} row  The row.
+ */
+function takeFromTwin( wrap, row ) {
+	const twin = twinsOf( wrap, row )[ 0 ];
+
+	if ( ! twin ) {
+		return;
+	}
+
+	const tile = tileOf( row );
+	const theirs = tileOf( twin );
+	const box = tile.querySelector( '.field-kit__attachment-label' );
+	const named = theirs.querySelector( '.field-kit__attachment-label' );
+
+	if ( box && named ) {
+		box.value = named.value;
+		title( tile );
+	}
+
+	boxesOf( tile ).forEach( function ( own ) {
+		const same = theirs.querySelector(
+			':scope > .field-kit__attachment-checkbox[data-checkbox="' +
+				own.dataset.checkbox +
+				'"] .field-kit__attachment-checkbox-input'
+		);
+
+		if ( same ) {
+			own.querySelector(
+				'.field-kit__attachment-checkbox-input'
+			).checked = same.checked;
+		}
+	} );
+}
+
+/**
+ * Say a name or a box's answer in every other list holding the same file:
+ * each says so in turn, and finds the rest saying it already.
+ *
+ * @param {Element} control The name's box or a checkbox, just changed.
+ */
+function tellTwins( control ) {
+	const wrap = listOf( control );
+	const row = control.closest( '.field-kit__repeater-row' );
+
+	if ( ! wrap || ! row ) {
+		return;
+	}
+
+	const checkbox = control.closest( '.field-kit__attachment-checkbox' );
+
+	twinsOf( wrap, row ).forEach( function ( twin ) {
+		const tile = tileOf( twin );
+		const theirs = checkbox
+			? tile.querySelector(
+					':scope > .field-kit__attachment-checkbox[data-checkbox="' +
+						checkbox.dataset.checkbox +
+						'"] .field-kit__attachment-checkbox-input'
+				)
+			: tile.querySelector( '.field-kit__attachment-label' );
+
+		if ( ! theirs ) {
+			return;
+		}
+
+		if ( checkbox && theirs.checked !== control.checked ) {
+			theirs.checked = control.checked;
+			theirs.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		} else if ( ! checkbox && theirs.value !== control.value ) {
+			theirs.value = control.value;
+			theirs.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		}
+	} );
 }
 
 /**
@@ -612,18 +772,32 @@ function listen() {
 	// step by whoever owns them -- is said at once.
 	document.addEventListener( 'input', function ( event ) {
 		if (
-			event.target.matches?.( '.field-kit__attachment-label' ) &&
-			! renaming.has( event.target ) &&
-			listOf( event.target )
+			! event.target.matches?.( '.field-kit__attachment-label' ) ||
+			! listOf( event.target )
 		) {
+			return;
+		}
+
+		if ( ! renaming.has( event.target ) ) {
 			title( event.target.closest( '.field-kit__attachment' ) );
 		}
+
+		tellTwins( event.target );
 	} );
 
 	// What a picker chose. It arrives as the value of the bar's own input,
 	// from the media library and from a source alike, one at a time.
 	document.addEventListener( 'change', function ( event ) {
 		const input = event.target;
+
+		if (
+			input.matches?.( '.field-kit__attachment-checkbox-input' ) &&
+			listOf( input )
+		) {
+			tellTwins( input );
+
+			return;
+		}
 
 		if (
 			! input.matches ||

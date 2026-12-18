@@ -51,9 +51,10 @@ const RULES = {
  * @param {string} name  Its name.
  * @param {string} kind  Its kind.
  * @param {string} where Where it is kept.
+ * @param {string} under What is drawn under the file: its checkboxes.
  * @return {string} Markup.
  */
-function row( index, path, name, kind, where ) {
+function row( index, path, name, kind, where, under = '' ) {
 	return (
 		`<li class="field-kit__repeater-row" data-index="${ index }">` +
 		'<div class="field-kit__repeater-fields"><div class="field-kit__field">' +
@@ -67,6 +68,7 @@ function row( index, path, name, kind, where ) {
 		`<span class="field-kit__attachment-meta"><span class="field-kit__attachment-file" hidden>${ name }</span>` +
 		'<span class="field-kit__attachment-details"></span></span></div>' +
 		'<button type="button" class="button-link field-kit__attachment-rename"></button></div>' +
+		under +
 		'</div></div></div>' +
 		'<div class="field-kit__repeater-actions">' +
 		'<button type="button" class="field-kit__drag-handle field-kit__repeater-handle" data-label-template="Reorder row, {position} of {total}"></button>' +
@@ -76,21 +78,23 @@ function row( index, path, name, kind, where ) {
 }
 
 /**
- * A list, as AttachmentsType draws one.
+ * A list's markup, as AttachmentsType draws one.
  *
- * @param {string[][]} rows `[ path, name, kind, where ]` each.
- * @return {Element} The list.
+ * @param {Array[]} rows     `[ path, name, kind, where, under ]` each.
+ * @param {Object}  rules    What the bar hands the script.
+ * @param {string}  template What is under the file in the blank row.
+ * @return {string} Markup.
  */
-function draw( rows ) {
-	document.body.innerHTML =
+function list( rows, rules = RULES, template = '' ) {
+	return (
 		'<div class="field-kit__repeater field-kit__attachments" data-field-name="files">' +
 		`<ol class="field-kit__repeater-rows" data-empty="${ rows.length ? 'false' : 'true' }">` +
 		rows.map( ( one, index ) => row( index, ...one ) ).join( '' ) +
 		'</ol>' +
 		`<p class="field-kit__repeater-empty description"${ rows.length ? ' hidden' : '' }>No files yet.</p>` +
 		'<span class="field-kit__repeater-status screen-reader-text"></span>' +
-		`<template class="field-kit__repeater-template">${ row( -1, '', '', 'file', '' ) }</template>` +
-		`<div class="field-kit__attachments-bar" data-attachments='${ JSON.stringify( RULES ) }'>` +
+		`<template class="field-kit__repeater-template">${ row( -1, '', '', 'file', '', template ) }</template>` +
+		`<div class="field-kit__attachments-bar" data-attachments='${ JSON.stringify( rules ) }'>` +
 		'<span class="field-kit__media field-kit__media--file_url field-kit__attachments-picker" data-returns="url" data-multiple="1" data-upload-params=\'{"private":"1"}\'>' +
 		'<input type="hidden" class="field-kit__media-value" />' +
 		'<button type="button" class="button-link field-kit__media-choose">Add files</button>' +
@@ -98,7 +102,18 @@ function draw( rows ) {
 		'</span>' +
 		'<p class="field-kit__attachments-progress" hidden></p>' +
 		'<p class="field-kit__attachments-error" hidden></p>' +
-		'</div></div>';
+		'</div></div>'
+	);
+}
+
+/**
+ * A list on the page, as AttachmentsType draws one.
+ *
+ * @param {string[][]} rows `[ path, name, kind, where ]` each.
+ * @return {Element} The list.
+ */
+function draw( rows ) {
+	document.body.innerHTML = list( rows );
 
 	const wrap = document.querySelector( '.field-kit__attachments' );
 
@@ -519,5 +534,196 @@ describe( 'files dropped on the list', () => {
 		expect(
 			drop( [ new File( [ 'hello' ], 'a.zip' ) ] ).defaultPrevented
 		).toBe( false );
+	} );
+} );
+
+describe( 'checkboxes under a file, and a file on two lists', () => {
+	const SHARED = { ...RULES, shared: true };
+
+	/**
+	 * A row's checkboxes, as AttachmentsType draws them: one for PDFs, one
+	 * for any file.
+	 *
+	 * @param {number}  index   The row.
+	 * @param {string}  kind    The file's kind; '' for the blank.
+	 * @param {boolean} stamped Whether the PDF's box is ticked.
+	 * @return {string} Markup.
+	 */
+	const boxes = ( index, kind, stamped = false ) =>
+		[
+			[ 'my_stamp', 'pdf', 'pdf' === kind, stamped ],
+			[ 'my_any', '', '' !== kind, false ],
+		]
+			.map(
+				( [ key, kinds, offered, on ] ) =>
+					`<label class="field-kit__attachment-checkbox" data-checkbox="${ key }" data-kinds="${ kinds }"${ offered ? '' : ' hidden' }>` +
+					`<input type="hidden" name="files[${ index }][${ key }]" value="0"${ offered ? '' : ' disabled' } />` +
+					`<input type="checkbox" class="field-kit__attachment-checkbox-input" name="files[${ index }][${ key }]" value="1"${ on ? ' checked' : '' }${ offered ? '' : ' disabled' } /> <span>${ key }</span></label>`
+			)
+			.join( '' );
+
+	/**
+	 * A row's box, by key.
+	 *
+	 * @param {Element} one The row.
+	 * @param {string}  key The box.
+	 * @return {Element} Its label.
+	 */
+	const box = ( one, key ) =>
+		one.querySelector( `[data-checkbox="${ key }"]` );
+
+	/**
+	 * Choose a file in one list of several.
+	 *
+	 * @param {Element} wrap The list.
+	 * @param {string}  path The address.
+	 */
+	const chooseIn = ( wrap, path ) => {
+		const input = wrap.querySelector(
+			'.field-kit__attachments-picker .field-kit__media-value'
+		);
+
+		input.value = path;
+		input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	};
+
+	test( 'a box is offered only under a file of its kind', () => {
+		document.body.innerHTML = list( [], RULES, boxes( -1, '' ) );
+		modules.init( document );
+
+		const wrap = document.querySelector( '.field-kit__attachments' );
+
+		chooseIn( wrap, 's3://packs/manual.pdf' );
+		chooseIn( wrap, 's3://packs/kit.zip' );
+
+		const [ pdf, zip ] = wrap.querySelectorAll(
+			'.field-kit__repeater-rows > li'
+		);
+
+		expect( box( pdf, 'my_stamp' ).hidden ).toBe( false );
+		expect(
+			box( pdf, 'my_stamp' ).querySelector( 'input[type="checkbox"]' )
+				.disabled
+		).toBe( false );
+		expect( box( zip, 'my_stamp' ).hidden ).toBe( true );
+		expect(
+			Array.from(
+				box( zip, 'my_stamp' ).querySelectorAll( 'input' )
+			).every( ( input ) => input.disabled )
+		).toBe( true );
+
+		// One naming no kind is under both, and each starts unticked.
+		expect( box( zip, 'my_any' ).hidden ).toBe( false );
+		expect(
+			box( pdf, 'my_stamp' ).querySelector( 'input[type="checkbox"]' )
+				.checked
+		).toBe( false );
+	} );
+
+	test( 'a shared file says the same name and boxes on every list', () => {
+		const path = 's3://packs/manual.pdf';
+		const one = [ path, 'manual.pdf', 'pdf', 'storage', boxes( 0, 'pdf' ) ];
+
+		document.body.innerHTML =
+			'<form>' +
+			list( [ one ], SHARED ) +
+			list( [ one ], SHARED ) +
+			'</form>';
+		modules.init( document );
+
+		const [ first, second ] = document.querySelectorAll(
+			'.field-kit__repeater-rows > li'
+		);
+		const heard = vi.fn();
+
+		second.addEventListener( 'change', heard );
+
+		const name = first.querySelector( '.field-kit__attachment-label' );
+
+		name.value = 'The guide';
+		name.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+
+		const tick = box( first, 'my_stamp' ).querySelector(
+			'input[type="checkbox"]'
+		);
+
+		tick.checked = true;
+		tick.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+
+		expect(
+			second.querySelector( '.field-kit__attachment-label' ).value
+		).toBe( 'The guide' );
+		expect(
+			second.querySelector( '.field-kit__attachment-name-start' )
+				.textContent
+		).toBe( 'The guide' );
+		expect(
+			box( second, 'my_stamp' ).querySelector( 'input[type="checkbox"]' )
+				.checked
+		).toBe( true );
+
+		// Said there too, so whatever watches that list hears it.
+		expect( heard ).toHaveBeenCalled();
+	} );
+
+	test( 'a file put in a row says what another list says of it', () => {
+		const path = 's3://packs/manual.pdf';
+
+		document.body.innerHTML =
+			'<form>' +
+			list(
+				[
+					[
+						path,
+						'manual.pdf',
+						'pdf',
+						'storage',
+						boxes( 0, 'pdf', true ),
+					],
+				],
+				SHARED
+			) +
+			list( [], SHARED, boxes( -1, '' ) ) +
+			'</form>';
+		modules.init( document );
+		document.querySelector( '.field-kit__attachment-label' ).value =
+			'The guide';
+
+		const second = document.querySelectorAll(
+			'.field-kit__attachments'
+		)[ 1 ];
+
+		chooseIn( second, path );
+
+		const added = second.querySelector( '.field-kit__repeater-rows > li' );
+
+		expect(
+			added.querySelector( '.field-kit__attachment-label' ).value
+		).toBe( 'The guide' );
+		expect(
+			box( added, 'my_stamp' ).querySelector( 'input[type="checkbox"]' )
+				.checked
+		).toBe( true );
+	} );
+
+	test( 'lists that do not share keep their own', () => {
+		const path = 's3://packs/manual.pdf';
+		const one = [ path, 'manual.pdf', 'pdf', 'storage', boxes( 0, 'pdf' ) ];
+
+		document.body.innerHTML =
+			'<form>' + list( [ one ] ) + list( [ one ] ) + '</form>';
+		modules.init( document );
+
+		const [ first, second ] = document.querySelectorAll(
+			'.field-kit__repeater-rows > li'
+		);
+		const name = first.querySelector( '.field-kit__attachment-label' );
+
+		name.value = 'The guide';
+		name.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+
+		expect(
+			second.querySelector( '.field-kit__attachment-label' ).value
+		).toBe( '' );
 	} );
 } );

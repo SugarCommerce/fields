@@ -7309,6 +7309,49 @@ body:has(.field-kit__settings-savebar) .field-kit__snackbars {
 	display: none;
 }
 
+/* Checkboxes under a file ---------------------------------------------- */
+
+/* Each starts where the file's name does, under it. */
+.field-kit__attachments .field-kit__attachment > label.field-kit__attachment-checkbox {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: -4px 0 0;
+	padding: 0 0 12px;
+	padding-inline-start: 64px;
+	color: #50575e;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	cursor: pointer;
+}
+
+/* Not offered for this kind of file: drawn hidden, and shown by the script
+   when a file of a kind it is offered for is put in the row. */
+.field-kit__attachments .field-kit__attachment > label.field-kit__attachment-checkbox[hidden] {
+	display: none;
+}
+
+/* A plain checkbox: a panel styles its own inputs as boxes to type in, and
+   a checkbox drawn that way is a transparent block. */
+.field-kit__attachments .field-kit__attachment > .field-kit__attachment-checkbox input[type="checkbox"].field-kit__attachment-checkbox-input {
+	flex: none;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	min-height: 16px;
+	margin: 0;
+	padding: 0;
+	appearance: auto;
+	accent-color: var(--wp-flyout-primary, #2271b1);
+}
+
+/* Drawn by the browser: the admin's own tick, sized for its own box on a
+   phone, would spill out of this one. */
+.field-kit__attachments .field-kit__attachment > .field-kit__attachment-checkbox input[type="checkbox"].field-kit__attachment-checkbox-input::before {
+	display: none;
+}
+
 /* Rename, remove and reorder -------------------------------------------- */
 
 .field-kit__attachments.field-kit__repeater .field-kit__repeater-actions {

@@ -61,6 +61,18 @@ use SugarCommerce\Fields\Types\Media\FileUrlType;
  *   its own. `$about` is what `describe` said, any key of the plugin's own
  *   included, so a file looked up once is not looked up again. Also called
  *   with '' for the template a new row is cloned from.
+ * - `checkboxes` -- boxes under each file, a yes or no each, kept in the row
+ *   beside its path: `[ key => [ 'label' => …, 'tooltip' => …, 'kinds' =>
+ *   [ … ] ] ]`. One is offered only under a file of a kind it names (all
+ *   kinds where it names none): hidden, and sending nothing, under any
+ *   other, and shown as soon as a file of its kind is put in a row. A box
+ *   drawn sends its answer either way (`1` or `0`); a row sent without the
+ *   key leaves it as it was. `path` and `label` are not keys a box may
+ *   have. (Not `options`, which is a list of choices in every other field.)
+ * - `shared` -- whether a file is one thing on every list of the form: the
+ *   same path in two lists (a file on two prices) says the same name and
+ *   ticks the same boxes, as either is changed, and a file just put in a
+ *   row takes what another list already says of it.
  * - `sanitize_path` -- `( mixed $value ): string`, a path as it may be
  *   stored; '' drops the row.
  * - `strings` -- the words the script says, over the defaults.
@@ -84,6 +96,11 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * The longest name a file may be given.
 	 */
 	private const int LABEL_MAX = 200;
+
+	/**
+	 * What a row keeps of its own, which no box may be called.
+	 */
+	private const array RESERVED = [ self::KEY, self::LABEL ];
 
 	/**
 	 * The type's id.
@@ -117,6 +134,8 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 				'paths'       => false,
 				'protocols'   => [],
 				'rename'      => false,
+				'checkboxes'  => [],
+				'shared'      => false,
 				'fields'      => [
 					self::KEY => [
 						'type'  => 'hidden',
@@ -189,8 +208,9 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	 * @since 1.0.0
 	 */
 	private function prepared( Field $field ): Field {
-		// A path is in the list once, so it says which row's name is whose.
-		$labels = array_column( $this->rows( $field ), self::LABEL, self::KEY );
+		// A path is in the list once, so it says which row's name and
+		// answers are whose.
+		$rows = array_column( $this->rows( $field ), null, self::KEY );
 
 		return $field->with_config(
 			[
@@ -198,7 +218,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 					self::KEY => [
 						'type'            => 'custom',
 						'label'           => __( 'File', 'sugarcommerce' ),
-						'render_callback' => fn( Field $child, Attributes $attributes ): string => $this->file_for( $field, $child, $labels ),
+						'render_callback' => fn( Field $child, Attributes $attributes ): string => $this->file_for( $field, $child, $rows ),
 					],
 				],
 			]
@@ -234,21 +254,22 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	/**
 	 * One row's file, with the hidden input that carries its path.
 	 *
-	 * @param Field                 $field  The list.
-	 * @param Field                 $child  The row's path field.
-	 * @param array<string, string> $labels The names files were given, by path.
+	 * @param Field                              $field The list.
+	 * @param Field                              $child The row's path field.
+	 * @param array<string, array<string, mixed>> $rows  The rows stored, by path.
 	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function file_for( Field $field, Field $child, array $labels ): string {
+	private function file_for( Field $field, Field $child, array $rows ): string {
 		$path = is_scalar( $child->value() ) ? trim( (string) $child->value() ) : '';
+		$row  = '' === $path ? [] : (array) ( $rows[ $path ] ?? [] );
 
 		return $this->file(
 			$field,
 			$path,
-			'' === $path ? '' : trim( (string) ( $labels[ $path ] ?? '' ) ),
-			(string) preg_replace( '/\[' . self::KEY . '\]$/', '[' . self::LABEL . ']', $child->input_name() ),
+			$row,
+			$child->input_name(),
 			sprintf(
 				'<input type="hidden" class="field-kit__attachment-path" id="%s" name="%s" value="%s" />',
 				esc_attr( $child->input_id() ),
@@ -261,18 +282,19 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	/**
 	 * One file as it is drawn.
 	 *
-	 * @param Field  $field The list.
-	 * @param string $path  The file's path; '' for the blank a new row is.
-	 * @param string $label The name it was given; '' for its own.
-	 * @param string $name  What that name is submitted as.
-	 * @param string $input The hidden input carrying the path.
+	 * @param Field                $field The list.
+	 * @param string               $path  The file's path; '' for the blank a new row is.
+	 * @param array<string, mixed> $row   What the row keeps: its name and its answers.
+	 * @param string               $base  What the path is submitted as, which the rest are named after.
+	 * @param string               $input The hidden input carrying the path.
 	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function file( Field $field, string $path, string $label, string $name, string $input ): string {
+	private function file( Field $field, string $path, array $row, string $base, string $input ): string {
 		$about   = self::describe( $field, $path );
-		$label   = $field->get( 'rename', false ) ? $label : '';
+		$label   = $field->get( 'rename', false ) ? trim( (string) ( $row[ self::LABEL ] ?? '' ) ) : '';
+		$name    = self::named( $base, self::LABEL );
 		$title   = '' === $label ? self::split_name( $about['name'] ) : [ $label, '' ];
 		$below   = $field->get( 'below' );
 		$extras  = is_callable( $below ) ? (string) $below( $path, $field, $about ) : '';
@@ -286,7 +308,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			'<div class="field-kit__attachment-text">' .
 			'<span class="field-kit__attachment-name" title="%3$s"><span class="field-kit__attachment-name-start">%6$s</span><span class="field-kit__attachment-name-end">%7$s</span></span>%8$s' .
 			'<span class="field-kit__attachment-meta"><span class="field-kit__attachment-file"%9$s>%3$s</span><span class="field-kit__attachment-details">%10$s</span></span>' .
-			'</div>%11$s</div>%12$s</div>',
+			'</div>%11$s</div>%12$s%13$s</div>',
 			esc_attr( $about['kind'] ),
 			esc_attr( $about['source'] ),
 			esc_attr( $about['name'] ),
@@ -298,8 +320,90 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			'' === $label ? ' hidden' : '',
 			esc_html( $about['meta'] ),
 			$field->get( 'rename', false ) ? sprintf( '<button type="button" class="button-link field-kit__attachment-rename">%s</button>', Glyphs::get( 'edit' ) ) : '',
+			self::checkboxes_html( $field, '' === $path ? '' : $about['kind'], $base, $row ),
 			$extras
 		);
+	}
+
+	/**
+	 * What a row's other inputs are submitted as: its path's name, with
+	 * the key in place of `path`.
+	 *
+	 * @param string $base What the path is submitted as.
+	 * @param string $key  The key.
+	 *
+	 * @return string
+	 */
+	private static function named( string $base, string $key ): string {
+		return (string) preg_replace( '/\[' . self::KEY . '\]$/', '[' . $key . ']', $base );
+	}
+
+	/**
+	 * The checkboxes under a file: each hidden and sending nothing
+	 * where the file is not of a kind it is offered for. Every one is under
+	 * every file, the blank's too, so a file just put in a row has those for
+	 * its kind once the script says what kind it is.
+	 *
+	 * @param Field                $field The list.
+	 * @param string               $kind  The file's kind; '' for the blank.
+	 * @param string               $base  What the path is submitted as.
+	 * @param array<string, mixed> $row   What the row keeps.
+	 *
+	 * @return string
+	 */
+	private static function checkboxes_html( Field $field, string $kind, string $base, array $row ): string {
+		$html = '';
+
+		foreach ( self::checkboxes( $field ) as $key => $box ) {
+			$offered = '' !== $kind && ( [] === $box['kinds'] || in_array( $kind, $box['kinds'], true ) );
+			$name    = self::named( $base, $key );
+			$off     = $offered ? '' : ' disabled';
+
+			$html .= sprintf(
+				'<label class="field-kit__attachment-checkbox" data-checkbox="%1$s" data-kinds="%2$s"%3$s%4$s>' .
+				'<input type="hidden" name="%5$s" value="0"%6$s />' .
+				'<input type="checkbox" class="field-kit__attachment-checkbox-input" name="%5$s" value="1"%7$s%6$s /> <span>%8$s</span></label>',
+				esc_attr( $key ),
+				esc_attr( implode( ' ', $box['kinds'] ) ),
+				'' !== $box['tooltip'] ? ' title="' . esc_attr( $box['tooltip'] ) . '"' : '',
+				$offered ? '' : ' hidden',
+				esc_attr( $name ),
+				$off,
+				! empty( $row[ $key ] ) ? ' checked' : '',
+				esc_html( $box['label'] )
+			);
+		}
+
+		return $html;
+	}
+
+	/**
+	 * The checkboxes the field was given, each with a label, a tooltip and
+	 * the kinds it is offered for; one with no usable key, or a row's own,
+	 * is left out.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return array<string, array{label: string, tooltip: string, kinds: string[]}>
+	 */
+	private static function checkboxes( Field $field ): array {
+		$boxes = [];
+
+		foreach ( (array) $field->get( 'checkboxes', [] ) as $key => $box ) {
+			$key = sanitize_key( (string) $key );
+
+			if ( '' === $key || in_array( $key, self::RESERVED, true ) || ! is_array( $box ) ) {
+				continue;
+			}
+
+			$boxes[ $key ] = [
+				'label'   => (string) ( $box['label'] ?? $key ),
+				'tooltip' => (string) ( $box['tooltip'] ?? '' ),
+				'kinds'   => array_values( array_filter( array_map( 'strval', (array) ( $box['kinds'] ?? [] ) ), 'strlen' ) ),
+			];
+		}
+
+		return $boxes;
 	}
 
 	/**
@@ -594,6 +698,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			'kinds'     => (array) $field->get( 'kinds', [] ),
 			'icons'     => $icons,
 			'locations' => self::locations( $field ),
+			'shared'    => (bool) $field->get( 'shared', false ),
 			'strings'   => $this->strings( $field ),
 		];
 	}
@@ -694,7 +799,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			}
 
 			$seen[ $path ] = true;
-			$rows[]        = [ self::KEY => $path ] + $this->sanitize_label( $row, $field );
+			$rows[]        = [ self::KEY => $path ] + $this->sanitize_label( $row, $field ) + self::sanitize_checkboxes( $row, $field );
 		}
 
 		return $this->apply_max_rows( $rows, $field );
@@ -714,6 +819,27 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 		$label = is_array( $row ) && $field->get( 'rename', false ) ? ( $row[ self::LABEL ] ?? null ) : null;
 
 		return is_scalar( $label ) ? [ self::LABEL => mb_substr( sanitize_text_field( (string) $label ), 0, self::LABEL_MAX ) ] : [];
+	}
+
+	/**
+	 * A row's answers to the checkboxes, yes or no; only those it was sent.
+	 *
+	 * @param mixed $row   What was sent for the row.
+	 * @param Field $field The field.
+	 *
+	 * @return array<string, bool> Nothing for a box the row did not
+	 *                             answer: it is left as it was.
+	 */
+	private static function sanitize_checkboxes( mixed $row, Field $field ): array {
+		$answers = [];
+
+		foreach ( array_keys( self::checkboxes( $field ) ) as $key ) {
+			if ( is_array( $row ) && array_key_exists( $key, $row ) && is_scalar( $row[ $key ] ) ) {
+				$answers[ $key ] = (bool) filter_var( $row[ $key ], FILTER_VALIDATE_BOOLEAN );
+			}
+		}
+
+		return $answers;
 	}
 
 	/**
@@ -777,7 +903,8 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 			'type'  => 'array',
 			'items' => [
 				'type'       => 'object',
-				'properties' => array_fill_keys( $field->get( 'rename', false ) ? [ self::KEY, self::LABEL ] : [ self::KEY ], [ 'type' => 'string' ] ),
+				'properties' => array_fill_keys( $field->get( 'rename', false ) ? [ self::KEY, self::LABEL ] : [ self::KEY ], [ 'type' => 'string' ] )
+					+ array_fill_keys( array_keys( self::checkboxes( $field ) ), [ 'type' => 'boolean' ] ),
 			],
 		];
 	}
@@ -792,7 +919,7 @@ final class AttachmentsType extends RepeaterType implements AdminOnly {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'accept', 'below', 'describe', 'icons', 'kinds', 'locations', 'paths', 'protocols', 'rename', 'sanitize_path', 'sources', 'strings', 'upload_params' ]
+			[ 'accept', 'below', 'checkboxes', 'describe', 'icons', 'kinds', 'locations', 'paths', 'protocols', 'rename', 'sanitize_path', 'shared', 'sources', 'strings', 'upload_params' ]
 		);
 	}
 }

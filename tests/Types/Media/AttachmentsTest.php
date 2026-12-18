@@ -231,6 +231,84 @@ final class AttachmentsTest extends TestCase {
 		$this->assertArrayHasKey( 'label', $type->schema( $this->field( [ 'rename' => true ] ) )['items']['properties'] );
 	}
 
+	public function test_a_checkbox_is_under_each_file_of_its_kind(): void {
+		$rows   = [
+			[
+				'path'     => 's3://packs/manual.pdf',
+				'my_stamp' => true,
+			],
+			[ 'path' => 's3://packs/kit.zip' ],
+		];
+		$boxes  = [
+			'my_stamp' => [
+				'label'   => 'Stamp each page',
+				'tooltip' => 'Each buyer gets their own copy.',
+				'kinds'   => [ 'pdf' ],
+			],
+			'my_any'   => [ 'label' => 'Count downloads' ],
+			'label'    => [ 'label' => 'A row keeps its own name: never a box' ],
+		];
+		$html   = $this->render( $rows, [ 'checkboxes' => $boxes ] );
+		$box    = fn( int $row, string $key ): string => (string) ( preg_match( '#<label class="field-kit__attachment-checkbox" data-checkbox="' . $key . '"[^>]*><input type="hidden" name="files\[' . $row . '\]\[' . $key . '\]".*?</label>#', $html, $m ) ? $m[0] : '' );
+
+		// Under the PDF, ticked as its row says, with a "no" sent unticked.
+		$this->assertStringContainsString( 'data-kinds="pdf" title="Each buyer gets their own copy.">', $box( 0, 'my_stamp' ) );
+		$this->assertStringContainsString( '<input type="hidden" name="files[0][my_stamp]" value="0" />', $box( 0, 'my_stamp' ) );
+		$this->assertStringContainsString( 'name="files[0][my_stamp]" value="1" checked />', $box( 0, 'my_stamp' ) );
+
+		// Not under the zip: hidden, and sending nothing.
+		$this->assertStringContainsString( ' hidden>', $box( 1, 'my_stamp' ) );
+		$this->assertStringContainsString( 'value="0" disabled />', $box( 1, 'my_stamp' ) );
+
+		// One naming no kind is under every file, unticked where unsaid.
+		$this->assertStringContainsString( 'name="files[1][my_any]" value="1" />', $box( 1, 'my_any' ) );
+		$this->assertStringNotContainsString( ' hidden>', $box( 1, 'my_any' ) );
+		$this->assertStringNotContainsString( 'disabled', $box( 1, 'my_any' ) );
+
+		// The blank a new row is made from has them all, put away.
+		$this->assertStringContainsString( 'disabled', $box( -1, 'my_any' ) );
+		$this->assertStringContainsString( ' hidden>', $box( -1, 'my_stamp' ) );
+
+		$this->assertStringNotContainsString( 'data-checkbox="label"', $html );
+	}
+
+	public function test_a_checkbox_is_kept_in_its_row(): void {
+		$type  = ( new Registry() )->get( 'attachments' );
+		$field = $this->field( [ 'checkboxes' => [ 'my_stamp' => [ 'kinds' => [ 'pdf' ] ], 'path' => [] ] ] );
+		$sent  = [
+			[
+				'path'     => 'https://cdn.example.test/manual.pdf',
+				'my_stamp' => '1',
+			],
+			[
+				'path'     => 'https://cdn.example.test/guide.pdf',
+				'my_stamp' => '0',
+			],
+			[ 'path' => 'https://cdn.example.test/notes.pdf' ],
+			[
+				'path'     => 'https://cdn.example.test/other.pdf',
+				'my_stamp' => [ 'not' => 'an answer' ],
+				'my_other' => '1',
+			],
+		];
+		$kept  = $type->sanitize( $sent, $field );
+
+		$this->assertTrue( $kept[0]['my_stamp'] );
+		$this->assertFalse( $kept[1]['my_stamp'] );
+
+		// Not sent, or not an answer, says nothing: the plugin keeps what it had.
+		$this->assertArrayNotHasKey( 'my_stamp', $kept[2] );
+		$this->assertSame( [ 'path' => 'https://cdn.example.test/other.pdf' ], $kept[3] );
+
+		$this->assertSame( [ 'type' => 'boolean' ], $type->schema( $field )['items']['properties']['my_stamp'] );
+		$this->assertSame( [ 'type' => 'string' ], $type->schema( $field )['items']['properties']['path'] );
+	}
+
+	public function test_a_list_says_whether_its_files_are_shared(): void {
+		$this->assertStringContainsString( '&quot;shared&quot;:true', $this->render( [], [ 'shared' => true ] ) );
+		$this->assertStringContainsString( '&quot;shared&quot;:false', $this->render( [] ) );
+	}
+
 	public function test_where_a_path_says_its_file_is_kept(): void {
 		$field = $this->field();
 
