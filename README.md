@@ -2109,6 +2109,10 @@ the claim -- but a hand-written `data-fk-guard` does.
   guard listen for it beside `input` and `change`.
 * `field-kit:refresh` -- sent to a searchable select whose options changed
   under it (a region list for a new country); its combobox reads them again.
+* `field-kit:clear` -- sent to a searchable select to empty it, as its own
+  clear button does: for a box whose choice is the whole instruction (add
+  this product, then find the next). Cleared, a remote select holds the
+  empty option it was drawn with, so a form does not take it for a change.
 * `fieldkit:action-payload` -- fired, bubbling, on an action button before it
   posts, `detail: { action, payload }`; a listener may add to the payload.
 

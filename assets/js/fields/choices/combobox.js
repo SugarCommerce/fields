@@ -359,6 +359,15 @@ const Combobox = {
 		const remote = !! select.dataset.searchEndpoint;
 		const multiple = select.multiple;
 
+		// The empty option the select was drawn with, a copy of it, to
+		// clear back to (clearValue()).
+		const emptyOption = Array.prototype.slice
+			.call( select.options )
+			.filter( function ( option ) {
+				return '' === option.value;
+			} )[ 0 ];
+		const blank = emptyOption ? emptyOption.cloneNode( true ) : null;
+
 		// Whether what was typed can be made into a real item -- a post,
 		// a term, a user -- through the create route, and chosen by the
 		// id that comes back.
@@ -644,11 +653,21 @@ const Combobox = {
 		 * Emptying the input is not enough: the input is a search box and
 		 * the select is what posts, so the select has to be emptied too —
 		 * and for a remote control the option has to go, since it was
-		 * only ever there to carry the current choice.
+		 * only ever there to carry the current choice. What is left is the
+		 * select as it was drawn: its empty option, when it had one, so a
+		 * form that compares what it holds with what it was drawn with
+		 * does not take the clear for a change.
 		 */
 		function clearValue() {
 			if ( remote ) {
 				select.innerHTML = '';
+
+				if ( blank ) {
+					const again = blank.cloneNode( true );
+
+					again.selected = true;
+					select.appendChild( again );
+				}
 			} else {
 				select.value = '';
 			}
@@ -667,6 +686,11 @@ const Combobox = {
 		// rewritten when its country changes. Whatever does it says so
 		// with this event, and the box is put back in step with the
 		// select: what is chosen now, or nothing.
+		// A control whose choosing is the whole instruction -- add this
+		// product, and look for the next -- is emptied by whatever acted
+		// on the choice, with this event, as its own clear button would.
+		select.addEventListener( 'field-kit:clear', clearValue );
+
 		select.addEventListener( 'field-kit:refresh', function () {
 			const chosen = multiple
 				? null
