@@ -417,6 +417,7 @@ import {
 	RecordSelect,
 	useRecordSearch,
 } from '../../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/pickers';
+import '../../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/pickers.css'; // OrderedPicker's layout
 
 // Records one by one, in an order: search, add, move up and down, remove.
 <OrderedPicker
@@ -455,9 +456,10 @@ found can be typed in, and `exclude` is never offered. `help`,
 `placeholder`, `perPage`, `debounce`, `noneLabel`, `allowReset`, `className`
 and `labels` (`ORDERED_LABELS`: `find`, `help`, `moveUp`, `moveDown`,
 `remove`, `add`, `added`, `loading`, `gone`, `none`, `noMatch`, `failed`)
-change the rest. The ordered picker's layout is `pickers.css`, which the
-importing build puts in the block's editor stylesheet, at `:where()` so the
-block's own rules win; its classes are `sugarcommerce-ordered-picker` and
+change the rest. The ordered picker's layout is `pickers.css`, which a
+build using it imports beside it (`import
+'…/block-editor/pickers.css'`), so it is in the block's editor stylesheet
+and nowhere else, at `:where()` so the block's own rules win; its classes are `sugarcommerce-ordered-picker` and
 its `__chosen`, `__found`, `__none`, `__missing` and `__actions`, with
 `className` beside them. `useFetched( path, none )` is the request on its own,
 `useRecordSearch()` the search with the chosen kept known, and

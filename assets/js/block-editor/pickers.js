@@ -15,9 +15,11 @@
  * What a record is called and how it is drawn are the caller's (`toItem`,
  * `renderItem`), and so are the words (`labels`, English when left out).
  *
- * The ordered picker's layout is pickers.css, which the importing build
- * puts in the block's editor stylesheet. createElement rather than JSX, as
- * the rest of the block editor's half.
+ * The ordered picker's layout is pickers.css, which a build using it
+ * imports beside it -- `import '…/block-editor/pickers.css'` -- to put it in
+ * the block's editor stylesheet; the other choosers are the editor's own
+ * controls and need none, so a build with only those carries none.
+ * createElement rather than JSX, as the rest of the block editor's half.
  */
 import apiFetch from '@wordpress/api-fetch';
 import {
@@ -40,7 +42,6 @@ import { chevronDown, chevronUp, closeSmall, plus } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
 
 import { moved } from './order';
-import './pickers.css';
 
 export { moved };
 
