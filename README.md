@@ -466,6 +466,37 @@ its `__chosen`, `__found`, `__none`, `__missing` and `__actions`, with
 `recordsIn()`, `byId()`, `moved()`, `tokenNames()` and `tokenIds()` the
 arithmetic.
 
+### A block's settings panel
+
+`assets/js/block-editor/settings-panel.js` lays a block's sidebar out as
+core's blocks lay theirs: a panel whose menu puts one setting, or all of
+them, back as they were. What a setting is when nobody has changed it is
+its attribute's `default` in block.json, so the panel never says it again.
+
+```js
+import {
+	PanelHelp,
+	Setting,
+	SettingsPanel,
+} from '../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/settings-panel';
+
+<SettingsPanel title={ __( 'Totals', 'my-plugin' ) }>
+	<Setting name="showTaxNote">
+		<ToggleControl label={ __( 'Show the tax note', 'my-plugin' ) } checked={ showTaxNote } onChange={ ( value ) => setAttributes( { showTaxNote: value } ) } />
+	</Setting>
+	<PanelHelp>{ __( 'The rates are set under Settings.', 'my-plugin' ) }</PanelHelp>
+</SettingsPanel>;
+```
+
+A `Setting` is changed when any of its attributes (`name`, one or a list)
+is not its default; putting it back writes the defaults of those and of
+`also` (a price, with the product it is of), and calls `onReset` for a
+control that remembers more. The menu calls it by its control's label, or
+`label`. "Reset all" is one change, so one Undo brings it all back.
+`PanelHelp` (a line of words) and `PanelNote` (a notice, a link) go across
+the panel. `useToolsPanelDropdownMenuProps()` opens a ToolsPanel's menu
+beside the sidebar, as core's do, for a panel of your own.
+
 ### A gallery in the sidebar
 
 `assets/js/block-editor/gallery.js` is source to import in the same way: the
