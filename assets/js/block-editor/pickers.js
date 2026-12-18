@@ -35,6 +35,7 @@ import {
 	createElement as h,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
@@ -216,7 +217,9 @@ export function tokenIds( tokens, idOf ) {
  * @param {number}          [options.perPage]  How many a search finds (20).
  * @param {number}          [options.debounce] How long typing pauses before a search (250 ms).
  * @return {{records: Object[], found: Object[], search: (term: string) => void, loading: boolean, failed: boolean}}
- *         Every record known, found first; what the search found; how to search.
+ *         Every record seen so far, so a name stays known -- and two of one
+ *         name stay told apart -- whatever is searched next; what the search
+ *         found; how to search.
  */
 export function useRecordSearch(
 	route,
@@ -245,11 +248,15 @@ export function useRecordSearch(
 			: null
 	);
 	const foundList = recordsIn( found.data, listKey );
+	const seen = useRef( new Map() );
 	const records = useMemo(
-		() =>
-			Array.from(
-				byId( [ foundList, recordsIn( known.data, listKey ) ] ).values()
-			),
+		() => {
+			byId( [ foundList, recordsIn( known.data, listKey ) ] ).forEach(
+				( record, id ) => seen.current.set( id, record )
+			);
+
+			return Array.from( seen.current.values() );
+		},
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ found.data, known.data ]
 	);
@@ -522,7 +529,7 @@ export function RecordTokens( {
  *
  * Searches the route itself, or is handed what a block already asked for
  * (useRecordSearch) -- `records` and `search` -- where the block needs the
- * records too.
+ * records too. Two records of one name show their numbers.
  *
  * @param {Object}                 props              The props.
  * @param {number}                 props.value        The chosen record, or 0.
@@ -560,6 +567,11 @@ export function RecordCombobox( {
 		debounce,
 	} );
 	const all = given || searched.records;
+	const { nameOf } = useMemo(
+		() => tokenNames( all, toName ),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ all ]
+	);
 
 	return h( ComboboxControl, {
 		__next40pxDefaultSize: true,
@@ -567,9 +579,10 @@ export function RecordCombobox( {
 		label,
 		help: help || undefined,
 		value: value ? String( value ) : null,
+		// Two of one name are told apart by number, as the tokens are.
 		options: all.map( ( record ) => ( {
 			value: String( record.id ),
-			label: toName( record ),
+			label: nameOf( Number( record.id ) ),
 		} ) ),
 		onFilterValueChange: given ? search || undefined : searched.search,
 		onChange: ( next ) => onChange( next ? Number( next ) : 0 ),

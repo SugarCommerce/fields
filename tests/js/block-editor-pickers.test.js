@@ -16,6 +16,7 @@ vi.mock( '@wordpress/element', () => ( {
 	useState: ( initial ) => [ initial, () => {} ],
 	useEffect: () => {},
 	useMemo: ( make ) => make(),
+	useRef: ( initial ) => ( { current: initial } ),
 } ) );
 
 vi.mock( '@wordpress/components', () => ( {
@@ -204,6 +205,21 @@ describe( 'the record combobox', () => {
 		] );
 		expect( box.props.onFilterValueChange ).toBe( search );
 		expect( box.props.allowReset ).toBe( true );
+
+		// Two of one name are told apart.
+		expect(
+			pickers
+				.RecordCombobox( {
+					value: 0,
+					onChange: () => {},
+					label: 'Product',
+					records: [
+						{ id: 1, title: 'Loops' },
+						{ id: 2, title: 'Loops' },
+					],
+				} )
+				.props.options.map( ( option ) => option.label )
+		).toEqual( [ 'Loops #1', 'Loops #2' ] );
 
 		box.props.onChange( '9' );
 		box.props.onChange( null );
