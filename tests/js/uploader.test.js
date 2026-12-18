@@ -16,7 +16,7 @@ beforeAll( async () => {
 
 beforeEach( () => {
 	document.body.innerHTML =
-		'<form><div class="sugarcommerce-uploader" data-sugarcommerce-uploader data-max-files="2" data-max-size="1000" data-accept="image/*,application/pdf" data-endpoint="" data-field="file" data-existing="[]"' +
+		'<form><div class="sugarcommerce-uploader" data-sugarcommerce-uploader="sugarcommerce-uploader" data-max-files="2" data-max-size="1000" data-accept="image/*,application/pdf" data-endpoint="" data-field="file" data-existing="[]"' +
 		' data-messages="' +
 		JSON.stringify( {
 			count: '%1$s of %2$s',
@@ -31,8 +31,16 @@ beforeEach( () => {
 		'<button type="button" data-sugarcommerce-uploader-browse>Browse</button><input type="file" data-sugarcommerce-uploader-input></div>' +
 		'<ul data-sugarcommerce-uploader-tiles></ul><p data-sugarcommerce-uploader-count></p><p role="status" data-sugarcommerce-uploader-status></p></div></form>';
 
-	window.sugarcommerceUploader.init();
+	kit().init();
 } );
+
+/**
+ * This copy's uploaders, as another script finds them.
+ *
+ * @return {Object} `init` and `get`.
+ */
+const kit = () =>
+	window.SugarCommerceFields[ 'sugarcommerce-uploader' ].uploader;
 
 /**
  * Choose files, as the browse dialog would.
@@ -70,6 +78,23 @@ const file = ( name, type, size = 10 ) =>
 const tiles = () =>
 	Array.from( document.querySelectorAll( '.sugarcommerce-uploader__tile' ) );
 
+describe( 'two copies of the kit', () => {
+	test( 'a box another copy drew is left to it', () => {
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div data-sugarcommerce-uploader="other-plugin-uploader"><input type="file" data-sugarcommerce-uploader-input></div>'
+		);
+		kit().init();
+
+		const theirs = document.querySelector(
+			'[data-sugarcommerce-uploader="other-plugin-uploader"]'
+		);
+
+		expect( theirs.classList.contains( 'is-ready' ) ).toBe( false );
+		expect( kit().get( theirs ) ).toBeUndefined();
+	} );
+} );
+
 describe( 'the uploader', () => {
 	test( 'is set up once, and hides the plain input', () => {
 		const root = document.querySelector( '[data-sugarcommerce-uploader]' );
@@ -79,9 +104,7 @@ describe( 'the uploader', () => {
 			document.querySelector( '[data-sugarcommerce-uploader-input]' )
 				.hidden
 		).toBe( true );
-		expect( window.sugarcommerceUploader.get( root ) ).toBe(
-			window.sugarcommerceUploader.get( root )
-		);
+		expect( kit().get( root ) ).toBe( kit().get( root ) );
 	} );
 
 	test( 'a tile for each file, and what cannot be taken is said on its tile', () => {
@@ -115,7 +138,7 @@ describe( 'the uploader', () => {
 				.disabled
 		).toBe( true );
 		expect(
-			window.sugarcommerceUploader
+			kit()
 				.get(
 					document.querySelector( '[data-sugarcommerce-uploader]' )
 				)
@@ -153,7 +176,7 @@ describe( 'the uploader', () => {
 		root.addEventListener( 'sugarcommerce-uploader:remove', ( event ) =>
 			removed( event.detail.id )
 		);
-		window.sugarcommerceUploader
+		kit()
 			.get( root )
 			.addExisting( [
 				{ id: 41, url: 'https://a.test/one.jpg', name: 'one.jpg' },

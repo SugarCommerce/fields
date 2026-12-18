@@ -7,12 +7,19 @@
  * (type, size, how many) is, to save a wasted upload; the server checks
  * again.
  *
- * `window.sugarcommerceUploader.get( element )` is an uploader's API: the
- * files waiting (`files()`), `upload( { url, field, data, headers,
- * identify } )`, `addExisting( [ { id, url, name } ] )` and `reset()`. It
- * fires `sugarcommerce-uploader:change` and, when a file already there is
- * taken off, `sugarcommerce-uploader:remove` with its `id`. Uploaders added
- * to the page later are set up with `window.sugarcommerceUploader.init( root )`.
+ * Each copy of the kit publishes into its own registry entry, keyed by the
+ * handle it was enqueued under -- which is the value of the boxes it draws,
+ * `data-sugarcommerce-uploader="{handle}"` -- so two plugins' copies on one
+ * page never share a global:
+ *
+ *     const kit = window.SugarCommerceFields[ box.dataset.sugarcommerceUploader ];
+ *     const uploader = kit.uploader.get( box );
+ *
+ * An uploader's API: the files waiting (`files()`), `upload( { url, field,
+ * data, headers, identify } )`, `addExisting( [ { id, url, name } ] )` and
+ * `reset()`. It fires `sugarcommerce-uploader:change` and, when a file
+ * already there is taken off, `sugarcommerce-uploader:remove` with its `id`.
+ * Uploaders added to the page later are set up with `kit.uploader.init( root )`.
  *
  * A classic script, built (assets/build/uploader.js) so that it shares the
  * kit's fill(); it reads no configuration: its words and its icon are on
@@ -23,6 +30,15 @@ import { fill } from './lib/fill';
 
 ( function () {
 	const instances = new WeakMap();
+
+	// The handle it was enqueued under (Uploader::id()), which is this copy
+	// of the kit's: the key of its registry entry and the value of the
+	// boxes it draws.
+	const script = document.currentScript;
+	const build =
+		script && script.id
+			? script.id.replace( /-js$/, '' )
+			: 'sugarcommerce-uploader';
 
 	/**
 	 * Whether a file is one of the types taken.
@@ -391,24 +407,20 @@ import { fill } from './lib/fill';
 		return api;
 	}
 
-	// Another plugin's copy of the package may have set it up already: one
-	// set of uploaders on a page, whoever drew them.
-	if ( window.sugarcommerceUploader ) {
-		return;
-	}
-
-	window.sugarcommerceUploader = {
+	// This copy's own uploaders: those drawn with its handle, so another
+	// plugin's copy of the kit on the same page sets up its own and not
+	// these.
+	const mine = `[data-sugarcommerce-uploader="${ build }"]`;
+	const api = {
 		init( scope = document ) {
-			scope
-				.querySelectorAll( '[data-sugarcommerce-uploader]' )
-				.forEach( ( root ) => {
-					if ( ! instances.has( root ) ) {
-						instances.set( root, create( root ) );
-					}
-				} );
+			scope.querySelectorAll( mine ).forEach( ( root ) => {
+				if ( ! instances.has( root ) ) {
+					instances.set( root, create( root ) );
+				}
+			} );
 		},
 		get( root ) {
-			if ( root && ! instances.has( root ) ) {
+			if ( root && root.matches( mine ) && ! instances.has( root ) ) {
 				instances.set( root, create( root ) );
 			}
 
@@ -416,11 +428,14 @@ import { fill } from './lib/fill';
 		},
 	};
 
+	window.SugarCommerceFields = window.SugarCommerceFields || {};
+	window.SugarCommerceFields[ build ] =
+		window.SugarCommerceFields[ build ] || {};
+	window.SugarCommerceFields[ build ].uploader = api;
+
 	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', () =>
-			window.sugarcommerceUploader.init()
-		);
+		document.addEventListener( 'DOMContentLoaded', () => api.init() );
 	} else {
-		window.sugarcommerceUploader.init();
+		api.init();
 	}
 } )();

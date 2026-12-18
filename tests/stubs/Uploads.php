@@ -53,3 +53,19 @@ if ( ! function_exists( 'size_format' ) ) {
 		return round( $bytes / 1048576 ) . ' MB';
 	}
 }
+
+// The server's upload limit: 2 MB here (the uploader's default size).
+if ( ! function_exists( 'wp_max_upload_size' ) ) {
+	function wp_max_upload_size() {
+		return 2 * 1048576;
+	}
+}
+
+// A new id each call, as WordPress's.
+if ( ! function_exists( 'wp_unique_id' ) ) {
+	function wp_unique_id( $prefix = '' ) {
+		static $n = 0;
+
+		return $prefix . ++$n;
+	}
+}

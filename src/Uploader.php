@@ -31,10 +31,12 @@ use SugarCommerce\Plugin\Assets as PackageAssets;
  *
  * markup() enqueues the script (assets/build/uploader.js, a classic script
  * built from assets/js/uploader.js) and the stylesheet (assets/css/
- * uploader.css) under one handle, id(). The script sets up every
- * `[data-sugarcommerce-uploader]` on the page and any added later
- * (`window.sugarcommerceUploader.init( root )`), and gives each its API on
- * `window.sugarcommerceUploader.get( element )`: see the script's header.
+ * uploader.css) under one handle, id(), and the box carries it
+ * (`data-sugarcommerce-uploader="{handle}"`). The script sets up the boxes
+ * of its own copy of the kit, and publishes into that copy's registry
+ * entry: `window.SugarCommerceFields[ handle ].uploader.get( box )` is a
+ * box's API, `.init( root )` sets up boxes added later. See the script's
+ * header.
  * What is checked in the browser -- the type, the size, how many -- is a
  * courtesy; the route that takes the files checks them again.
  *
@@ -107,7 +109,7 @@ final class Uploader {
 		$classes   = trim( 'sugarcommerce-uploader ' . (string) ( $args['class'] ?? '' ) );
 
 		return sprintf(
-			'<div class="%1$s" data-sugarcommerce-uploader data-max-files="%2$d" data-max-size="%3$d" data-accept="%4$s" data-endpoint="%5$s" data-field="%6$s" data-existing="%7$s" data-messages="%8$s" data-remove-icon="%9$s">'
+			'<div class="%1$s" data-sugarcommerce-uploader="%17$s" data-max-files="%2$d" data-max-size="%3$d" data-accept="%4$s" data-endpoint="%5$s" data-field="%6$s" data-existing="%7$s" data-messages="%8$s" data-remove-icon="%9$s">'
 			. '<div class="sugarcommerce-uploader__zone" data-sugarcommerce-uploader-zone>'
 			. '%10$s'
 			. '<p class="sugarcommerce-uploader__text"><span class="sugarcommerce-uploader__label" id="%11$s-label">%12$s</span> <span class="sugarcommerce-uploader__hint">%13$s</span></p>'
@@ -139,7 +141,8 @@ final class Uploader {
 			esc_html( (string) ( $args['hint'] ?? __( 'Drag them here, paste, or browse.', 'sugarcommerce' ) ) ),
 			esc_html( (string) ( $args['browse'] ?? __( 'Browse', 'sugarcommerce' ) ) ),
 			esc_attr( (string) ( $args['name'] ?? 'files' ) ),
-			$max_files > 1 ? ' multiple' : ''
+			$max_files > 1 ? ' multiple' : '',
+			esc_attr( $handle )
 		);
 	}
 

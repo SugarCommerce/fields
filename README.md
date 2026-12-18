@@ -1538,13 +1538,21 @@ echo Uploader::markup( [
 What the browser checks -- the type, the size, how many -- is a courtesy:
 the route that takes the files checks them again. With `endpoint`, each file
 is sent there as soon as it is added; without, the form sends them. In the
-browser, `window.sugarcommerceUploader.get( element )` is the uploader:
+browser, each copy of the kit publishes into its own registry entry, keyed
+by the handle the box names, so two plugins' copies never share a global:
+
+```js
+const kit = window.SugarCommerceFields[ box.dataset.sugarcommerceUploader ];
+const uploader = kit.uploader.get( box );
+```
+
+`uploader` is the box's API:
 `files()` the files waiting, `upload( { url, field, data, headers, identify
 } )` to send them one by one, `addExisting( [ { id, url, name } ] )` for files
 already there, `reset()`; it fires `sugarcommerce-uploader:change`, and
 `sugarcommerce-uploader:remove` with the `id` of a file already there that
 was taken off. An uploader added to the page later is set up with
-`window.sugarcommerceUploader.init( root )`. The stylesheet is neutral -- the
+`kit.uploader.init( root )`. The stylesheet is neutral -- the
 text colour mixed for lines and tints -- and every class is
 `sugarcommerce-uploader*`, for a theme to style.
 
