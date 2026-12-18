@@ -18,6 +18,8 @@
  * (`.field-kit__attachment-label`).
  */
 
+// `fill` here is a row's; a sentence's is `filled`.
+import { fill as filled } from '../../lib/config';
 import { announce, bound, mine, ours } from '../../lib/dom';
 import Repeater from '../structure/repeater';
 import { canUpload, tooLarge, upload } from './upload';
@@ -216,14 +218,14 @@ function label( wrap, row ) {
 	if ( remove ) {
 		remove.setAttribute(
 			'aria-label',
-			( strings.remove || 'Remove %s' ).replace( '%s', () => name )
+			filled( strings.remove || 'Remove %s', name )
 		);
 	}
 
 	if ( pencil ) {
 		pencil.setAttribute(
 			'aria-label',
-			( strings.rename || 'Rename %s' ).replace( '%s', () => name )
+			filled( strings.rename || 'Rename %s', name )
 		);
 	}
 
@@ -231,9 +233,10 @@ function label( wrap, row ) {
 		// The repeater rewrites the handle's name from this template every
 		// time the order changes, so the file's name goes in the template
 		// and survives a move.
-		const template = (
-			strings.reorder || 'Reorder %s, {position} of {total}'
-		).replace( '%s', () => name );
+		const template = filled(
+			strings.reorder || 'Reorder %s, {position} of {total}',
+			name
+		);
 		const rows = Array.from( row.parentNode.children );
 
 		handle.dataset.labelTemplate = template;
@@ -655,9 +658,7 @@ async function take( wrap, files ) {
 		says( 0 );
 
 		if ( tooLarge( file ) ) {
-			failed.push(
-				( strings.tooLarge || '%s' ).replace( '%s', file.name )
-			);
+			failed.push( filled( strings.tooLarge || '%s', file.name ) );
 			continue;
 		}
 
@@ -667,10 +668,7 @@ async function take( wrap, files ) {
 			add( wrap, there.url, there.filesizeHumanReadable || '' );
 		} catch ( reason ) {
 			failed.push(
-				[
-					( strings.failed || '%s' ).replace( '%s', file.name ),
-					reason.message,
-				]
+				[ filled( strings.failed || '%s', file.name ), reason.message ]
 					.filter( Boolean )
 					.join( ' ' )
 			);

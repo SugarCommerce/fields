@@ -90,6 +90,28 @@ describe( 'config', () => {
 		expect( icon( 'nope' ) ).toBe( '' );
 	} );
 
+	test( 'fill() puts what goes in in as it is, in one pass', async () => {
+		const { fill } = await load( null, {} );
+
+		// The translator's order, a number, and a bare place.
+		expect( fill( '%2$s, then %1$s', 'a', 'b' ) ).toBe( 'b, then a' );
+		expect( fill( '%1$d of %2$d characters', 3, 10 ) ).toBe(
+			'3 of 10 characters'
+		);
+		expect( fill( 'Copy %s', 'key' ) ).toBe( 'Copy key' );
+
+		// A dollar sign is a dollar sign, and a place typed in a name is
+		// not filled by what comes after it.
+		expect( fill( 'Adding “%s”…', 'a$&b$$' ) ).toBe( 'Adding “a$&b$$”…' );
+		expect( fill( 'Reorder %1$s, %2$s', 'x %2$s', '{position}' ) ).toBe(
+			'Reorder x %2$s, {position}'
+		);
+
+		// Nothing to put in is nothing.
+		expect( fill( '%1$s of %2$s', 'one' ) ).toBe( 'one of ' );
+		expect( fill( undefined ) ).toBe( '' );
+	} );
+
 	test( 'resolve() takes the handle from the id, and only the id', async () => {
 		const { resolve } = await load( null, {} );
 

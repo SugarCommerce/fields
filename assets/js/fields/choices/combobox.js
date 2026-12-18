@@ -7,7 +7,7 @@
  * genuine element to mirror instead of state invented in script.
  */
 
-import { config, icon, t } from '../../lib/config';
+import { config, fill, icon, t } from '../../lib/config';
 import { announce, ours } from '../../lib/dom';
 import { request } from '../../lib/request';
 
@@ -34,10 +34,12 @@ const Combobox = {
 	 */
 	handle( label, position, total ) {
 		const button = document.createElement( 'button' );
-		const template = t( 'reorderItem', 'Reorder %1$s, %2$s of %3$s' )
-			.replace( '%1$s', label )
-			.replace( '%2$s', '{position}' )
-			.replace( '%3$s', '{total}' );
+		const template = fill(
+			t( 'reorderItem', 'Reorder %1$s, %2$s of %3$s' ),
+			label,
+			'{position}',
+			'{total}'
+		);
 
 		button.type = 'button';
 		button.className =
@@ -114,9 +116,11 @@ const Combobox = {
 	 * @return {string} The label.
 	 */
 	addLabel( typed, noun ) {
-		return t( 'addAsNew', 'Add “%1$s” as a new %2$s' )
-			.replace( '%1$s', String( typed ).trim() )
-			.replace( '%2$s', noun || t( 'newItemNoun', 'item' ) );
+		return fill(
+			t( 'addAsNew', 'Add “%1$s” as a new %2$s' ),
+			String( typed ).trim(),
+			noun || t( 'newItemNoun', 'item' )
+		);
 	},
 
 	/**
@@ -753,10 +757,7 @@ const Combobox = {
 
 			adding = true;
 			input.setAttribute( 'aria-busy', 'true' );
-			announce(
-				status,
-				t( 'adding', 'Adding “%s”…' ).replace( '%s', text )
-			);
+			announce( status, fill( t( 'adding', 'Adding “%s”…' ), text ) );
 
 			request( new URL( createEndpoint, window.location.origin ), {
 				method: 'POST',
@@ -794,13 +795,15 @@ const Combobox = {
 						take( String( answer.data.id ), label, false );
 						announce(
 							status,
-							( answer.data.existing
-								? t(
-										'addExisting',
-										'“%s” already exists, so it has been chosen.'
-									)
-								: t( 'added', '“%s” added.' )
-							).replace( '%s', label )
+							fill(
+								answer.data.existing
+									? t(
+											'addExisting',
+											'“%s” already exists, so it has been chosen.'
+										)
+									: t( 'added', '“%s” added.' ),
+								label
+							)
 						);
 
 						return;

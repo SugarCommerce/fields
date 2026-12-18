@@ -7,7 +7,7 @@
  * never reaches is right until the first keystroke rather than blank.
  */
 
-import { t } from '../../lib/config';
+import { fill, t } from '../../lib/config';
 import { ours } from '../../lib/dom';
 
 const Counter = {
@@ -187,21 +187,27 @@ const Counter = {
 		let words;
 
 		if ( ! soft ) {
-			words = t( 'countOf', '%1$d of %2$d characters' )
-				.replace( '%1$d', length )
-				.replace( '%2$d', max );
+			words = fill(
+				t( 'countOf', '%1$d of %2$d characters' ),
+				length,
+				max
+			);
 		} else if ( ! max ) {
-			words = t( 'countSuggested', '%1$d of %2$d characters suggested' )
-				.replace( '%1$d', length )
-				.replace( '%2$d', soft );
+			words = fill(
+				t( 'countSuggested', '%1$d of %2$d characters suggested' ),
+				length,
+				soft
+			);
 		} else {
-			words = t(
-				'countUpTo',
-				'%1$d of %2$d characters suggested, %3$d at most'
-			)
-				.replace( '%1$d', length )
-				.replace( '%2$d', soft )
-				.replace( '%3$d', max );
+			words = fill(
+				t(
+					'countUpTo',
+					'%1$d of %2$d characters suggested, %3$d at most'
+				),
+				length,
+				soft,
+				max
+			);
 		}
 
 		const states = {

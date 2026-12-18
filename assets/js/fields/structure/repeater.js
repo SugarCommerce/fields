@@ -10,7 +10,7 @@
  * asks first, in a bar in the row, saying what is affected.
  */
 
-import { t } from '../../lib/config';
+import { fill, t } from '../../lib/config';
 import { announce, ours, ownControl } from '../../lib/dom';
 import { destroy, init } from '../../lib/lifecycle';
 import Snackbar from '../../lib/snackbar';
@@ -1188,7 +1188,7 @@ const Repeater = {
 
 		Snackbar.show(
 			title
-				? t( 'rowDeleted', '%s deleted.' ).replace( '%s', title )
+				? fill( t( 'rowDeleted', '%s deleted.' ), title )
 				: t( 'rowDeletedPlain', 'Deleted.' ),
 			{
 				action: t( 'undo', 'Undo' ),

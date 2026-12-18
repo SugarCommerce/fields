@@ -5,7 +5,7 @@
  */
 
 import { ask } from '../../dialog/ask';
-import { config, icon, t } from '../../lib/config';
+import { config, fill, icon, t } from '../../lib/config';
 import { announce, bound, mine, ours, swapIcon } from '../../lib/dom';
 import { request } from '../../lib/request';
 
@@ -535,7 +535,7 @@ const ActionButton = {
 		button.className = 'button button-small field-kit__clipboard-copy';
 		button.setAttribute(
 			'aria-label',
-			t( 'copyThis', 'Copy %s' ).replace( '%s', value )
+			fill( t( 'copyThis', 'Copy %s' ), value )
 		);
 		button.textContent = t( 'copy', 'Copy' );
 		success.className = 'success hidden field-kit__clipboard-success';
@@ -659,11 +659,11 @@ const ActionButton = {
 			2 === state.sites.length
 		) {
 			sites.hidden = false;
-			sites.textContent = (
-				meta.dataset.sitesTemplate || '%1$s of %2$s sites'
-			)
-				.replace( '%1$s', String( state.sites[ 0 ] ) )
-				.replace( '%2$s', String( state.sites[ 1 ] ) );
+			sites.textContent = fill(
+				meta.dataset.sitesTemplate || '%1$s of %2$s sites',
+				state.sites[ 0 ],
+				state.sites[ 1 ]
+			);
 		}
 	},
 };
