@@ -1415,6 +1415,62 @@ the panels' copy button do.
 `Clipboard::id()` is `sugarcommerce-clipboard` unprefixed; a prefixed copy
 of the package registers its own.
 
+## A panel over the page
+
+`assets/js/modal.js` is a script module with no dependencies for drawers,
+sheets and choosers -- a storefront's cart drawer, its filters panel, a
+currency list:
+
+- `openModal( dialog, { focus, closeOn, opener } )` shows a `<dialog>` as
+  a modal. The browser keeps the keyboard inside it, Escape shuts it and
+  the page behind is inert; this adds what each drawer would otherwise
+  write again. The keyboard goes to the panel itself (`focus`, else the
+  dialog, which wants `tabindex="-1"`): a screen reader says its name, and
+  no browser rings a close button the keyboard did not reach. A click on
+  the backdrop shuts it, but only when it is shown as a modal, not in
+  place. So does a click on what `closeOn` matches. Shut, the keyboard
+  goes back to `opener`, else to what had it, while that is still on the
+  page. Name the `opener` where a click opens it, since a click does not
+  focus a button in every browser. Called again on a dialog it has set
+  up, it adds no listeners; it returns false with no dialog.
+- `closeModal( dialog, { giveBack: false } )` shuts it without giving the
+  keyboard back, for when something else is opening over it.
+- `tabStops( container )` lists what the keyboard reaches, in order: what
+  can take focus, switched on and shown, with a group of radios as one
+  stop. `keepFocusIn( container, event )`, called from a `keydown`
+  listener, keeps Tab inside a panel the browser does not keep it in, such
+  as a popover.
+- `swipeDown( { handle, sheet, close } )` is for a phone's sheet: it
+  follows a finger down from its top (`handle`), and goes if let go far
+  enough down (80 px) or quickly. A short pull springs back. `sheet(
+  handle )` returns the sheet to move, or null for none, and `close( sheet )`
+  shuts it. A press on a button in the top stays the button's. It listens
+  on the document, so call it once for a kind of sheet. It returns a
+  function that stops it.
+
+```php
+use SugarCommerce\Fields\Modal;
+
+Modal::register();
+wp_register_script_module( 'my-plugin-drawer', plugins_url( 'drawer.js', __FILE__ ), [ Modal::id() ] );
+```
+
+```js
+// drawer.js
+import { openModal } from 'sugarcommerce-modal';
+
+const drawer = document.getElementById( 'myshop-drawer' );
+
+document.querySelector( '.myshop-open' ).addEventListener( 'click', ( event ) =>
+	openModal( drawer, { closeOn: '.myshop-close', opener: event.currentTarget } )
+);
+```
+
+A webpack build that bundles a script importing it lists
+`sugarcommerce-modal` as an external module, so that the page has one copy.
+`Modal::id()` is `sugarcommerce-modal` unprefixed, and a prefixed copy of
+the package registers its own.
+
 ## Asking before something happens
 
 `assets/js/dialog.js` is a script module with no dependencies, for any
