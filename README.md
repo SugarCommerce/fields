@@ -412,8 +412,10 @@ is called and how it is drawn are the caller's, and so are the words.
 ```js
 import {
 	OrderedPicker,
+	RecordCombobox,
 	RecordTokens,
 	RecordSelect,
+	useRecordSearch,
 } from '../../../../my-plugin/libraries/sugarcommerce/fields/assets/js/block-editor/pickers';
 
 // Records one by one, in an order: search, add, move up and down, remove.
@@ -426,25 +428,41 @@ import {
 	labels={ { find: __( 'Find a review', 'my-plugin' ), none: __( 'No reviews yet.', 'my-plugin' ) } }
 />;
 
-// Records as tokens, by name.
-<RecordTokens value={ ids } onChange={ setIds } route="/my-plugin/v1/products" label={ __( 'Products', 'my-plugin' ) } />;
+// Records as tokens, by name: from a route searched as somebody types, or
+// from a short list the block already has.
+<RecordTokens value={ ids } onChange={ setIds } route="/my-plugin/v1/products" label={ __( 'Products', 'my-plugin' ) } exclude={ postId } />;
+<RecordTokens value={ ids } onChange={ setIds } records={ collections } label={ __( 'Collections', 'my-plugin' ) } />;
 
-// One record, or none.
+// One record found by searching, or none.
+<RecordCombobox value={ id } onChange={ setId } route="/my-plugin/v1/products" label={ __( 'Product', 'my-plugin' ) } />;
+
+// The same, where the block needs the records too (a product's prices).
+const { records, search } = useRecordSearch( '/my-plugin/v1/products', { chosen: id } );
+<RecordCombobox value={ id } onChange={ setId } records={ records } search={ search } label={ __( 'Product', 'my-plugin' ) } />;
+
+// One record from all the route lists, or none.
 <RecordSelect value={ id } onChange={ setId } route="/my-plugin/v1/collections" label={ __( 'Collection', 'my-plugin' ) } />;
 ```
 
 The route is searched with `search` and `per_page` and read with `include`;
 `listKey` names where the records are when it answers with an object.
-`toName` (tokens and the select) and `renderItem` (the ordered picker) say
-what a record is called; `perPage`, `debounce`, `noneLabel`, `className`
+`toName` (the tokens, combobox and select; `recordName`, a record's title
+or name with its entities read, when left out) and `renderItem` (the
+ordered picker) say what a record is called. A token is a record's name,
+with its number after it where two share one ("Bass #12"), and a record
+chosen before and not found any more stays as its number; only a record
+found can be typed in, and `exclude` is never offered. `help`,
+`placeholder`, `perPage`, `debounce`, `noneLabel`, `allowReset`, `className`
 and `labels` (`ORDERED_LABELS`: `find`, `help`, `moveUp`, `moveDown`,
 `remove`, `add`, `added`, `loading`, `gone`, `none`, `noMatch`, `failed`)
 change the rest. The ordered picker's layout is `pickers.css`, which the
 importing build puts in the block's editor stylesheet, at `:where()` so the
 block's own rules win; its classes are `sugarcommerce-ordered-picker` and
 its `__chosen`, `__found`, `__none`, `__missing` and `__actions`, with
-`className` beside them. `useFetched( path, none )` is the request on its own, and
-`recordsIn()`, `byId()`, `moved()` and `tokenIds()` the arithmetic.
+`className` beside them. `useFetched( path, none )` is the request on its own,
+`useRecordSearch()` the search with the chosen kept known, and
+`recordsIn()`, `byId()`, `moved()`, `tokenNames()` and `tokenIds()` the
+arithmetic.
 
 ### A gallery in the sidebar
 

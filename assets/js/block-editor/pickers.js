@@ -1,9 +1,11 @@
 /**
  * Choosers for a block's settings that read a REST route: records chosen
- * one by one in an order, records chosen as tokens by name, and one chosen
- * from a list. Each asks the route as the editor's user (apiFetch), asks
- * again for what is already chosen so its name shows when a search would
- * not find it, and shows only the newest answer.
+ * one by one in an order, records chosen as tokens by name, one found by
+ * searching, and one chosen from a list. Each asks the route as the
+ * editor's user (apiFetch), asks again for what is already chosen so its
+ * name shows when a search would not find it, and shows only the newest
+ * answer. A block that needs the records for more than the chooser -- a
+ * product's prices -- asks once (useRecordSearch) and hands them over.
  *
  * Source for a block's own build to import -- wp-scripts resolves the
  * `@wordpress/*` packages to the editor's -- not a script of its own:
@@ -20,6 +22,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import {
 	Button,
+	ComboboxControl,
 	FormTokenField,
 	SelectControl,
 	Spinner,
@@ -32,6 +35,7 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
+import { decodeEntities } from '@wordpress/html-entities';
 import { chevronDown, chevronUp, closeSmall, plus } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
 
@@ -123,20 +127,75 @@ export function byId( lists, toId = ( record ) => Number( record.id ) ) {
 }
 
 /**
- * The ids some tokens name: a name known by `byName`, or `#12`.
+ * A record's name, as a chooser shows it when the caller says nothing:
+ * its title or its name, with `&amp;` and the like read as what they are.
  *
- * @param {Array<string|{value: string}>} tokens The tokens.
- * @param {Map<string, number>}           byName Lower-cased name => id.
+ * @param {Object} record The record.
+ * @return {string} Its name.
+ */
+export const recordName = ( record ) =>
+	decodeEntities( String( record.title ?? record.name ?? '' ) );
+
+/**
+ * The words each record is a token as, and the record some words name.
+ *
+ * A record is its name, with its number after it where another has the
+ * same name ("Drum kit #12"), and a record not among them is its number
+ * ("#12"), so one chosen before and no longer found is kept.
+ *
+ * @param {Object[]} records  The records known.
+ * @param {Function} [toName] A record's name (recordName).
+ * @return {{nameOf: (id: number) => string, idOf: (words: string) => (number|undefined)}} Both ways.
+ */
+export function tokenNames( records, toName = recordName ) {
+	const names = new Map(
+		records.map( ( record ) => [ Number( record.id ), toName( record ) ] )
+	);
+	const count = new Map();
+
+	names.forEach( ( name ) =>
+		count.set( name, ( count.get( name ) || 0 ) + 1 )
+	);
+
+	const nameOf = ( id ) => {
+		const name = names.get( id );
+
+		if ( undefined === name ) {
+			return `#${ id }`;
+		}
+
+		return count.get( name ) > 1 ? `${ name } #${ id }` : name;
+	};
+	const ids = new Map(
+		Array.from( names.keys(), ( id ) => [ nameOf( id ).toLowerCase(), id ] )
+	);
+
+	return {
+		nameOf,
+		idOf: ( words ) => {
+			const text = String( words ).trim();
+
+			if ( /^#\d+$/.test( text ) ) {
+				return Number( text.slice( 1 ) );
+			}
+
+			return ids.get( text.toLowerCase() );
+		},
+	};
+}
+
+/**
+ * The ids some tokens name.
+ *
+ * @param {Array<string|{value: string}>}         tokens The tokens.
+ * @param {(words: string) => (number|undefined)} idOf   The record some words name (tokenNames).
  * @return {number[]} The ids, once each, in order.
  */
-export function tokenIds( tokens, byName ) {
+export function tokenIds( tokens, idOf ) {
 	const ids = [];
 
 	tokens.forEach( ( token ) => {
-		const name = 'string' === typeof token ? token : token.value;
-		const id = name.startsWith( '#' )
-			? Number( name.slice( 1 ) )
-			: byName.get( name.toLowerCase() );
+		const id = idOf( 'string' === typeof token ? token : token.value );
 
 		if ( id && ! ids.includes( id ) ) {
 			ids.push( id );
@@ -144,6 +203,63 @@ export function tokenIds( tokens, byName ) {
 	} );
 
 	return ids;
+}
+
+/**
+ * Search a route as somebody types, and keep the records chosen known.
+ *
+ * @param {string|null}     route              The route: searched with `search` and `per_page`, read by `include`; null to ask nothing.
+ * @param {Object}          [options]          How.
+ * @param {number|number[]} [options.chosen]   The record or records chosen, asked for by id.
+ * @param {string}          [options.listKey]  Where the records are in the route's answer ('' for the answer).
+ * @param {number}          [options.perPage]  How many a search finds (20).
+ * @param {number}          [options.debounce] How long typing pauses before a search (250 ms).
+ * @return {{records: Object[], found: Object[], search: (term: string) => void, loading: boolean, failed: boolean}}
+ *         Every record known, found first; what the search found; how to search.
+ */
+export function useRecordSearch(
+	route,
+	{ chosen = [], listKey = '', perPage = 20, debounce = 250 } = {}
+) {
+	const [ term, setTerm ] = useState( '' );
+	const search = useDebounce( setTerm, debounce );
+	const ids = ( Array.isArray( chosen ) ? chosen : [ chosen ] )
+		.map( Number )
+		.filter( Boolean );
+
+	const found = useFetched(
+		route
+			? addQueryArgs( route, { search: term, per_page: perPage } )
+			: null
+	);
+
+	// One chosen before may not be among the first matches; a route gives
+	// at most 100 at a time.
+	const known = useFetched(
+		route && ids.length
+			? addQueryArgs( route, {
+					include: ids.join( ',' ),
+					per_page: Math.min( 100, ids.length ),
+				} )
+			: null
+	);
+	const foundList = recordsIn( found.data, listKey );
+	const records = useMemo(
+		() =>
+			Array.from(
+				byId( [ foundList, recordsIn( known.data, listKey ) ] ).values()
+			),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ found.data, known.data ]
+	);
+
+	return {
+		records,
+		found: foundList,
+		search,
+		loading: found.loading || known.loading,
+		failed: found.failed,
+	};
 }
 
 /** The ordered picker's words, unless the caller gives its own. */
@@ -315,66 +431,148 @@ export function OrderedPicker( {
 }
 
 /**
- * Choose records by typing their names, as tokens.
+ * Choose records by typing their names, as tokens, kept in the order
+ * chosen.
  *
- * @param {Object}                  props            The props.
- * @param {number[]}                props.value      The chosen records' ids.
- * @param {(ids: number[]) => void} props.onChange   Given the new list.
- * @param {string}                  props.route      The route: searched with `search` and `per_page`, read by `include` (comma-separated).
- * @param {string}                  props.label      The control's label.
- * @param {Function}                [props.toName]   A record's name (`record.title`, or `record.name`).
- * @param {string}                  [props.listKey]  Where the records are in the route's answer ('' for the answer).
- * @param {number}                  [props.perPage]  How many suggestions (20).
- * @param {number}                  [props.debounce] How long typing pauses before a search (250 ms).
+ * From a route searched as somebody types, or from every record the caller
+ * already has (`records`: a short list asked for once).
+ *
+ * @param {Object}                  props               The props.
+ * @param {number[]}                props.value         The chosen records' ids.
+ * @param {(ids: number[]) => void} props.onChange      Given the new list.
+ * @param {string}                  props.label         The control's label.
+ * @param {string}                  [props.route]       The route: searched with `search` and `per_page`, read by `include` (comma-separated).
+ * @param {Object[]}                [props.records]     Every record there is, in place of a route.
+ * @param {Function}                [props.toName]      A record's name (recordName).
+ * @param {string}                  [props.help]        Said under it.
+ * @param {string}                  [props.placeholder] Said in it while it is empty.
+ * @param {number|number[]}         [props.exclude]     A record never offered: the one being edited.
+ * @param {string}                  [props.listKey]     Where the records are in the route's answer ('' for the answer).
+ * @param {number}                  [props.perPage]     How many suggestions (20).
+ * @param {number}                  [props.debounce]    How long typing pauses before a search (250 ms).
  * @return {Element} The chooser.
  */
 export function RecordTokens( {
 	value,
 	onChange,
-	route,
 	label,
-	toName = ( record ) => String( record.title ?? record.name ?? '' ),
+	route = '',
+	records: given = null,
+	toName = recordName,
+	help = '',
+	placeholder,
+	exclude = [],
 	listKey = '',
 	perPage = 20,
 	debounce = 250,
 } ) {
-	const [ term, setTerm ] = useState( '' );
-	const settle = useDebounce( setTerm, debounce );
-	const found = useFetched(
-		addQueryArgs( route, { search: term, per_page: perPage } )
-	);
-	const chosen = useFetched(
-		value.length
-			? addQueryArgs( route, { include: value.join( ',' ) } )
-			: null
-	);
-	const foundList = recordsIn( found.data, listKey );
-
-	const names = useMemo( () => {
-		const map = new Map();
-
-		byId( [ foundList, recordsIn( chosen.data, listKey ) ] ).forEach(
-			( record, id ) => map.set( id, toName( record ) )
-		);
-
-		return map;
+	const searched = useRecordSearch( given ? null : route, {
+		chosen: value,
+		listKey,
+		perPage,
+		debounce,
+	} );
+	const all = given || searched.records;
+	const offered = given || searched.found;
+	const skip = [].concat( exclude ).map( Number );
+	const { nameOf, idOf } = useMemo(
+		() => tokenNames( all, toName ),
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ found.data, chosen.data ] );
-
-	const byName = new Map(
-		Array.from( names, ( [ id, name ] ) => [ name.toLowerCase(), id ] )
+		[ all ]
 	);
+	// Only a record found may be added; one chosen before stays, found or
+	// not.
+	const allowed = ( words ) => {
+		const id = idOf( words );
+
+		return (
+			!! id &&
+			! skip.includes( id ) &&
+			all.some( ( record ) => Number( record.id ) === id )
+		);
+	};
 
 	return h( FormTokenField, {
 		__next40pxDefaultSize: true,
 		__nextHasNoMarginBottom: true,
+		__experimentalExpandOnFocus: true,
+		__experimentalAutoSelectFirstMatch: true,
 		label,
-		value: value.map( ( id ) => names.get( id ) || `#${ id }` ),
-		suggestions: foundList.map( toName ),
-		onInputChange: settle,
-		__experimentalValidateInput: ( token ) =>
-			byName.has( token.toLowerCase() ),
-		onChange: ( tokens ) => onChange( tokenIds( tokens, byName ) ),
+		help: help || undefined,
+		placeholder,
+		value: value.map( ( id ) => nameOf( Number( id ) ) ),
+		suggestions: offered
+			.map( ( record ) => Number( record.id ) )
+			.filter( ( id ) => ! skip.includes( id ) )
+			.map( nameOf ),
+		onInputChange: given ? undefined : searched.search,
+		__experimentalValidateInput: allowed,
+		onChange: ( tokens ) =>
+			onChange(
+				tokenIds( tokens, idOf ).filter(
+					( id ) => ! skip.includes( id )
+				)
+			),
+	} );
+}
+
+/**
+ * Choose one record by searching for it, or none.
+ *
+ * Searches the route itself, or is handed what a block already asked for
+ * (useRecordSearch) -- `records` and `search` -- where the block needs the
+ * records too.
+ *
+ * @param {Object}                 props              The props.
+ * @param {number}                 props.value        The chosen record, or 0.
+ * @param {(id: number) => void}   props.onChange     Given the new one (0 when cleared).
+ * @param {string}                 props.label        The control's label.
+ * @param {string}                 [props.route]      The route: searched with `search` and `per_page`, read by `include`.
+ * @param {Object[]}               [props.records]    The records to choose among, in place of a route.
+ * @param {(term: string) => void} [props.search]     Told what is typed, with `records`.
+ * @param {Function}               [props.toName]     A record's name (recordName).
+ * @param {string}                 [props.help]       Said under it.
+ * @param {boolean}                [props.allowReset] Whether it can be cleared (true).
+ * @param {string}                 [props.listKey]    Where the records are in the route's answer ('' for the answer).
+ * @param {number}                 [props.perPage]    How many a search finds (20).
+ * @param {number}                 [props.debounce]   How long typing pauses before a search (250 ms).
+ * @return {Element} The chooser.
+ */
+export function RecordCombobox( {
+	value,
+	onChange,
+	label,
+	route = '',
+	records: given = null,
+	search = null,
+	toName = recordName,
+	help = '',
+	allowReset = true,
+	listKey = '',
+	perPage = 20,
+	debounce = 250,
+} ) {
+	const searched = useRecordSearch( given ? null : route, {
+		chosen: value,
+		listKey,
+		perPage,
+		debounce,
+	} );
+	const all = given || searched.records;
+
+	return h( ComboboxControl, {
+		__next40pxDefaultSize: true,
+		__nextHasNoMarginBottom: true,
+		label,
+		help: help || undefined,
+		value: value ? String( value ) : null,
+		options: all.map( ( record ) => ( {
+			value: String( record.id ),
+			label: toName( record ),
+		} ) ),
+		onFilterValueChange: given ? search || undefined : searched.search,
+		onChange: ( next ) => onChange( next ? Number( next ) : 0 ),
+		allowReset,
 	} );
 }
 
@@ -387,7 +585,7 @@ export function RecordTokens( {
  * @param {string}               props.route       The route, listing every record.
  * @param {string}               props.label       The control's label.
  * @param {string}               [props.noneLabel] The "none" choice's words ('None'); '' for no such choice.
- * @param {Function}             [props.toName]    A record's name (`record.name`, or `record.title`).
+ * @param {Function}             [props.toName]    A record's name (recordName).
  * @param {string}               [props.listKey]   Where the records are in the route's answer ('' for the answer).
  * @return {Element} The chooser.
  */
@@ -397,7 +595,7 @@ export function RecordSelect( {
 	route,
 	label,
 	noneLabel = 'None',
-	toName = ( record ) => String( record.name ?? record.title ?? '' ),
+	toName = recordName,
 	listKey = '',
 } ) {
 	const found = useFetched( route );

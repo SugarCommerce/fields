@@ -20,6 +20,7 @@ vi.mock( '@wordpress/element', () => ( {
 
 vi.mock( '@wordpress/components', () => ( {
 	Button: 'Button',
+	ComboboxControl: 'ComboboxControl',
 	FormTokenField: 'FormTokenField',
 	SelectControl: 'SelectControl',
 	Spinner: 'Spinner',
@@ -27,6 +28,9 @@ vi.mock( '@wordpress/components', () => ( {
 } ) );
 
 vi.mock( '@wordpress/compose', () => ( { useDebounce: ( fn ) => fn } ) );
+vi.mock( '@wordpress/html-entities', () => ( {
+	decodeEntities: ( text ) => text.replace( /&amp;/g, '&' ),
+} ) );
 vi.mock( '@wordpress/icons', () => ( {
 	chevronDown: 'down',
 	chevronUp: 'up',
@@ -98,17 +102,124 @@ describe( 'what the choosers work out', () => {
 	} );
 
 	test( 'the ids tokens name: by name in any case, or #id, once each', () => {
-		const byName = new Map( [
-			[ 'drum kit', 7 ],
-			[ 'bass', 9 ],
+		const { idOf } = pickers.tokenNames( [
+			{ id: 7, title: 'Drum kit' },
+			{ id: 9, title: 'Bass' },
 		] );
 
 		expect(
 			pickers.tokenIds(
 				[ 'Drum Kit', { value: '#12' }, 'BASS', 'drum kit', 'nope' ],
-				byName
+				idOf
 			)
 		).toEqual( [ 7, 12, 9 ] );
+	} );
+
+	test( 'two records of one name are told apart by number', () => {
+		const { nameOf, idOf } = pickers.tokenNames( [
+			{ id: 3, title: 'Loops &amp; one-shots' },
+			{ id: 4, title: 'Bass' },
+			{ id: 5, title: 'Bass' },
+		] );
+
+		expect( nameOf( 3 ) ).toBe( 'Loops & one-shots' );
+		expect( [ nameOf( 4 ), nameOf( 5 ) ] ).toEqual( [
+			'Bass #4',
+			'Bass #5',
+		] );
+		expect( nameOf( 99 ) ).toBe( '#99' );
+		expect( idOf( 'bass #5' ) ).toBe( 5 );
+		expect( idOf( 'Bass' ) ).toBeUndefined();
+	} );
+} );
+
+describe( 'the record tokens', () => {
+	const RECORDS = [
+		{ id: 1, name: 'Drums' },
+		{ id: 2, name: 'Bass' },
+		{ id: 3, name: 'Keys' },
+	];
+
+	test( 'a list the caller has: offered but for the excluded, in its words', () => {
+		const changed = vi.fn();
+		const field = pickers.RecordTokens( {
+			value: [ 2, 40 ],
+			onChange: changed,
+			label: 'Collections',
+			records: RECORDS,
+			help: 'In the order chosen.',
+			exclude: 3,
+		} );
+
+		expect( field.type ).toBe( 'FormTokenField' );
+		expect( field.props.value ).toEqual( [ 'Bass', '#40' ] );
+		expect( field.props.suggestions ).toEqual( [ 'Drums', 'Bass' ] );
+		expect( field.props.help ).toBe( 'In the order chosen.' );
+		expect( field.props.onInputChange ).toBeUndefined();
+
+		// Only a record there is, and never the excluded one.
+		expect( field.props.__experimentalValidateInput( 'drums' ) ).toBe(
+			true
+		);
+		expect( field.props.__experimentalValidateInput( 'Keys' ) ).toBe(
+			false
+		);
+		expect( field.props.__experimentalValidateInput( '#77' ) ).toBe(
+			false
+		);
+
+		// One chosen before and not found stays.
+		field.props.onChange( [ 'Bass', '#40', 'drums', 'Keys' ] );
+		expect( changed ).toHaveBeenCalledWith( [ 2, 40, 1 ] );
+	} );
+
+	test( 'a route is searched as somebody types', () => {
+		const field = pickers.RecordTokens( {
+			value: [],
+			onChange: () => {},
+			label: 'Products',
+			route: '/x/v1/products',
+		} );
+
+		expect( typeof field.props.onInputChange ).toBe( 'function' );
+	} );
+} );
+
+describe( 'the record combobox', () => {
+	test( 'one record, from what the caller has, cleared to 0', () => {
+		const changed = vi.fn();
+		const search = vi.fn();
+		const box = pickers.RecordCombobox( {
+			value: 7,
+			onChange: changed,
+			label: 'Product',
+			records: [ { id: 7, title: 'Tape &amp; dust' } ],
+			search,
+		} );
+
+		expect( box.type ).toBe( 'ComboboxControl' );
+		expect( box.props.value ).toBe( '7' );
+		expect( box.props.options ).toEqual( [
+			{ value: '7', label: 'Tape & dust' },
+		] );
+		expect( box.props.onFilterValueChange ).toBe( search );
+		expect( box.props.allowReset ).toBe( true );
+
+		box.props.onChange( '9' );
+		box.props.onChange( null );
+		expect( changed.mock.calls ).toEqual( [ [ 9 ], [ 0 ] ] );
+	} );
+
+	test( 'none chosen is no value', () => {
+		const box = pickers.RecordCombobox( {
+			value: 0,
+			onChange: () => {},
+			label: 'Product',
+			route: '/x/v1/products',
+		} );
+
+		expect( box.props.value ).toBeNull();
+		expect( typeof box.props.onFilterValueChange ).toBe( 'function' );
 	} );
 } );
 
