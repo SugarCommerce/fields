@@ -1,4 +1,4 @@
-# SugarCommerce Fields
+# Fields
 
 Render, sanitise and store a form field — once, so nothing has to render
 one again, in wp-admin or on the front of the site.
