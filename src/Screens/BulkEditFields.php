@@ -311,6 +311,21 @@ class BulkEditFields {
 			);
 		}
 
+		// One choice from a list: "No change" is an option of its own, with a
+		// value no list holds, first and chosen. A list with an empty choice
+		// of its own ("Default", "None") would otherwise have no "No change"
+		// at all -- the select draws no empty option when the list has one
+		// -- and choosing that choice would read as leaving it alone.
+		if ( $this->is_one_choice( $field ) ) {
+			return $field->with_config(
+				[
+					'options'     => [ self::NO_CHANGE => __( '— No change —', 'sugarcommerce' ) ] + $field->options(),
+					'allow_empty' => false,
+					'default'     => self::NO_CHANGE,
+				]
+			)->with_value( self::NO_CHANGE );
+		}
+
 		if ( $field->type()->is_grouped() || $field->has( 'options' ) ) {
 			return $field->with_config(
 				[
@@ -325,6 +340,19 @@ class BulkEditFields {
 		);
 
 		return $field->with_config( [ 'description' => $description ] )->with_value( '' );
+	}
+
+	/**
+	 * Whether a field is one choice from a list: a select, not a multiple
+	 * one.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private function is_one_choice( Field $field ): bool {
+		return 'select' === $field->type()->id() && ! $field->get( 'multiple', false );
 	}
 
 	/**
@@ -430,10 +458,17 @@ class BulkEditFields {
 
 			$value = $request[ $key ];
 
-			// Empty means "leave alone", always: it is the convention on this
-			// screen, and an untouched field across forty posts must change
-			// nothing.
-			if ( self::NO_CHANGE === $value || '' === $value || [] === $value ) {
+			if ( self::NO_CHANGE === $value ) {
+				continue;
+			}
+
+			// Empty means "leave alone": it is the convention on this screen,
+			// and an untouched field across forty posts must change nothing.
+			// But for one choice from a list, "No change" has its own value,
+			// so an empty one is the list's own empty choice, chosen.
+			$field = $this->set->field( $key );
+
+			if ( ( '' === $value || [] === $value ) && ! ( null !== $field && $this->is_one_choice( $field ) ) ) {
 				continue;
 			}
 

@@ -211,11 +211,51 @@ final class BulkEditFieldsTest extends TestCase {
 		)->render( 'status', 'post' );
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( '— No change —', $html );
+		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No change —</option>#', $html );
 
-		// And the field's own default does not preselect anything: on this
-		// screen a preselected default is a change nobody asked for.
-		$this->assertStringNotContainsString( 'selected', $html );
+		// And the field's own default is not preselected: on this screen a
+		// preselected default is a change nobody asked for.
+		$this->assertDoesNotMatchRegularExpression( '#<option value="a" selected#', $html );
+	}
+
+	/**
+	 * A list with an empty choice of its own, such as "Default", still opens
+	 * on "No change", and choosing the empty one is written: it is a choice,
+	 * not the absence of one.
+	 */
+	public function test_a_select_with_an_empty_choice_can_choose_it(): void {
+		$config = [
+			'tier' => [
+				'type'    => 'select',
+				'label'   => 'Tier',
+				'options' => [
+					''  => 'Default',
+					'5' => 'Reduced',
+				],
+			],
+		];
+
+		ob_start();
+		$this->fields( $config )->render( 'tier', 'post' );
+		$html = (string) ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No change —</option>#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#<option value="" selected#', $html );
+
+		// Untouched: left alone.
+		$GLOBALS['fk_meta']['post'][7] = [ 'tier' => '5' ];
+
+		preg_match( '#<option value="([^"]+)" selected#', $html, $no_change );
+		$this->submit( [ 'tier' => html_entity_decode( $no_change[1] ) ] );
+		$this->fields( $config )->save( 7, $this->post() );
+
+		$this->assertSame( '5', $GLOBALS['fk_meta']['post'][7]['tier'] );
+
+		// "Default" chosen: written.
+		$this->submit( [ 'tier' => '' ] );
+		$this->fields( $config )->save( 7, $this->post() );
+
+		$this->assertArrayNotHasKey( 'tier', $GLOBALS['fk_meta']['post'][7] );
 	}
 
 	/**
