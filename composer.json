@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/fields",
-  "description": "Form fields for WordPress, written once: every field type with its markup, sanitising, rules and conditions, on a metabox, a term form, a profile, quick and bulk edit or a public form, stored in any meta or an option, with icon sets, a colour control and search over posts, users and terms.",
+  "description": "Admin form fields for WordPress, defined once and used anywhere.",
   "homepage": "https://github.com/SugarCommerce/fields",
   "type": "library",
   "license": "GPL-2.0-or-later",
