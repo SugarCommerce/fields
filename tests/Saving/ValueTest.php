@@ -51,7 +51,7 @@ final class ValueTest extends TestCase {
 	 *
 	 * Copied from sugarcommerce/text's BooleansTest, whose
 	 * Booleans::truthy() is_on() reads: change one, change both, and
-	 * support's StoredValuesTest.
+	 * sanitize's CastTest.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>
 	 */

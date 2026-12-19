@@ -12,7 +12,7 @@ namespace SugarCommerce\Fields\Types\Text;
 use SugarCommerce\Fields\Attributes;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Types\AbstractInputType;
-use SugarCommerce\Text\Display\Color;
+use SugarCommerce\Display\Color;
 
 /**
  * A colour: the browser's own picker, with the hex beside it.

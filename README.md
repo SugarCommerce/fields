@@ -1965,7 +1965,7 @@ adds a row of swatches, as a list or with names:
 
 The hex box is the field: it has the name and the label, so the form works
 with the script off. What is stored is `#rrggbb`, lowercase, or empty --
-`SugarCommerce\Text\Display\Color::hex()` (from `sugarcommerce/text`, the
+`SugarCommerce\Display\Color::hex()` (from `sugarcommerce/display`, the
 family's one colour helper) is the rule, and any form of a hex is read. `'picker' =>
 'wordpress'` gives core's Iris picker instead, for its look or its alpha
 channel; `alpha` alone implies it, and only then is an `rgba()` kept. Only a
