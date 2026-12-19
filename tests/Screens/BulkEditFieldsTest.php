@@ -243,23 +243,109 @@ final class BulkEditFieldsTest extends TestCase {
 	}
 
 	/**
-	 * A field that opted in can be cleared by being submitted empty.
+	 * The field that offers clearing, used by the tests below.
+	 *
+	 * @return BulkEditFields
 	 */
-	public function test_a_field_can_opt_into_being_cleared_when_empty(): void {
+	private function clearable(): BulkEditFields {
+		return $this->fields(
+			[
+				'colour' => [
+					'type'        => 'text',
+					'label'       => 'Colour',
+					'allow_clear' => true,
+				],
+			]
+		);
+	}
+
+	/**
+	 * A field that offers clearing has a "Clear" box, named for the field.
+	 */
+	public function test_a_field_that_allows_clearing_has_a_clear_box(): void {
+		ob_start();
+		$this->clearable()->render( 'colour', 'post' );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'type="checkbox" name="field_kit_bulk_clear[colour]" value="1"', $html );
+		$this->assertStringContainsString( '<span class="screen-reader-text"> Colour</span>', $html );
+	}
+
+	/**
+	 * A field that does not offer clearing has no box.
+	 */
+	public function test_a_field_that_does_not_allow_clearing_has_no_clear_box(): void {
+		ob_start();
+		$this->fields()->render( 'colour', 'post' );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'field_kit_bulk_clear', $html );
+	}
+
+	/**
+	 * allow_clear is a key the kit knows: it raises no unknown-key notice.
+	 */
+	public function test_allow_clear_is_a_known_key(): void {
+		set_error_handler(
+			static function ( int $errno, string $message ): bool {
+				throw new \RuntimeException( $message );
+			}
+		);
+
+		try {
+			ob_start();
+			$this->clearable()->render( 'colour', 'post' );
+			ob_end_clean();
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertTrue( true );
+	}
+
+	/**
+	 * A ticked "Clear" box empties the field, whatever was typed beside it.
+	 */
+	public function test_a_ticked_clear_box_empties_the_field(): void {
+		$GLOBALS['fk_meta']['post'][7] = [ 'colour' => 'blue' ];
+
+		$this->submit(
+			[
+				'colour'               => 'green',
+				'field_kit_bulk_clear' => [ 'colour' => '1' ],
+			]
+		);
+
+		$this->clearable()->save( 7, $this->post() );
+
+		$this->assertArrayNotHasKey( 'colour', $GLOBALS['fk_meta']['post'][7] );
+	}
+
+	/**
+	 * Left empty, a field that offers clearing is still left alone: across
+	 * forty selected posts, an untouched box must change nothing.
+	 */
+	public function test_an_empty_field_that_allows_clearing_is_still_left_alone(): void {
 		$GLOBALS['fk_meta']['post'][7] = [ 'colour' => 'blue' ];
 
 		$this->submit( [ 'colour' => '' ] );
 
-		$this->fields(
-			[
-				'colour' => [
-					'type'        => 'text',
-					'allow_clear' => true,
-				],
-			]
-		)->save( 7, $this->post() );
+		$this->clearable()->save( 7, $this->post() );
 
-		$this->assertArrayNotHasKey( 'colour', $GLOBALS['fk_meta']['post'][7] );
+		$this->assertSame( 'blue', $GLOBALS['fk_meta']['post'][7]['colour'] );
+	}
+
+	/**
+	 * A "Clear" box sent for a field that does not offer one is ignored.
+	 */
+	public function test_a_clear_box_for_a_field_that_does_not_offer_one_is_ignored(): void {
+		$GLOBALS['fk_meta']['post'][7] = [ 'colour' => 'blue' ];
+
+		$this->submit( [ 'field_kit_bulk_clear' => [ 'colour' => '1' ] ] );
+
+		$this->fields()->save( 7, $this->post() );
+
+		$this->assertSame( 'blue', $GLOBALS['fk_meta']['post'][7]['colour'] );
 	}
 
 	/**

@@ -5471,6 +5471,15 @@ li.field-kit__repeater-row--collapsible.is-closed .field-kit__repeater-indicator
 	display: none;
 }
 
+/* wp-register-bulk-edit-fields. A field that may be emptied has a "Clear"
+   box under it, lined up with the input: core's inline panels give the
+   label a 6em column and start every input after it. */
+.inline-edit-row .field-kit__bulk-edit-clear {
+	display: block;
+	margin: 0 0 .2em 6em;
+	line-height: 2;
+}
+
 /* wp-register-setting-fields, wp-register-term-fields and
    wp-register-user-fields. A heading, a separator or a notice spans both
    columns of a form table, and core pads that cell 10px on each side while

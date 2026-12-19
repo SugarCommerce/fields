@@ -32,7 +32,8 @@ use SugarCommerce\Fields\Registry;
  *
  * - A text or number field is left alone when it is submitted empty. That is
  *   WordPress's own convention on this screen, and it costs the ability to
- *   clear one — which is why `allow_clear` exists.
+ *   clear one — which is why `allow_clear` exists: it adds a "Clear" box
+ *   beside the field, and only a ticked box clears.
  * - A choice — a select, a checkbox, a set of radios — grows a "no change"
  *   option that is selected by default. A checkbox cannot express three
  *   states, so it is rendered as a select of three.
@@ -68,9 +69,12 @@ class BulkEditFields {
 	private const string NO_CHANGE = '__field_kit_no_change__';
 
 	/**
-	 * The value meaning "clear this field".
+	 * The request key of the "Clear" boxes, one per field that allows it.
+	 *
+	 * Its own key, not a value in the field's place: a text field can hold
+	 * any value, and an empty one already means "leave alone".
 	 */
-	private const string CLEAR = '__field_kit_clear__';
+	public const string CLEAR_KEY = 'field_kit_bulk_clear';
 
 	/**
 	 * The post type these fields belong to.
@@ -110,7 +114,8 @@ class BulkEditFields {
 	 */
 	public function __construct( array $fields, string $post_type ) {
 		// Read here as in quick edit: the same array is usually given to both.
-		Field::allow_config_keys( [ 'permission_callback' ] );
+		// allow_clear is bulk edit's alone.
+		Field::allow_config_keys( [ 'permission_callback', 'allow_clear' ] );
 
 		$this->post_type = $post_type;
 		$this->fields    = $this->inline_only( $fields );
@@ -229,12 +234,35 @@ class BulkEditFields {
 
 		printf(
 			'<label class="field-kit__bulk-edit-field"><span class="title">%s</span>' .
-			'<span class="input-text-wrap">%s</span></label>%s',
+			'<span class="input-text-wrap">%s</span></label>%s%s',
 			esc_html( $field->label() ),
 			$rendered, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the kit escapes as it builds.
+			$this->clear_box( $field ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 			'' === $field->description()
 				? ''
 				: sprintf( '<p class="description">%s</p>', wp_kses_post( $field->description() ) )
+		);
+	}
+
+	/**
+	 * The "Clear" box of a field that allows clearing; empty otherwise.
+	 *
+	 * @param Field $field The field.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function clear_box( Field $field ): string {
+		if ( ! ( $this->fields[ $field->key() ]['allow_clear'] ?? false ) ) {
+			return '';
+		}
+
+		return sprintf(
+			'<label class="field-kit__bulk-edit-clear"><input type="checkbox" name="%1$s[%2$s]" value="1"> %3$s<span class="screen-reader-text"> %4$s</span></label>',
+			esc_attr( self::CLEAR_KEY ),
+			esc_attr( $field->key() ),
+			esc_html__( 'Clear', 'sugarcommerce' ),
+			esc_html( $field->label() )
 		);
 	}
 
@@ -385,28 +413,27 @@ class BulkEditFields {
 	private function changed( array $request ): array {
 		$changed = [];
 
+		$clear = isset( $request[ self::CLEAR_KEY ] ) && is_array( $request[ self::CLEAR_KEY ] ) ? $request[ self::CLEAR_KEY ] : [];
+
 		foreach ( array_keys( $this->fields ) as $key ) {
+			// A ticked "Clear" box, for a field that offers one, wins over
+			// whatever else was sent for it.
+			if ( ( $this->fields[ $key ]['allow_clear'] ?? false ) && '1' === ( $clear[ $key ] ?? null ) ) {
+				$changed[ $key ] = '';
+
+				continue;
+			}
+
 			if ( ! isset( $request[ $key ] ) ) {
 				continue;
 			}
 
 			$value = $request[ $key ];
 
-			if ( self::NO_CHANGE === $value ) {
-				continue;
-			}
-
-			// An explicit clear, for a field that opted into offering one.
-			if ( self::CLEAR === $value ) {
-				$changed[ $key ] = '';
-
-				continue;
-			}
-
-			// Empty means "leave alone" unless the field said otherwise. It
-			// is the convention on this screen, and it costs the ability to
-			// clear a field — which is what allow_clear buys back.
-			if ( ( '' === $value || [] === $value ) && ! ( $this->fields[ $key ]['allow_clear'] ?? false ) ) {
+			// Empty means "leave alone", always: it is the convention on this
+			// screen, and an untouched field across forty posts must change
+			// nothing.
+			if ( self::NO_CHANGE === $value || '' === $value || [] === $value ) {
 				continue;
 			}
 
