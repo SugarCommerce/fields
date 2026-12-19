@@ -185,7 +185,7 @@ final class BulkEditFieldsTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( '<select', $html );
-		$this->assertStringContainsString( '— No change —', $html );
+		$this->assertStringContainsString( '— No Change —', $html );
 		$this->assertStringContainsString( '>Yes<', $html );
 		$this->assertStringContainsString( '>No<', $html );
 		$this->assertStringNotContainsString( 'type="checkbox"', $html );
@@ -211,7 +211,7 @@ final class BulkEditFieldsTest extends TestCase {
 		)->render( 'status', 'post' );
 		$html = (string) ob_get_clean();
 
-		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No change —</option>#', $html );
+		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No Change —</option>#', $html );
 
 		// And the field's own default is not preselected: on this screen a
 		// preselected default is a change nobody asked for.
@@ -239,7 +239,7 @@ final class BulkEditFieldsTest extends TestCase {
 		$this->fields( $config )->render( 'tier', 'post' );
 		$html = (string) ob_get_clean();
 
-		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No change —</option>#', $html );
+		$this->assertMatchesRegularExpression( '#<option value="[^"]+" selected[^>]*>— No Change —</option>#', $html );
 		$this->assertDoesNotMatchRegularExpression( '#<option value="" selected#', $html );
 
 		// Untouched: left alone.

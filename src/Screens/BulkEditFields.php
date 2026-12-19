@@ -279,6 +279,8 @@ class BulkEditFields {
 	 * @since 1.0.0
 	 */
 	private function with_no_change( Field $field ): Field {
+		// "— No Change —" as core writes it in the same panel's own lists
+		// (Author, Status), so the two read as one set.
 		$type = $field->type()->id();
 
 		// A checkbox has two states and bulk edit needs three, so it is a
@@ -303,7 +305,7 @@ class BulkEditFields {
 							'1' => __( 'Yes', 'sugarcommerce' ),
 							'0' => __( 'No', 'sugarcommerce' ),
 						],
-						'empty_label' => __( '— No change —', 'sugarcommerce' ),
+						'empty_label' => __( '— No Change —', 'sugarcommerce' ),
 						'default'     => '',
 					]
 				),
@@ -319,7 +321,7 @@ class BulkEditFields {
 		if ( $this->is_one_choice( $field ) ) {
 			return $field->with_config(
 				[
-					'options'     => [ self::NO_CHANGE => __( '— No change —', 'sugarcommerce' ) ] + $field->options(),
+					'options'     => [ self::NO_CHANGE => __( '— No Change —', 'sugarcommerce' ) ] + $field->options(),
 					'allow_empty' => false,
 					'default'     => self::NO_CHANGE,
 				]
@@ -329,7 +331,7 @@ class BulkEditFields {
 		if ( $field->type()->is_grouped() || $field->has( 'options' ) ) {
 			return $field->with_config(
 				[
-					'empty_label' => __( '— No change —', 'sugarcommerce' ),
+					'empty_label' => __( '— No Change —', 'sugarcommerce' ),
 					'default'     => '',
 				]
 			)->with_value( '' );
