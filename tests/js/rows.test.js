@@ -475,3 +475,44 @@ describe( 'a list renumbered', () => {
 		expect( chosen( 1 ) ).toBe( 'saving' );
 	} );
 } );
+
+describe( 'a link in a row’s heading (`row_link`)', () => {
+	test( 'following it leaves the row as it is; the heading opens it', () => {
+		document.body.innerHTML = `
+			<div class="field-kit__repeater field-kit__repeater--collapsible" data-row-title="name">
+				<ol class="field-kit__repeater-rows">
+					<li class="field-kit__repeater-row field-kit__repeater-row--collapsible is-closed" data-index="0">
+						<div class="field-kit__repeater-header">
+							<span class="field-kit__repeater-title">Hello</span>
+							<a class="field-kit__repeater-link" href="#write">Write</a>
+							<button type="button" class="field-kit__repeater-toggle" aria-expanded="false"></button>
+						</div>
+						<div class="field-kit__repeater-fields"><input name="lessons[0][name]" value="Hello"></div>
+					</li>
+				</ol>
+			</div>`;
+
+		modules.Repeater.init( document.body );
+
+		const row = document.querySelector( '.field-kit__repeater-row' );
+		const press = ( selector ) => {
+			const event = new MouseEvent( 'click', {
+				bubbles: true,
+				cancelable: true,
+			} );
+
+			row.querySelector( selector ).dispatchEvent( event );
+
+			return event;
+		};
+
+		const followed = press( '.field-kit__repeater-link' );
+
+		expect( followed.defaultPrevented ).toBe( false );
+		expect( row.classList.contains( 'is-closed' ) ).toBe( true );
+
+		press( '.field-kit__repeater-title' );
+
+		expect( row.classList.contains( 'is-closed' ) ).toBe( false );
+	} );
+} );

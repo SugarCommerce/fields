@@ -89,13 +89,16 @@ const Repeater = {
 					'.field-kit__repeater-header'
 				);
 
-				// Its switch is a control of its own: flipping a row on
-				// or off does not open it.
+				// Its switch and its link are controls of their own:
+				// flipping a row on or off, or following where it
+				// leads, does not open it.
 				if (
 					header &&
 					Repeater.owns( wrap, header ) &&
 					! event.target.closest( '.field-kit__repeater-actions' ) &&
-					! event.target.closest( '.field-kit__repeater-switch' )
+					! event.target.closest(
+						'.field-kit__repeater-switch, .field-kit__repeater-link'
+					)
 				) {
 					event.preventDefault();
 					Repeater.toggle(

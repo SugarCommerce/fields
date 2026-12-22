@@ -52,7 +52,9 @@ use SugarCommerce\Fields\Types\AbstractNestedType;
  * drawn in the heading instead, so a row is switched on and off without
  * opening it; and `row_lock`, a field whose truthy value takes the row's
  * Remove away -- a row the plugin keeps, not one somebody added -- and
- * keeps its place, so the controls of every row line up.
+ * keeps its place, so the controls of every row line up. `row_link`,
+ * `( array $row, Field $field ): array`, gives a saved row a link there,
+ * by `url` and `label`: the page a row stands for, opened beside the form.
  * `placeholders`, field => field, gives a field the value of another of
  * its row's as its placeholder: the words a row shows when left empty.
  * `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows
@@ -442,7 +444,7 @@ class RepeaterType extends AbstractNestedType {
 	public function config_keys(): array {
 		return array_merge(
 			parent::config_keys(),
-			[ 'add_label', 'collapsed', 'collapsible', 'columns', 'connect', 'direction', 'drag_icon', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
+			[ 'add_label', 'collapsed', 'collapsible', 'columns', 'connect', 'direction', 'drag_icon', 'empty_label', 'layout', 'max_rows', 'min_rows', 'placeholders', 'prepare_rows', 'preview', 'remove_confirm', 'remove_note', 'remove_question', 'row_link', 'row_lock', 'row_switch', 'row_title', 'row_title_fallback', 'summary' ]
 		);
 	}
 }

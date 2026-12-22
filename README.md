@@ -1033,7 +1033,10 @@ open or closed -- a badge as it will look. `row_switch` names a `toggle`
 among the row's fields that is drawn in the heading instead, so a row is
 switched on and off without being opened. `row_lock` names a field whose
 truthy value takes the row's Remove away -- a row the plugin keeps -- and
-leaves its room, so every row's controls line up. `placeholders`, field =>
+leaves its room, so every row's controls line up. `row_link`, `( array $row,
+Field $field ): array`, gives a saved row a link in its heading, by `url` and
+`label` -- the page a row stands for -- opened in a new tab, since the form may
+hold changes nobody has saved; `[]` for none. `placeholders`, field =>
 field, gives a field another of its row's values as its placeholder: the
 words a row shows when it is left empty. And
 `prepare_rows`, `( array $rows, Field $field ): array`, makes the rows drawn

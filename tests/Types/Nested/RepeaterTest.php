@@ -833,6 +833,33 @@ final class RepeaterTest extends TestCase {
 	}
 
 	/**
+	 * `row_link`: a row it gives an address for has a link in its heading;
+	 * one it gives none for, and the template, have not.
+	 */
+	public function test_a_row_can_link_to_what_it_stands_for(): void {
+		$rows = [
+			[ 'name' => 'Sale' ],
+			[ 'name' => 'New' ],
+		];
+		$html = $this->extras(
+			[
+				'row_link' => static fn( array $row ): array => match ( $row['name'] ) {
+					'Sale'  => [
+						'url'   => 'https://example.test/?a=1&b=2',
+						'label' => 'Write <it>',
+					],
+					default => [],
+				},
+			],
+			$rows
+		);
+
+		$this->assertSame( 1, substr_count( $html, 'field-kit__repeater-link' ) );
+		$this->assertMatchesRegularExpression( '#<div class="field-kit__repeater-header">((?!</div>).)*Sale.*<a class="field-kit__repeater-link" href="https://example\.test/[^"]*" target="_blank" rel="noopener">Write &lt;it&gt;#s', $html );
+		$this->assertStringNotContainsString( 'field-kit__repeater-link', $this->extras( [], $rows ) );
+	}
+
+	/**
 	 * `row_lock`: a row whose lock field holds something has no Remove; the
 	 * others, and the template a new row is made from, keep theirs.
 	 */

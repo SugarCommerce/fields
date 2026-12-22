@@ -78,6 +78,8 @@ trait Rows {
 			. ( $locked ? '<span class="field-kit__repeater-remove-space" aria-hidden="true"></span>' : $this->row_button( 'remove', $position, __( 'Remove', 'sugarcommerce' ), 'trash', false ) );
 
 		if ( $this->is_collapsible( $field ) ) {
+			$toggle = $this->row_link( $field, $index, $row ) . ( '' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : '' );
+
 			return $this->render_collapsible_row( $field, $index, $row, $position, $fields, $actions, $toggle );
 		}
 
@@ -352,6 +354,36 @@ trait Rows {
 	}
 
 	/**
+	 * Where a saved row leads, in its heading: the field's `row_link`.
+	 *
+	 * Nothing for the template, or a row it gives no address for. It opens
+	 * beside the form, which may hold changes nobody has saved.
+	 *
+	 * @param Field                $field The repeater.
+	 * @param int                  $index Zero-based row index.
+	 * @param array<string, mixed> $row   The row's values.
+	 *
+	 * @return string Markup.
+	 * @since 1.0.0
+	 */
+	private function row_link( Field $field, int $index, array $row ): string {
+		$callback = $field->get( 'row_link' );
+		$link     = $index >= 0 && is_callable( $callback ) && $this->has_content( $row ) ? (array) $callback( $row, $field ) : [];
+		$url      = esc_url( (string) ( $link['url'] ?? '' ) );
+
+		if ( '' === $url ) {
+			return '';
+		}
+
+		return sprintf(
+			'<a class="field-kit__repeater-link" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',
+			$url,
+			esc_html( (string) ( $link['label'] ?? __( 'Open', 'sugarcommerce' ) ) ),
+			esc_html__( '(opens in a new tab)', 'sugarcommerce' )
+		);
+	}
+
+	/**
 	 * A row that can be folded away, titled by one of its own fields.
 	 *
 	 * Three price tiers, each with a licence and its own files, is three
@@ -370,7 +402,7 @@ trait Rows {
 	 * @param string               $position Human row position.
 	 * @param string               $fields   The rendered children.
 	 * @param string               $actions  The rendered row controls.
-	 * @param string               $toggle   The row's switch, for its heading.
+	 * @param string               $toggle   The row's link and switch, for its heading.
 	 *
 	 * @return string
 	 * @since 1.0.0
@@ -439,7 +471,7 @@ trait Rows {
 			$actions,
 			$fields,
 			Glyphs::get( 'up' ),
-			'' !== $toggle ? '<span class="field-kit__repeater-switch">' . $toggle . '</span>' : '',
+			$toggle,
 			$this->remove_confirm( $field, $index, $row )
 		);
 	}

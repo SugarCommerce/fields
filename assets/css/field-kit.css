@@ -5054,6 +5054,14 @@ li.field-kit__repeater-row--collapsible:not(.is-closed) > .field-kit__repeater-h
 	display: none;
 }
 
+/* A row's `row_link`, in its heading, before its other controls. */
+.field-kit__repeater-link {
+	flex: 0 0 auto;
+	padding-inline: .5rem;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
 /* A row's `row_switch`, in its heading: the switch alone, its label read
    to a screen reader, before the row's other controls. */
 .field-kit__repeater-switch {
