@@ -2250,9 +2250,13 @@ li.field-kit__repeater-row {
 	min-width: 18rem;
 }
 
-/* A value of several lines has the row to itself, its button beneath. */
+/* A value of several lines has the row to itself, its button beneath. Its
+   lines are its own: a long one runs off the side rather than wrapping, which
+   pushed the last out of sight on a phone. */
 .field-kit__clipboard textarea.field-kit__clipboard-value {
 	flex: 1 1 100%;
+	white-space: pre;
+	resize: none;
 }
 
 /* An empty preview should take no room, or every media field reserves a
