@@ -798,4 +798,12 @@ final class CreateTest extends TestCase {
 
 		$this->assertSame( [], $field->unknown_keys() );
 	}
+
+	public function test_a_web_address_typed_to_add_keeps_every_character(): void {
+		$link = 'https://teams.example.com/19%3ameeting%40thread?context=%7b%7d';
+
+		$this->assertSame( $link, SearchController::typed( ' ' . $link . ' ' ) );
+		$this->assertSame( 'The Hall', SearchController::typed( '<b>The</b> Hall%20' ) );
+		$this->assertSame( '', SearchController::typed( [ $link ] ) );
+	}
 }

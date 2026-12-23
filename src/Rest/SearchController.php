@@ -151,7 +151,7 @@ final class SearchController {
 				'required'          => true,
 				'minLength'         => 1,
 				'maxLength'         => self::MAX_NAME,
-				'sanitize_callback' => 'sanitize_text_field',
+				'sanitize_callback' => static fn( mixed $typed ): string => self::typed( $typed ),
 			],
 			'args'   => [
 				'description' => __( 'Arguments the field supplied, such as taxonomy, status or role.', 'sugarcommerce' ),
@@ -159,6 +159,22 @@ final class SearchController {
 				'default'     => [],
 			],
 		];
+	}
+
+	/**
+	 * What was typed to add, cleaned: a web address as one, with the
+	 * percent codes sanitize_text_field() would take out of it, and
+	 * anything else as words.
+	 *
+	 * @param mixed $typed What was sent.
+	 *
+	 * @return string
+	 * @since 1.7.0
+	 */
+	public static function typed( mixed $typed ): string {
+		$typed = is_scalar( $typed ) ? trim( (string) $typed ) : '';
+
+		return 1 === preg_match( '#^https?://\S+$#i', $typed ) ? esc_url_raw( $typed, [ 'http', 'https' ] ) : sanitize_text_field( $typed );
 	}
 
 	/**

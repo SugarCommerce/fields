@@ -103,7 +103,10 @@ if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 
 if ( ! function_exists( 'sanitize_text_field' ) ) {
 	function sanitize_text_field( $str ) {
-		return trim( preg_replace( '/[\r\n\t ]+/', ' ', wp_strip_all_tags( (string) $str ) ) ?? '' );
+		$text = trim( preg_replace( '/[\r\n\t ]+/', ' ', wp_strip_all_tags( (string) $str ) ) ?? '' );
+
+		// As core does: percent codes go.
+		return trim( preg_replace( '/%[a-f0-9]{2}/i', '', $text ) ?? '' );
 	}
 }
 
