@@ -550,13 +550,39 @@ const ActionButton = {
 	},
 
 	/**
-	 * Put a new state in the pill beside the title of the button's card.
+	 * Put a new state in the pill of the tab the button is in, where that
+	 * tab has one, or beside the title of the button's card.
 	 *
 	 * @param {Element} wrap   The field.
 	 * @param {Object}  status `label`, and `tone`: success, warning, error,
 	 *                         info or neutral.
 	 */
 	cardStatus( wrap, status ) {
+		const tones = [ 'success', 'warning', 'error', 'info', 'neutral' ];
+		const tone = tones.includes( status.tone ) ? status.tone : 'neutral';
+		const panel = wrap.closest( '.field-kit__panel-body' );
+		const tab = panel
+			? document.getElementById( panel.getAttribute( 'aria-labelledby' ) )
+			: null;
+		const pills = [ tab, panel ]
+			.map(
+				( from ) =>
+					from && from.querySelector( '.field-kit__panel-tab-status' )
+			)
+			.filter( Boolean );
+
+		if ( pills.length > 0 ) {
+			// On the tab, and in the heading that stands in for it.
+			pills.forEach( ( pill ) => {
+				pill.className =
+					'field-kit__panel-tab-status field-kit__panel-tab-status--' +
+					tone;
+				pill.textContent = String( status.label );
+			} );
+
+			return;
+		}
+
 		const card = wrap.closest( '.field-kit__settings-card' );
 		const title = card
 			? card.querySelector( '.field-kit__settings-card-title' )
@@ -566,8 +592,6 @@ const ActionButton = {
 			return;
 		}
 
-		const tones = [ 'success', 'warning', 'error', 'info', 'neutral' ];
-		const tone = tones.includes( status.tone ) ? status.tone : 'neutral';
 		let pill = title.querySelector( '.field-kit__settings-card-status' );
 
 		if ( ! pill ) {

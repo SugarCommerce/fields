@@ -262,4 +262,45 @@ describe( 'unsaved', () => {
 			)
 		).toBe( true );
 	} );
+
+	test( 'the state of a tab is put on the tab, not beside the card', async () => {
+		asked.mockResolvedValue( {
+			success: true,
+			message: 'Connected.',
+			data: { status: { label: 'Ready', tone: 'success' } },
+		} );
+
+		const pill =
+			'<span class="field-kit__panel-tab-status field-kit__panel-tab-status--neutral">Not checked</span>';
+		const panel = ( mode ) =>
+			`<div class="field-kit__panel-body" aria-labelledby="tab-${ mode }"><h3 class="field-kit__panel-heading">${ mode }${ pill }</h3>` +
+			`<div class="field-kit__action-wrap"><button type="button" id="check-${ mode }" data-endpoint="https://a.test/x" data-action="check">Check</button><span class="spinner"></span><span aria-live="polite"></span></div></div>`;
+
+		document.body.innerHTML =
+			'<form><section class="field-kit__settings-card"><h2 class="field-kit__settings-card-title">Keys</h2>' +
+			`<button type="button" role="tab" id="tab-test">Test${ pill }</button><button type="button" role="tab" id="tab-live">Live${ pill }</button>` +
+			panel( 'test' ) +
+			panel( 'live' ) +
+			'</section></form>';
+
+		modules.ActionButton.init( document.body );
+		await tick();
+		document.getElementById( 'check-test' ).click();
+		await tick();
+
+		expect(
+			[
+				...document.querySelectorAll( '.field-kit__panel-tab-status' ),
+			].map( ( each ) => each.textContent )
+		).toEqual( [ 'Ready', 'Not checked', 'Ready', 'Not checked' ] );
+		expect(
+			document.querySelector(
+				'#tab-test .field-kit__panel-tab-status--success'
+			)
+		).not.toBeNull();
+		expect(
+			document.querySelector( '.field-kit__settings-card-title' )
+				.textContent
+		).toBe( 'Keys' );
+	} );
 } );
