@@ -2250,6 +2250,11 @@ li.field-kit__repeater-row {
 	min-width: 18rem;
 }
 
+/* A value of several lines has the row to itself, its button beneath. */
+.field-kit__clipboard textarea.field-kit__clipboard-value {
+	flex: 1 1 100%;
+}
+
 /* An empty preview should take no room, or every media field reserves a
    blank block above its buttons. */
 .field-kit__media-preview[data-empty="true"] {
@@ -6522,6 +6527,10 @@ a.field-kit__settings-title-section:focus {
 	width: auto;
 	max-width: none;
 	margin: 0;
+}
+
+.field-kit__settings-card-fields > .field-kit__field > .field-kit__clipboard textarea.field-kit__clipboard-value {
+	flex-basis: 100%;
 }
 
 .field-kit__settings--modern .wp-core-ui .button,

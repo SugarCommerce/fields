@@ -1368,6 +1368,16 @@ and a save keeps at least `min` on. `head` is markup drawn over the list,
 ],
 ```
 
+## A value to copy
+
+A `clipboard` field shows a value nobody edits, with a Copy button. One whose
+line breaks matter -- a public key -- says how many `rows` it takes, and is
+copied with them:
+
+```php
+'public_key' => [ 'type' => 'clipboard', 'label' => 'Public key', 'rows' => 3 ],
+```
+
 ## The clipboard, for any script
 
 `assets/js/copy.js` is a script module with no dependencies:
