@@ -179,6 +179,9 @@ trait Rows {
 	 *   the rest of the fold can be opened while the toggle is on, and
 	 *   turning it on opens it.
 	 *
+	 * And `show_when`, as a field's: the fold and everything in it are there
+	 * only while it holds.
+	 *
 	 * @param Field                               $field    The repeater.
 	 * @param int                                 $index    Row index.
 	 * @param array<string, mixed>                $row      Row values.
@@ -211,6 +214,7 @@ trait Rows {
 			$says   = $this->summary_parts( $marker['summary'] ?? [] );
 			$open   = $on && ( ! empty( $marker['open'] ) || ( [] === $says && $this->holds_any( $row, $group['fields'] ) ) );
 			$toggle = '';
+			$shown  = Conditions::from( $marker['show_when'] ?? [] );
 
 			// Beside the button that opens the fold, not in it: each is
 			// worked, and read out, on its own.
@@ -220,7 +224,7 @@ trait Rows {
 			}
 
 			$markup .= sprintf(
-				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold%9$s" data-field-key="%7$s"%1$s>' .
+				'<div class="privacy-settings-accordion field-kit__accordion field-kit__repeater-fold%9$s" data-field-key="%7$s"%12$s%1$s>' .
 				'<h4 class="privacy-settings-accordion-heading">' .
 				'<button aria-expanded="%2$s" class="privacy-settings-accordion-trigger" aria-controls="%3$s" type="button"%10$s>' .
 				'<span class="title">%4$s</span>%8$s<span class="icon"></span></button></h4>%11$s' .
@@ -239,7 +243,8 @@ trait Rows {
 				),
 				[] === $switch ? '' : ' field-kit__repeater-fold--switch',
 				$on ? '' : ' disabled',
-				$toggle
+				$toggle,
+				$shown->is_empty() ? '' : sprintf( ' data-conditions="%s"', esc_attr( (string) wp_json_encode( $shown->to_array() ) ) )
 			);
 		}
 

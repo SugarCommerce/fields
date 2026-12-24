@@ -175,3 +175,46 @@ test( 'a control is read as its own, not as the one joined to it', () => {
 	expect( modules.Repeater.shown( unit ) ).toBe( 'Years' );
 	expect( modules.Conditions.read( unit ) ).toBe( 'year' );
 } );
+
+test( 'a fold is put away with all in it, and a field in it keeps its own condition', () => {
+	const shown = ( key, value ) =>
+		`data-conditions='${ JSON.stringify( [
+			{ field: key, operator: '=', value },
+		] ) }'`;
+
+	document.body.innerHTML =
+		'<ol class="field-kit__repeater-rows"><li class="field-kit__repeater-row">' +
+		'<div class="field-kit__field" data-field-key="interval"><input id="interval" value="" /></div>' +
+		`<div class="field-kit__repeater-fold" data-field-key="sale" ${ shown(
+			'interval',
+			''
+		) }>` +
+		'<div class="field-kit__field" data-field-key="kind"><input id="kind" value="cut" /></div>' +
+		`<div class="field-kit__field" data-field-key="amount" ${ shown(
+			'kind',
+			'cut'
+		) }><input id="amount" /></div>` +
+		'</div></li></ol>';
+
+	modules.init( document );
+
+	const at = ( id ) => document.querySelector( '#' + id ).disabled;
+	const fold = document.querySelector( '.field-kit__repeater-fold' );
+	const state = () => [ fold.hidden, at( 'kind' ), at( 'amount' ) ];
+
+	expect( state() ).toEqual( [ false, false, false ] );
+
+	// Put away, twice over: its own condition still holds, and nothing in
+	// it is sent.
+	type( '#interval', 'month' );
+	type( '#interval', 'year' );
+	expect( state() ).toEqual( [ true, true, true ] );
+
+	type( '#interval', '' );
+	expect( state() ).toEqual( [ false, false, false ] );
+
+	type( '#kind', 'none' );
+	type( '#interval', 'month' );
+	type( '#interval', '' );
+	expect( state() ).toEqual( [ false, false, true ] );
+} );

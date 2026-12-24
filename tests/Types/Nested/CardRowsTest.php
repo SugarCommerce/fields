@@ -155,6 +155,19 @@ final class CardRowsTest extends TestCase {
 		$this->assertStringNotContainsString( '<button aria-expanded="true"', $html );
 	}
 
+	public function test_a_fold_has_conditions_of_its_own(): void {
+		$fields = self::fields();
+
+		$this->assertStringNotContainsString( 'data-conditions', self::rows( $this->draw( [ [] ] ) ) );
+
+		$fields['key']['show_when'] = [ 'interval' => '' ];
+
+		$html = self::rows( $this->draw( [ [] ], [ 'fields' => $fields ] ) );
+
+		$this->assertMatchesRegularExpression( '#field-kit__repeater-fold[^>]*data-field-key="key" data-conditions="[^"]*interval[^"]*"#', $html );
+		$this->assertSame( 1, substr_count( $html, 'data-conditions' ) );
+	}
+
 	public function test_a_toggle_says_whether_its_fold_can_be_opened(): void {
 		$fields = self::fields();
 		$off    = self::rows( $this->draw( [ [ 'sites' => '3' ] ] ) );

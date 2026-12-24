@@ -1206,7 +1206,8 @@ template like a closed row's (`{key}`, `{key|count}`), and `none`, the words
 for nothing. It follows the fields as they change, and the fold starts closed
 whatever is in it. One of its fields, a toggle, may go on its heading:
 `switch` names it. The fold can be opened while it is on, and turning it on
-opens it.
+opens it. A `show_when` on the marker shows the fold, with everything in it,
+only while it holds.
 
 ```php
 'says'     => [ 'type' => 'accordion', 'label' => 'Message', 'summary' => [ '{message}' ], 'none' => 'None' ],

@@ -118,6 +118,12 @@ const Conditions = {
 					return;
 				}
 
+				// Still in something hidden by conditions of its own: a
+				// field shown in a fold that is not.
+				if ( input.closest( '[data-conditions][hidden]' ) ) {
+					return;
+				}
+
 				delete input.dataset.fkUnmet;
 
 				const address = input.closest( '.field-kit__address' );
