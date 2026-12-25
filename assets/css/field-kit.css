@@ -4544,6 +4544,17 @@ body.term-php .field-kit__accordion {
 	margin-inline: 0;
 }
 
+/* All but the select a picker stands in for. It is hidden as core hides text
+   for screen readers, a pixel wide and out of the flow, and one told to fill
+   its row filled the window: a sideways scrollbar on the whole screen. */
+.field-kit__repeater-fields .field-kit__field select.field-kit__select--enhanced.screen-reader-text,
+.field-kit__repeater-table td select.field-kit__select--enhanced.screen-reader-text {
+	max-width: 1px;
+	min-width: 0;
+	width: 1px;
+	margin: -1px;
+}
+
 /* The grab handle, shared by every list that has one. */
 .wp-core-ui .field-kit__drag-handle {
 	align-items: center;
