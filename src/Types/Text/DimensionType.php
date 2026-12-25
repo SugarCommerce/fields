@@ -79,7 +79,7 @@ final class DimensionType extends AbstractType {
 
 		$attributes->set( 'type', 'number' );
 		$attributes->set( 'name', $name . '[value]' );
-		$attributes->set( 'value', '' === $value['value'] ? '' : (string) $value['value'] );
+		$attributes->set( 'value', self::shown( $field->value(), $value['value'] ) );
 		$attributes->set( 'inputmode', 'decimal' );
 		$attributes->add_class( 'small-text', 'field-kit__dimension-value' );
 
@@ -124,6 +124,22 @@ final class DimensionType extends AbstractType {
 			$attributes->has( 'disabled' ) ? ' disabled' : '',
 			$options
 		);
+	}
+
+	/**
+	 * The number as its box shows it: as it was written, when that is the
+	 * same number. An amount given as "0.50" is not half of something.
+	 *
+	 * @param mixed            $given The value the field was given.
+	 * @param int|float|string $read  The number read from it.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private static function shown( mixed $given, int|float|string $read ): string {
+		$typed = is_array( $given ) ? ( $given['value'] ?? '' ) : '';
+
+		return is_string( $typed ) && is_numeric( $typed ) && (float) $typed === (float) $read ? trim( $typed ) : (string) $read;
 	}
 
 	/**

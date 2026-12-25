@@ -196,6 +196,17 @@ final class NewTypesTest extends TestCase {
 		], $this->sanitize( 'dimension', '2.5 kg', [ 'units' => 'weight' ] ) );
 	}
 
+	public function test_a_number_is_shown_as_it_was_written(): void {
+		$shown = fn( mixed $value ): string => $this->render( 'dimension', [ 'units' => 'weight' ], [
+			'value' => $value,
+			'unit' => 'kg',
+		] );
+
+		$this->assertStringContainsString( 'value="0.50"', $shown( '0.50' ) );
+		$this->assertStringContainsString( 'value="2.5"', $shown( 2.5 ) );
+		$this->assertStringContainsString( 'value=""', $shown( 'wide' ) );
+	}
+
 	public function test_units_are_a_list_a_map_or_a_set(): void {
 		$this->assertSame( [
 			'px' => 'px',
