@@ -363,13 +363,14 @@ final class DurationType extends AbstractType {
 	}
 
 	/**
-	 * Configuration this type reads.
+	 * Configuration this type reads, and what render() draws its two boxes
+	 * with.
 	 *
 	 * @return string[]
 	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'unit', 'units', 'unit_default', 'min', 'max', 'empty_value' ] );
+		return array_merge( parent::config_keys(), [ 'unit', 'units', 'unit_default', 'min', 'max', 'empty_value', 'units_one', 'step' ] );
 	}
 }

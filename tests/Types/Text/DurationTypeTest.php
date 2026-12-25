@@ -161,6 +161,14 @@ final class DurationTypeTest extends TestCase {
 		$this->assertStringContainsString( 'value="0"', $this->render( [], 0 ) );
 	}
 
+	public function test_drawing_it_gives_the_field_nothing_unknown(): void {
+		$GLOBALS['fk_doing_it_wrong'] = [];
+
+		$this->render( [ 'max' => 365 ], 14 );
+
+		$this->assertSame( [], $GLOBALS['fk_doing_it_wrong'] );
+	}
+
 	public function test_it_is_said_in_words(): void {
 		$this->assertSame( '2 weeks', DurationType::words( 14 ) );
 		$this->assertSame( '1 month', DurationType::words( 30 ) );
