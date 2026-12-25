@@ -6528,6 +6528,35 @@ a.field-kit__settings-title-section:focus {
 	max-width: none;
 }
 
+/* A number and its unit are one box: together they take the line, and they
+   are square where they meet. */
+.field-kit__settings-card-fields > .field-kit__field > :is(.field-kit__amount, .field-kit__dimension) {
+	display: flex;
+	width: 100%;
+}
+
+.field-kit__settings-card-fields > .field-kit__field > :is(.field-kit__amount, .field-kit__dimension) > input[type="number"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+	max-width: none;
+}
+
+.field-kit__settings-card-fields > .field-kit__field > :is(.field-kit__amount, .field-kit__dimension) > select {
+	flex: none;
+	width: auto;
+}
+
+.field-kit__settings--modern .field-kit__field :is(.field-kit__amount, .field-kit__dimension) > input[type="number"] {
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.field-kit__settings--modern .field-kit__field :is(.field-kit__amount, .field-kit__dimension) > select {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
 /* A value to copy and its button, on one line: the value takes the room. */
 .field-kit__settings-card-fields > .field-kit__field > .field-kit__clipboard {
 	display: flex;

@@ -89,7 +89,9 @@ final class DurationType extends AbstractType {
 		$count = $this->number( $field->value(), $field );
 		$first = self::singular( (string) $field->get( 'unit_default', $unit ) );
 		$parts = is_int( $count ) && 0 !== $count ? self::parts( $count, $unit, $units ) : [
-			'value' => $count,
+			// None at all is what an empty box says, where it says something:
+			// "Never", and not "0 days".
+			'value' => '' === $field->placeholder() ? $count : '',
 			'unit'  => $first,
 		];
 

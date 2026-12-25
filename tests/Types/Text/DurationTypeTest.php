@@ -156,6 +156,11 @@ final class DurationTypeTest extends TestCase {
 		$this->assertStringContainsString( 'placeholder="Never"', $html );
 	}
 
+	public function test_none_at_all_is_an_empty_box_where_that_says_something(): void {
+		$this->assertStringContainsString( 'value="" ', $this->render( [ 'placeholder' => 'Never' ], 0 ) );
+		$this->assertStringContainsString( 'value="0"', $this->render( [], 0 ) );
+	}
+
 	public function test_it_is_said_in_words(): void {
 		$this->assertSame( '2 weeks', DurationType::words( 14 ) );
 		$this->assertSame( '1 month', DurationType::words( 30 ) );
