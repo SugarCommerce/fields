@@ -95,18 +95,23 @@ final class DurationType extends AbstractType {
 			'unit'  => $first,
 		];
 
-		return ( new DimensionType( $this->registry ) )->render(
-			$field->with_value( $parts )->with_config(
+		$boxes = new DimensionType( $this->registry );
+
+		return $boxes->render(
+			new Field(
+				$field->key(),
+				$boxes,
 				[
-					'units'     => array_intersect_key( self::names(), array_flip( $units ) ),
-					'units_one' => array_map( static fn( string $offered ): string => self::name( 1, $offered ), array_combine( $units, $units ) ),
-					'step'      => 1,
+					'units'       => array_intersect_key( self::names(), array_flip( $units ) ),
+					'units_one'   => array_map( static fn( string $offered ): string => self::name( 1, $offered ), array_combine( $units, $units ) ),
+					'step'        => 1,
+					'placeholder' => $field->placeholder(),
 
 					// The most is a number of the field's own unit, and says
 					// nothing of a number of months.
-					'min'       => $field->has( 'min' ) ? min( 1, max( 0, (int) $field->get( 'min' ) ) ) : 0,
-					'max'       => null,
-				]
+					'min'         => $field->has( 'min' ) ? min( 1, max( 0, (int) $field->get( 'min' ) ) ) : 0,
+				],
+				$parts
 			),
 			$attributes
 		);
@@ -363,14 +368,13 @@ final class DurationType extends AbstractType {
 	}
 
 	/**
-	 * Configuration this type reads, and what render() draws its two boxes
-	 * with.
+	 * Configuration this type reads.
 	 *
 	 * @return string[]
 	 * @since 1.0.0
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'unit', 'units', 'unit_default', 'min', 'max', 'empty_value', 'units_one', 'step' ] );
+		return array_merge( parent::config_keys(), [ 'unit', 'units', 'unit_default', 'min', 'max', 'empty_value' ] );
 	}
 }

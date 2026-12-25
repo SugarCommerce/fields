@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Fields\Tests\Types\Text;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use SugarCommerce\Fields\Field;
 use SugarCommerce\Fields\Registry;
@@ -161,7 +162,10 @@ final class DurationTypeTest extends TestCase {
 		$this->assertStringContainsString( 'value="0"', $this->render( [], 0 ) );
 	}
 
+	#[RunInSeparateProcess]
 	public function test_drawing_it_gives_the_field_nothing_unknown(): void {
+		define( 'WP_DEBUG', true );
+
 		$GLOBALS['fk_doing_it_wrong'] = [];
 
 		$this->render( [ 'max' => 365 ], 14 );
