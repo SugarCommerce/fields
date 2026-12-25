@@ -68,7 +68,7 @@ $set->save( $_POST['my_plugin'] ?? [] );
 ## Field types
 
 Text and numeric
-: `text` `email` `url` `tel` `password` `hidden` `number` `percentage` `range` `textarea` `code` `wysiwyg` `code_generator` `slug` `dimension` `rating`
+: `text` `email` `url` `tel` `password` `hidden` `number` `percentage` `range` `textarea` `code` `wysiwyg` `code_generator` `slug` `dimension` `duration` `rating`
 
 Date, time and colour
 : `date` `time` `datetime` `color` `date_range` `time_range`
@@ -926,6 +926,17 @@ echo RatingType::stars( $average, 10, [ 'size' => 16, 'class' => 'review-stars' 
 `length` (px em rem % vw vh, the default), `size` (cm mm m in ft) or
 `weight` (kg g lb oz); `unit_default`, `min`, `max`, `step`, `placeholder`. One
 unit draws as a suffix. `DimensionType::format( $value )` gives `12px` or `2.5 kg`.
+
+**`duration`** -- a length of time, typed as a number and minutes, hours,
+days, weeks, months or years, and kept as one whole number of its `unit`
+(`day` by default): 2 Weeks is 14. Drawn again in the largest unit it is a
+whole number of. `units` narrows what is offered; `unit_default` is what an
+empty box starts at; `min` and `max` are in the field's `unit`; `placeholder`
+says what empty means. A month is a twelfth of 365 days, so 3 months is 91
+days: where the calendar matters, keep the two apart with a `dimension`.
+`DurationType::words( 14 )` is `2 weeks`, `::count( 2, 'week' )` is 14, and
+`::read( $sent, 'day' )` reads what the two boxes sent. A `show_when` on one
+sees the number typed, so ask it only whether there is one (`>` 0).
 
 **`slug`** -- cleaned as WordPress cleans a post name, as it is typed and
 when it is saved. `source` names a field to make it from, which it follows

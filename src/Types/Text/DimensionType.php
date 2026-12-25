@@ -27,7 +27,8 @@ use SugarCommerce\Fields\Types\AbstractType;
  * `units` is a list (`[ 'px', 'em', '%' ]`), a map of value to label
  * (`[ 'kg' => 'kilograms' ]`) or the name of a set: `length` for a
  * stylesheet, `size` for a parcel, `weight`. One unit draws as a suffix
- * rather than a choice of one. A unit that is not offered is read as the
+ * rather than a choice of one. `units_one` is what each is called when there
+ * is one of it, for a closed row that says it ("1 week"). A unit that is not offered is read as the
  * default, so a stored "pt" on a field that has since dropped points comes
  * back as something the select can show.
  *
@@ -102,11 +103,13 @@ final class DimensionType extends AbstractType {
 		}
 
 		$options = '';
+		$one     = (array) $field->get( 'units_one', [] );
 
 		foreach ( $units as $unit => $label ) {
 			$options .= sprintf(
-				'<option value="%s"%s>%s</option>',
+				'<option value="%s"%s%s>%s</option>',
 				esc_attr( (string) $unit ),
+				isset( $one[ $unit ] ) ? ' data-one="' . esc_attr( (string) $one[ $unit ] ) . '"' : '',
 				(string) $unit === $value['unit'] ? ' selected' : '',
 				esc_html( (string) $label )
 			);
@@ -286,6 +289,6 @@ final class DimensionType extends AbstractType {
 	 */
 	#[\Override]
 	public function config_keys(): array {
-		return array_merge( parent::config_keys(), [ 'units', 'unit_default', 'min', 'max', 'step' ] );
+		return array_merge( parent::config_keys(), [ 'units', 'units_one', 'unit_default', 'min', 'max', 'step' ] );
 	}
 }

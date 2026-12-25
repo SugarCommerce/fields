@@ -49,6 +49,7 @@ final class Registry {
 		'code_generator'  => Types\Text\CodeGeneratorType::class,
 		'slug'            => Types\Text\SlugType::class,
 		'dimension'       => Types\Text\DimensionType::class,
+		'duration'        => Types\Text\DurationType::class,
 		'rating'          => Types\Text\RatingType::class,
 		'wysiwyg'         => Types\Text\WysiwygType::class,
 

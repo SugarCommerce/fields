@@ -624,6 +624,12 @@ const Repeater = {
 			return symbol + ( /\p{L}$/u.test( symbol ) ? ' ' : '' ) + value;
 		}
 
+		const sized = field.querySelector( '.field-kit__dimension' );
+
+		if ( sized ) {
+			return Repeater.sized( sized );
+		}
+
 		const choices = field.querySelectorAll(
 			'input[type="checkbox"], input[type="radio"]'
 		);
@@ -667,6 +673,29 @@ const Repeater = {
 		const value = input ? input.value.trim() : '';
 
 		return nothing( value ) ? '' : value;
+	},
+
+	/**
+	 * A number with its unit after it: "12 px", "2 Weeks", "1 week".
+	 *
+	 * @param {Element} box The number and its unit.
+	 * @return {string} The text; '' for none of it.
+	 */
+	sized( box ) {
+		const input = box.querySelector( '.field-kit__dimension-value' );
+		const value = input ? input.value.trim() : '';
+		const unit = box.querySelector( '.field-kit__dimension-unit' );
+
+		if ( ! parseFloat( value ) || ! unit ) {
+			return '';
+		}
+
+		const chosen = unit.selectedOptions && unit.selectedOptions[ 0 ];
+		const name = chosen
+			? ( Number( value ) === 1 && chosen.dataset.one ) || chosen.text
+			: unit.textContent;
+
+		return `${ value } ${ name.trim() }`;
 	},
 
 	/**
