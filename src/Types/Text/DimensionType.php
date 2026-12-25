@@ -85,6 +85,7 @@ final class DimensionType extends AbstractType {
 		$attributes->set_if( $field->has( 'min' ), 'min', $field->get( 'min' ) );
 		$attributes->set_if( $field->has( 'max' ), 'max', $field->get( 'max' ) );
 		$attributes->set_if( $field->has( 'step' ), 'step', $field->get( 'step' ) );
+		$attributes->set_if( '' !== $field->placeholder(), 'placeholder', $field->placeholder() );
 
 		$input = sprintf( '<input%s />', $attributes->render() );
 

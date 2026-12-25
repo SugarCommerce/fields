@@ -205,6 +205,11 @@ final class NewTypesTest extends TestCase {
 		$this->assertSame( [ 'kg', 'g', 'lb', 'oz' ], array_keys( DimensionType::units( $this->field( 'dimension', [ 'units' => 'weight' ] ) ) ) );
 	}
 
+	public function test_an_empty_dimension_says_what_empty_means(): void {
+		$this->assertStringContainsString( 'placeholder="Never"', $this->render( 'dimension', [ 'placeholder' => 'Never' ] ) );
+		$this->assertStringNotContainsString( 'placeholder', $this->render( 'dimension' ) );
+	}
+
 	public function test_a_dimension_draws_a_number_and_a_unit_select_or_one_unit(): void {
 		$html = $this->render( 'dimension', [ 'units' => 'weight' ], [
 			'value' => 2,

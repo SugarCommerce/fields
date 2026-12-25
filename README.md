@@ -924,8 +924,8 @@ echo RatingType::stars( $average, 10, [ 'size' => 16, 'class' => 'review-stars' 
 **`dimension`** -- a number and its unit, stored together as `[ 'value' =>
 2.5, 'unit' => 'kg' ]`. `units` is a list, a map of value to label, or a set:
 `length` (px em rem % vw vh, the default), `size` (cm mm m in ft) or
-`weight` (kg g lb oz); `unit_default`, `min`, `max`, `step`. One unit draws as
-a suffix. `DimensionType::format( $value )` gives `12px` or `2.5 kg`.
+`weight` (kg g lb oz); `unit_default`, `min`, `max`, `step`, `placeholder`. One
+unit draws as a suffix. `DimensionType::format( $value )` gives `12px` or `2.5 kg`.
 
 **`slug`** -- cleaned as WordPress cleans a post name, as it is typed and
 when it is saved. `source` names a field to make it from, which it follows
