@@ -4544,6 +4544,18 @@ body.term-php .field-kit__accordion {
 	margin-inline: 0;
 }
 
+/* But not a length's unit, which is as wide as its longest word. The field is
+   kept wide enough for the number beside it, so in a narrow row it goes on a
+   line of its own rather than cut "90" or "Weeks" short. */
+.field-kit__repeater-fields .field-kit__field .field-kit__dimension select.field-kit__dimension-unit {
+	flex: none;
+	width: auto;
+}
+
+.field-kit__repeater-fields .field-kit__field:has(> .field-kit__dimension > select) {
+	min-width: 12rem;
+}
+
 /* All but the select a picker stands in for. It is hidden as core hides text
    for screen readers, a pixel wide and out of the flow, and one told to fill
    its row filled the window: a sideways scrollbar on the whole screen. */
